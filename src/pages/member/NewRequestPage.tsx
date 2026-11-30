@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+
+import { useEffect, useRef, useState } from 'react'
+import type { FormEvent } from 'react'
 
 import {
   AlertCircle,
@@ -11,13 +13,14 @@ import {
   UsersRound,
 } from 'lucide-react'
 
+import { Link, useSearchParams } from 'react-router'
+
 import {
-  Link,
-  useSearchParams,
-} from 'react-router'
+  bookingApi,
+  getBookingErrorMessage,
+} from '../../api/bookings'
 
 import { useAuth } from '../../hooks/useAuth'
-
 import { ROUTES } from '../../routes/routePaths'
 
 import {
@@ -27,13 +30,11 @@ import {
   readQuickBookSelection,
 } from '../../utils/quickBookUtils'
 
-import {
-  getTodayDate,
-} from '../../utils/scheduleUtils'
-
 import type {
   QuickBookSelection,
 } from '../../utils/quickBookUtils'
+
+import type { Booking } from '../../types/booking'
 
 import '../../styles/quick-book.css'
 
@@ -67,21 +68,46 @@ function BookingForm({
 
   const [now, setNow] = useState(() => Date.now())
 
-useEffect(() => {
-  const timer = window.setInterval(() => {
-    setNow(Date.now())
-  }, 1000)
+  const [isSubmitting, setIsSubmitting] =
+    useState(false)
 
-  return () => {
-    window.clearInterval(timer)
-  }
-}, [])
+  const [submitError, setSubmitError] =
+    useState<string | null>(null)
 
-const today = getTodayDate()
+  const [createdBooking, setCreatedBooking] =
+    useState<Booking | null>(null)
+
+  const [submissionUncertain, setSubmissionUncertain] =
+    useState(false)
+
+  const submissionLock = useRef(false)
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(Date.now())
+    }, 1000)
+
+    return () => {
+      window.clearInterval(timer)
+    }
+  }, [])
+
+  const today = new Date(now + 6 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10)
 
   const teamName =
     user?.team_name?.trim() ||
     'No team assigned'
+
+  const hasTeam =
+    user?.team_id != null &&
+    user.role === 'TEAM_MEMBER'
+
+  const formLocked =
+    isSubmitting ||
+    createdBooking !== null ||
+    submissionUncertain
 
   const dateInvalid =
     Boolean(draft.date) &&
@@ -91,14 +117,14 @@ const today = getTodayDate()
     )
 
   const startInvalid =
-  Boolean(draft.date && draft.startTime) &&
-  (
-    !isValidBookingTime(draft.startTime) ||
-    getBookingTimestamp(
-      draft.date,
-      draft.startTime,
-    ) < now
-  )
+    Boolean(draft.date && draft.startTime) &&
+    (
+      !isValidBookingTime(draft.startTime) ||
+      getBookingTimestamp(
+        draft.date,
+        draft.startTime,
+      ) <= now
+    )
 
   const endInvalid =
     Boolean(draft.startTime && draft.endTime) &&
@@ -107,14 +133,143 @@ const today = getTodayDate()
       draft.endTime <= draft.startTime
     )
 
+  const purposeInvalid =
+    draft.purpose.length > 255 ||
+    (
+      draft.purpose.length > 0 &&
+      !draft.purpose.trim()
+    )
+
   function updateField(
     field: keyof BookingDraft,
     value: string,
   ) {
+    setSubmitError(null)
+
     setDraft((previous) => ({
       ...previous,
       [field]: value,
     }))
+  }
+
+  async function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault()
+
+    if (submissionLock.current || formLocked) {
+      return
+    }
+
+    setSubmitError(null)
+
+    if (!hasTeam) {
+      setSubmitError(
+        'You must be assigned to a team to submit a request.',
+      )
+      return
+    }
+
+    if (
+      !isValidBookingDate(draft.date) ||
+      draft.date < today
+    ) {
+      setSubmitError(
+        'Please select today or a future date.',
+      )
+      return
+    }
+
+    if (
+      !isValidBookingTime(draft.startTime) ||
+      !isValidBookingTime(draft.endTime)
+    ) {
+      setSubmitError(
+        'Please enter valid start and end times.',
+      )
+      return
+    }
+
+    const startTimestamp = getBookingTimestamp(
+      draft.date,
+      draft.startTime,
+    )
+
+    const endTimestamp = getBookingTimestamp(
+      draft.date,
+      draft.endTime,
+    )
+
+    if (
+      !Number.isFinite(startTimestamp) ||
+      startTimestamp <= Date.now()
+    ) {
+      setSubmitError(
+        'The meeting start time must be in the future.',
+      )
+      return
+    }
+
+    if (
+      !Number.isFinite(endTimestamp) ||
+      endTimestamp <= startTimestamp
+    ) {
+      setSubmitError(
+        'End time must be after start time.',
+      )
+      return
+    }
+
+    const purpose = draft.purpose.trim()
+
+    if (!purpose || purpose.length > 255) {
+      setSubmitError(
+        'Meeting purpose must contain between 1 and 255 characters.',
+      )
+      return
+    }
+
+    submissionLock.current = true
+    setIsSubmitting(true)
+
+    try {
+      const booking = await bookingApi.createBooking({
+        purpose,
+        start_time: new Date(
+          startTimestamp,
+        ).toISOString(),
+        end_time: new Date(
+          endTimestamp,
+        ).toISOString(),
+        notes: draft.notes.trim(),
+      })
+
+      setCreatedBooking(booking)
+    } catch (error: unknown) {
+      const message = getBookingErrorMessage(error)
+
+      setSubmitError(message)
+
+      if (message.includes('before submitting again')) {
+        setSubmissionUncertain(true)
+      }
+    } finally {
+      setIsSubmitting(false)
+      submissionLock.current = false
+    }
+  }
+
+  function resetForm() {
+    setDraft({
+      date: '',
+      startTime: '',
+      endTime: '',
+      purpose: '',
+      notes: '',
+    })
+
+    setCreatedBooking(null)
+    setSubmitError(null)
   }
 
   return (
@@ -127,7 +282,7 @@ const today = getTodayDate()
         <h1>New Booking Request</h1>
 
         <p>
-          Prepare a meeting room booking request
+          Submit a meeting room booking request
           for your team.
         </p>
       </header>
@@ -136,15 +291,61 @@ const today = getTodayDate()
         to={ROUTES.ROOM_SCHEDULE}
         className="booking-back-link"
       >
-        <ArrowLeft
-          size={18}
-          aria-hidden="true"
-        />
-
+        <ArrowLeft size={18} aria-hidden="true" />
         Back to Room Schedule
       </Link>
 
-      {selection && (
+      {selection && !createdBooking &&
+        draft.date === selection.date &&
+        draft.startTime === selection.startTime && (
+          <div
+            className="booking-prefill-banner"
+            role="status"
+          >
+            <CheckCircle2
+              size={23}
+              aria-hidden="true"
+            />
+
+            <div>
+              <strong>
+                Quick Book selection applied
+              </strong>
+
+              <p>
+                Your meeting date and start time
+                have been pre-filled from the
+                Room Schedule.
+              </p>
+            </div>
+          </div>
+        )}
+
+      {hasQuickBookParams && !selection &&
+        !createdBooking && (
+          <div
+            className="quick-book-error booking-invalid-selection"
+            role="alert"
+          >
+            <AlertCircle
+              size={21}
+              aria-hidden="true"
+            />
+
+            <div>
+              <strong>
+                Invalid or expired time selection
+              </strong>
+
+              <p>
+                Please select a new date and start
+                time or return to the Room Schedule.
+              </p>
+            </div>
+          </div>
+        )}
+
+      {createdBooking && (
         <div
           className="booking-prefill-banner"
           role="status"
@@ -156,19 +357,26 @@ const today = getTodayDate()
 
           <div>
             <strong>
-              Quick Book selection applied
+              Booking request submitted successfully
             </strong>
 
             <p>
-              Your meeting date and start time
-              have been pre-filled from the
-              Room Schedule.
+              Booking reference: #{createdBooking.id}
+              {' · '}
+              Status: {createdBooking.status}
             </p>
+
+            {createdBooking.status === 'PENDING' && (
+              <p>
+                Your request is awaiting administrator
+                approval. The room is not yet reserved.
+              </p>
+            )}
           </div>
         </div>
       )}
 
-      {hasQuickBookParams && !selection && (
+      {submitError && (
         <div
           className="quick-book-error booking-invalid-selection"
           role="alert"
@@ -180,12 +388,32 @@ const today = getTodayDate()
 
           <div>
             <strong>
-              Invalid or expired time selection
+              {submissionUncertain
+                ? 'Submission could not be verified'
+                : 'Unable to submit request'}
             </strong>
 
+            <p>{submitError}</p>
+          </div>
+        </div>
+      )}
+
+      {!hasTeam && (
+        <div
+          className="quick-book-error booking-invalid-selection"
+          role="alert"
+        >
+          <AlertCircle
+            size={21}
+            aria-hidden="true"
+          />
+
+          <div>
+            <strong>No eligible team assigned</strong>
+
             <p>
-              Please select a new date and start time
-              or return to the Room Schedule.
+              Please contact your administrator
+              before submitting a booking request.
             </p>
           </div>
         </div>
@@ -217,16 +445,14 @@ const today = getTodayDate()
 
           <div>
             <span>Requesting Team</span>
-
             <strong>{teamName}</strong>
           </div>
         </div>
 
         <form
           className="booking-request-form"
-          onSubmit={(event) => {
-            event.preventDefault()
-          }}
+          onSubmit={handleSubmit}
+          aria-busy={isSubmitting}
         >
           <div className="booking-form-field">
             <label htmlFor="booking-date">
@@ -246,6 +472,7 @@ const today = getTodayDate()
               max="9998-12-31"
               value={draft.date}
               required
+              disabled={formLocked}
               aria-invalid={dateInvalid}
               aria-describedby={
                 dateInvalid
@@ -288,6 +515,7 @@ const today = getTodayDate()
                 type="time"
                 value={draft.startTime}
                 required
+                disabled={formLocked}
                 aria-invalid={startInvalid}
                 aria-describedby={
                   startInvalid
@@ -329,6 +557,7 @@ const today = getTodayDate()
                 type="time"
                 value={draft.endTime}
                 required
+                disabled={formLocked}
                 aria-invalid={endInvalid}
                 aria-describedby={
                   endInvalid
@@ -366,7 +595,10 @@ const today = getTodayDate()
               type="text"
               placeholder="Enter meeting purpose"
               value={draft.purpose}
+              maxLength={255}
               required
+              disabled={formLocked}
+              aria-invalid={purposeInvalid}
               onChange={(event) =>
                 updateField(
                   'purpose',
@@ -374,6 +606,19 @@ const today = getTodayDate()
                 )
               }
             />
+
+            <p className="booking-field-hint">
+              {draft.purpose.length}/255 characters
+            </p>
+
+            {purposeInvalid && (
+              <p
+                className="booking-field-error"
+                role="alert"
+              >
+                Enter a valid meeting purpose.
+              </p>
+            )}
           </div>
 
           <div className="booking-form-field">
@@ -390,6 +635,7 @@ const today = getTodayDate()
               rows={4}
               placeholder="Enter additional meeting notes"
               value={draft.notes}
+              disabled={formLocked}
               onChange={(event) =>
                 updateField(
                   'notes',
@@ -399,7 +645,7 @@ const today = getTodayDate()
             />
 
             <p className="booking-field-hint">
-              Private notes must not appear in
+              Private notes will not appear in
               the public room schedule.
             </p>
           </div>
@@ -408,33 +654,65 @@ const today = getTodayDate()
             <Info size={21} aria-hidden="true" />
 
             <p>
-              This form currently supports booking
-              preparation and Quick Book pre-filling.
-              Request submission will be enabled
-              in the booking form integration task.
+              Requests require administrator approval.
+              Availability will be checked when you
+              submit your request. Submitting a request
+              does not guarantee a confirmed booking.
             </p>
           </div>
 
           <div className="booking-form-actions">
-            <Link
-              to={ROUTES.ROOM_SCHEDULE}
-              className="booking-secondary-button"
-            >
-              Cancel
-            </Link>
+            {!isSubmitting && (
+              <Link
+                to={ROUTES.ROOM_SCHEDULE}
+                className="booking-secondary-button"
+              >
+                {createdBooking
+                  ? 'Back to Schedule'
+                  : 'Cancel'}
+              </Link>
+            )}
 
-            <button
-              type="submit"
-              className="booking-submit-button"
-              disabled
-            >
-              <CalendarPlus
-                size={19}
-                aria-hidden="true"
-              />
+            {createdBooking ? (
+              <button
+                type="button"
+                className="booking-submit-button"
+                onClick={resetForm}
+              >
+                <CalendarPlus
+                  size={19}
+                  aria-hidden="true"
+                />
 
-              Submit Request
-            </button>
+                Create Another Request
+              </button>
+            ) : (
+              <button
+                type="submit"
+                className="booking-submit-button"
+                disabled={
+                  formLocked ||
+                  !hasTeam ||
+                  dateInvalid ||
+                  startInvalid ||
+                  endInvalid ||
+                  purposeInvalid ||
+                  !draft.date ||
+                  !draft.startTime ||
+                  !draft.endTime ||
+                  !draft.purpose.trim()
+                }
+              >
+                <CalendarPlus
+                  size={19}
+                  aria-hidden="true"
+                />
+
+                {isSubmitting
+                  ? 'Submitting Request...'
+                  : 'Submit Request'}
+              </button>
+            )}
           </div>
         </form>
       </section>
@@ -442,21 +720,40 @@ const today = getTodayDate()
   )
 }
 
-export default function NewRequestPage() {
-  const [searchParams] = useSearchParams()
+function BookingRequestContent({
+  query,
+}: {
+  query: string
+}) {
+  const [selection] = useState(() =>
+    readQuickBookSelection(
+      new URLSearchParams(query),
+    ),
+  )
 
-  const selection =
-    readQuickBookSelection(searchParams)
+  const params = new URLSearchParams(query)
 
   const hasQuickBookParams =
-    searchParams.has('date') ||
-    searchParams.has('start_time')
+    params.has('date') ||
+    params.has('start_time')
 
   return (
     <BookingForm
-      key={searchParams.toString()}
       selection={selection}
       hasQuickBookParams={hasQuickBookParams}
+    />
+  )
+}
+
+export default function NewRequestPage() {
+  const [searchParams] = useSearchParams()
+
+  const query = searchParams.toString()
+
+  return (
+    <BookingRequestContent
+      key={query}
+      query={query}
     />
   )
 }
