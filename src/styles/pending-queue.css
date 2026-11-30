@@ -1,0 +1,563 @@
+
+/* Admin Pending Queue */
+
+.pending-queue-page {
+  min-width: 0;
+}
+
+.pending-queue-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 24px 0;
+}
+
+.pending-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.pending-stat-icon {
+  display: grid;
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.pending-stat-card > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pending-stat-card span {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pending-stat-card strong {
+  color: var(--color-text);
+  font-size: 30px;
+  line-height: 1;
+}
+
+/* Toolbar */
+
+.pending-queue-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.pending-queue-toolbar h2 {
+  margin: 0 0 6px;
+  color: var(--color-text);
+  font-size: 20px;
+}
+
+.pending-queue-toolbar p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+/* Shared buttons */
+
+.pending-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 17px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.pending-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pending-button.is-primary {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.pending-button.is-primary:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+}
+
+.pending-button.is-secondary {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.pending-button.is-secondary:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.pending-button.is-approve {
+  background: #16865c;
+  color: #ffffff;
+}
+
+.pending-button.is-approve:hover:not(:disabled) {
+  background: #116b49;
+}
+
+.pending-button.is-reject {
+  border-color: #fecaca;
+  background: #ffffff;
+  color: #b91c1c;
+}
+
+.pending-button.is-reject:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+.pending-button.is-reject-solid {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.pending-button.is-reject-solid:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+/* Request cards */
+
+.pending-bookings-list {
+  display: grid;
+  gap: 18px;
+}
+
+.pending-booking-card {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.pending-booking-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pending-booking-heading {
+  min-width: 0;
+}
+
+.pending-booking-reference {
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.pending-booking-heading h2 {
+  margin: 8px 0;
+  color: var(--color-text);
+  font-size: 20px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.pending-booking-heading p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.pending-booking-status {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Booking information */
+
+.pending-booking-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin: 20px 0;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.pending-meta-item {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.pending-meta-item > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-primary);
+}
+
+.pending-meta-item > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pending-meta-item span,
+.pending-meta-item small {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.pending-meta-item strong {
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Expandable details */
+
+.pending-booking-details {
+  margin: 18px 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pending-booking-details summary {
+  padding: 14px 0;
+  color: var(--color-primary-dark);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pending-details-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 4px 0 20px;
+}
+
+.pending-details-body strong {
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.pending-details-body p {
+  margin: 6px 0 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pending-booking-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.pending-booking-footer > span {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.pending-booking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Feedback */
+
+.pending-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.pending-feedback > svg {
+  flex-shrink: 0;
+}
+
+.pending-feedback.is-success {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #166534;
+}
+
+.pending-feedback.is-error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+/* Loading, error and empty states */
+
+.pending-queue-state {
+  display: flex;
+  min-height: 300px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.pending-queue-state > svg {
+  color: var(--color-primary);
+}
+
+.pending-queue-state h3 {
+  margin: 20px 0 8px;
+  color: var(--color-text);
+  font-size: 19px;
+}
+
+.pending-queue-state p {
+  max-width: 420px;
+  margin: 0 0 18px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* Decision confirmation dialog */
+
+.pending-decision-dialog {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-width: 520px;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 28px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.pending-decision-dialog::backdrop {
+  background: rgba(36, 36, 38, 0.65);
+}
+
+.pending-dialog-icon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.pending-dialog-icon.is-approve {
+  background: #dcfce7;
+  color: #16865c;
+}
+
+.pending-dialog-icon.is-reject {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.pending-decision-dialog h2 {
+  margin: 18px 0 8px;
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+.pending-dialog-description {
+  margin: 0 0 18px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.pending-dialog-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.pending-dialog-summary strong {
+  font-size: 14px;
+}
+
+.pending-dialog-summary span {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.pending-decision-dialog label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pending-decision-dialog label small {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.pending-decision-dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 13px;
+  resize: vertical;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.pending-decision-dialog textarea:focus {
+  border-color: var(--color-primary);
+  outline: 2px solid var(--color-primary-light);
+}
+
+.pending-dialog-notice {
+  margin: 12px 0 22px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.pending-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Spinner */
+
+.pending-spinner {
+  animation: pending-queue-spin 900ms linear infinite;
+}
+
+@keyframes pending-queue-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive design */
+
+@media (max-width: 700px) {
+  .pending-booking-card {
+    padding: 18px;
+  }
+
+  .pending-booking-meta,
+  .pending-details-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pending-booking-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .pending-booking-actions > button {
+    flex: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .pending-queue-overview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .pending-stat-card {
+    padding: 16px;
+  }
+
+  .pending-booking-header {
+    flex-wrap: wrap;
+  }
+
+  .pending-booking-meta {
+    padding: 16px;
+  }
+
+  .pending-decision-dialog {
+    padding: 20px;
+  }
+
+  .pending-dialog-actions > button {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pending-spinner {
+    animation: none;
+  }
+}

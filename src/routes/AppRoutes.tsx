@@ -10,6 +10,7 @@ import NotFoundPage from '../pages/NotFoundPage'
 import ForbiddenPage from '../pages/ForbiddenPage'
 
 import AdminDashboard from '../pages/admin/AdminDashboard'
+import PendingQueuePage from '../pages/admin/PendingQueuePage'
 import AdminModulePage from '../pages/admin/AdminModulePage'
 
 import MemberDashboard from '../pages/member/MemberDashboard'
@@ -84,7 +85,7 @@ export default function AppRoutes() {
             <Route
               path="pending-queue"
               element={
-                <AdminModulePage module="pending-queue" />
+                <PendingQueuePage />
               }
             />
 
