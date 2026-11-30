@@ -1,8 +1,9 @@
 import {
+  ArrowRight,
   CalendarDays,
-  LayoutDashboard,
-  LogOut,
-  UserRound,
+  CalendarPlus,
+  ClipboardList,
+  ShieldCheck,
   UsersRound,
 } from 'lucide-react'
 
@@ -11,125 +12,164 @@ import { Link } from 'react-router'
 import { useAuth } from '../../hooks/useAuth'
 import { ROUTES } from '../../routes/routePaths'
 
+const quickActions = [
+  {
+    title: 'Room Schedule',
+    description:
+      'View the meeting room schedule and availability.',
+    path: ROUTES.ROOM_SCHEDULE,
+    icon: CalendarDays,
+  },
+  {
+    title: 'New Request',
+    description:
+      'Create a new meeting room booking request.',
+    path: ROUTES.NEW_REQUEST,
+    icon: CalendarPlus,
+  },
+  {
+    title: 'My Team Requests',
+    description:
+      'View and manage your team booking requests.',
+    path: ROUTES.MY_TEAM_REQUESTS,
+    icon: ClipboardList,
+  },
+]
+
 export default function MemberDashboard() {
-  const {
-    user,
-    role,
-    teamId,
-    logout,
-  } = useAuth()
+  const { user, teamId } = useAuth()
 
   const fullName =
     `${user?.first_name ?? ''} ${user?.last_name ?? ''}`.trim()
 
+  const displayName =
+    fullName || user?.username || 'Team Member'
+
+  const teamName =
+    user?.team_name?.trim() || 'No team assigned'
+
   return (
-    <main className="app">
-      <section className="welcome-card route-dashboard">
-        <div className="route-dashboard-header">
-          <div className="route-dashboard-brand">
-            <div className="route-brand-icon">
-              <CalendarDays
-                size={24}
-                aria-hidden="true"
-              />
-            </div>
+    <div className="user-page">
+      <header className="user-page-heading">
+        <span className="user-page-eyebrow">
+          TEAM WORKSPACE
+        </span>
 
-            <div>
-              <strong>Meeting Room</strong>
-              <span>Booking System</span>
-            </div>
-          </div>
+        <h1>Dashboard Overview</h1>
 
-          <span className="route-role-badge">
-            <UsersRound
-              size={16}
-              aria-hidden="true"
-            />
-            TEAM MEMBER
-          </span>
-        </div>
+        <p>
+          Welcome to your meeting room workspace.
+        </p>
+      </header>
 
-        <div className="route-dashboard-body">
-          <div className="route-state-icon">
-            <LayoutDashboard
-              size={32}
-              aria-hidden="true"
-            />
-          </div>
-
-          <span className="project-label">
-            TEAM WORKSPACE
+      <section className="user-welcome-banner">
+        <div className="user-welcome-content">
+          <span className="user-welcome-label">
+            YOUR WORKSPACE
           </span>
 
-          <h1>Team Member Dashboard</h1>
+          <h2>Welcome back, {displayName}.</h2>
 
-          <p className="description">
-            Welcome, {fullName || user?.username}.
+          <p>
+            Schedule meetings, create booking requests,
+            and stay updated with your team's workspace.
           </p>
 
-          <div className="connection-status success">
-            Team member access granted.
-          </div>
+          <Link
+            to={ROUTES.NEW_REQUEST}
+            className="user-primary-action"
+          >
+            <CalendarPlus
+              size={19}
+              aria-hidden="true"
+            />
+            New Request
+            <ArrowRight
+              size={17}
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
 
-          <dl className="profile-details">
-            <div>
-              <dt>Username</dt>
-              <dd>{user?.username}</dd>
-            </div>
-
-            <div>
-              <dt>Role</dt>
-              <dd>{role}</dd>
-            </div>
-
-            <div>
-              <dt>Team ID</dt>
-              <dd>{teamId ?? 'Not assigned'}</dd>
-            </div>
-
-            <div>
-              <dt>Team Name</dt>
-              <dd>{user?.team_name ?? 'Not assigned'}</dd>
-            </div>
-
-            <div>
-              <dt>Email</dt>
-              <dd>{user?.email || 'Not provided'}</dd>
-            </div>
-          </dl>
-
-          <div className="route-development-note">
-            Your workspace is ready. Meeting schedules,
-            booking requests, and team booking management
-            will be available in subsequent tasks.
-          </div>
-
-          <div className="actions">
-            <Link
-              to={ROUTES.SESSION_CHECK}
-              className="secondary-button"
-            >
-              <UserRound
-                size={17}
-                aria-hidden="true"
-              />
-              Session Details
-            </Link>
-
-            <button
-              type="button"
-              className="danger-button"
-              onClick={logout}
-            >
-              <LogOut
-                size={17}
-                aria-hidden="true"
-              />
-              Logout
-            </button>
-          </div>
+        <div
+          className="user-welcome-art"
+          aria-hidden="true"
+        >
+          <CalendarDays size={100} strokeWidth={1} />
         </div>
       </section>
-    </main>
+
+      <section className="user-team-card">
+        <div className="user-card-icon">
+          <UsersRound size={25} aria-hidden="true" />
+        </div>
+
+        <div className="user-team-card-content">
+          <span>Your Team</span>
+          <h2>{teamName}</h2>
+          <p>
+            Team ID: {teamId ?? 'Not assigned'}
+          </p>
+        </div>
+
+        <div className="user-role-label">
+          <ShieldCheck
+            size={17}
+            aria-hidden="true"
+          />
+          TEAM_MEMBER
+        </div>
+      </section>
+
+      <section className="user-quick-actions">
+        <div className="user-section-heading">
+          <h2>Quick Actions</h2>
+          <p>
+            Access your meeting room management tools.
+          </p>
+        </div>
+
+        <div className="user-action-grid">
+          {quickActions.map((action) => {
+            const Icon = action.icon
+
+            return (
+              <Link
+                key={action.path}
+                to={action.path}
+                className="user-action-card"
+              >
+                <div className="user-card-icon">
+                  <Icon
+                    size={24}
+                    aria-hidden="true"
+                  />
+                </div>
+
+                <h3>{action.title}</h3>
+
+                <p>{action.description}</p>
+
+                <span className="user-action-link">
+                  Open module
+                  <ArrowRight
+                    size={17}
+                    aria-hidden="true"
+                  />
+                </span>
+              </Link>
+            )
+          })}
+        </div>
+      </section>
+
+      <Link
+        to={ROUTES.SESSION_CHECK}
+        className="user-diagnostics-link"
+      >
+        <ShieldCheck size={17} aria-hidden="true" />
+        Session Details
+      </Link>
+    </div>
   )
 }

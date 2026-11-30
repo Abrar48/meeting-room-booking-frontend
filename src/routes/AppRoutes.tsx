@@ -11,6 +11,9 @@ import ForbiddenPage from '../pages/ForbiddenPage'
 
 import AdminDashboard from '../pages/admin/AdminDashboard'
 import MemberDashboard from '../pages/member/MemberDashboard'
+import UserModulePage from '../pages/member/UserModulePage'
+
+import UserLayout from '../layouts/UserLayout'
 
 import ProtectedRoute from './ProtectedRoute'
 import GuestRoute from './GuestRoute'
@@ -72,16 +75,65 @@ export default function AppRoutes() {
             element={<AdminDashboard />}
           />
 
-          {/* Protect all unmatched admin routes */}
           <Route
             path="*"
             element={<NotFoundPage />}
           />
         </Route>
 
-        {/* Strict Team Member Panel boundary */}
+        {/* Strict User Panel boundary */}
         <Route
-          path="/member"
+          path={ROUTES.USER_PANEL}
+          element={<RequireTeamMember />}
+        >
+          {/* Persistent User Panel layout */}
+          <Route element={<UserLayout />}>
+            <Route
+              index
+              element={
+                <Navigate
+                  to={ROUTES.MEMBER_DASHBOARD}
+                  replace
+                />
+              }
+            />
+
+            <Route
+              path="dashboard"
+              element={<MemberDashboard />}
+            />
+
+            <Route
+              path="schedule"
+              element={
+                <UserModulePage module="schedule" />
+              }
+            />
+
+            <Route
+              path="new-request"
+              element={
+                <UserModulePage module="new-request" />
+              }
+            />
+
+            <Route
+              path="my-team-requests"
+              element={
+                <UserModulePage module="team-requests" />
+              }
+            />
+
+            <Route
+              path="*"
+              element={<NotFoundPage />}
+            />
+          </Route>
+        </Route>
+
+        {/* Backward-compatible Member Panel routes */}
+        <Route
+          path={ROUTES.LEGACY_MEMBER_PANEL}
           element={<RequireTeamMember />}
         >
           <Route
@@ -96,10 +148,14 @@ export default function AppRoutes() {
 
           <Route
             path="dashboard"
-            element={<MemberDashboard />}
+            element={
+              <Navigate
+                to={ROUTES.MEMBER_DASHBOARD}
+                replace
+              />
+            }
           />
 
-          {/* Protect all unmatched member routes */}
           <Route
             path="*"
             element={<NotFoundPage />}
@@ -107,7 +163,7 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      {/* Public unknown routes */}
+      {/* Unknown public routes */}
       <Route
         path="*"
         element={<NotFoundPage />}
