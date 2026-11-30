@@ -15,7 +15,7 @@ export const ROUTES = {
   MEMBER_DASHBOARD: '/app/dashboard',
   ROOM_SCHEDULE: '/app/schedule',
   NEW_REQUEST: '/app/new-request',
-  MY_TEAM_REQUESTS: '/app/my-team-requests',
+  MY_TEAM_REQUESTS: '/app/my-requests',
 
   LEGACY_MEMBER_PANEL: '/member',
   LEGACY_MEMBER_DASHBOARD: '/member/dashboard',

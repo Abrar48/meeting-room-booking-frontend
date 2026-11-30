@@ -38,7 +38,7 @@ const filters: {
 }[] = [
   { value: 'ALL', label: 'All Requests' },
   { value: 'PENDING', label: 'Pending' },
-  { value: 'APPROVED', label: 'Approved' },
+  { value: 'APPROVED', label: 'Confirmed' },
   { value: 'REJECTED', label: 'Rejected' },
   { value: 'CANCELLED', label: 'Cancelled' },
 ]
@@ -69,6 +69,14 @@ function formatDate(value: string): string {
 
 function formatTime(value: string): string {
   return timeFormatter.format(new Date(value))
+}
+
+function getBookingStatusLabel(
+  status: Booking['status'],
+): string {
+  return status === 'APPROVED'
+    ? 'CONFIRMED'
+    : status
 }
 
 interface RequestCardProps {
@@ -124,7 +132,7 @@ function RequestCard({
             `status-${booking.status.toLowerCase()}`
           }
         >
-          {booking.status}
+          {getBookingStatusLabel(booking.status)}
         </span>
       </div>
 
@@ -187,11 +195,19 @@ function RequestCard({
           </div>
 
           <div>
-            <strong>Administrator Decision</strong>
+            <strong>
+              {booking.status === 'CANCELLED'
+                ? 'Cancellation Note'
+                : 'Administrator Decision'}
+            </strong>
 
             <p>
               {booking.decision_note ||
-                'No decision note available.'}
+                (
+                  booking.status === 'CANCELLED'
+                    ? 'No cancellation note provided.'
+                    : 'No decision note available.'
+                )}
             </p>
           </div>
 
@@ -221,7 +237,9 @@ function RequestCard({
         <span>
           {booking.status === 'PENDING'
             ? 'Awaiting administrator approval'
-            : `Request ${booking.status.toLowerCase()}`}
+            : `Request ${getBookingStatusLabel(
+                booking.status,
+              ).toLowerCase()}`}
         </span>
 
         {canCancel && (
@@ -675,7 +693,7 @@ export default function MyTeamRequestsPage() {
   if (
     !user ||
     user.role !== 'TEAM_MEMBER' ||
-    user.team_id === null
+    user.team_id == null
   ) {
     return (
       <div className="user-page team-requests-page">

@@ -151,11 +151,19 @@ export default function AppRoutes() {
             />
 
             <Route
+              path="my-requests"
+              element={<MyTeamRequestsPage />}
+            />
+
+            <Route
               path="my-team-requests"
               element={
-                <MyTeamRequestsPage />
+               <Navigate
+                 to={ROUTES.MY_TEAM_REQUESTS}
+                 replace
+               />
               }
-            />
+           />
 
             <Route
               path="*"
