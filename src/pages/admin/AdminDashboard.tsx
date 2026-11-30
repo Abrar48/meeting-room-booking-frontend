@@ -1,9 +1,10 @@
 import {
+  ArrowRight,
   CalendarDays,
-  LayoutDashboard,
-  LogOut,
+  ClipboardList,
+  ListChecks,
   ShieldCheck,
-  UserRound,
+  UsersRound,
 } from 'lucide-react'
 
 import { Link } from 'react-router'
@@ -11,120 +12,188 @@ import { Link } from 'react-router'
 import { useAuth } from '../../hooks/useAuth'
 import { ROUTES } from '../../routes/routePaths'
 
+const managementModules = [
+  {
+    title: 'Pending Queue',
+    description:
+      'Review pending meeting room booking requests.',
+    path: ROUTES.ADMIN_PENDING_QUEUE,
+    icon: ListChecks,
+  },
+  {
+    title: 'Master Room Schedule',
+    description:
+      'Monitor the complete meeting room schedule and availability.',
+    path: ROUTES.ADMIN_SCHEDULE,
+    icon: CalendarDays,
+  },
+  {
+    title: 'All Bookings',
+    description:
+      'View and manage meeting room booking records.',
+    path: ROUTES.ADMIN_BOOKINGS,
+    icon: ClipboardList,
+  },
+  {
+    title: 'Teams & Users',
+    description:
+      'Manage workspace teams, users, and account access.',
+    path: ROUTES.ADMIN_TEAMS_USERS,
+    icon: UsersRound,
+  },
+]
+
 export default function AdminDashboard() {
-  const {
-    user,
-    role,
-    teamId,
-    logout,
-  } = useAuth()
+  const { user, role } = useAuth()
 
   const fullName =
     `${user?.first_name ?? ''} ${user?.last_name ?? ''}`.trim()
 
+  const displayName =
+    fullName || user?.username || 'Administrator'
+
   return (
-    <main className="app">
-      <section className="welcome-card route-dashboard">
-        <div className="route-dashboard-header">
-          <div className="route-dashboard-brand">
-            <div className="route-brand-icon">
-              <CalendarDays
-                size={24}
-                aria-hidden="true"
-              />
-            </div>
+    <div className="user-page admin-page">
+      <header className="user-page-heading">
+        <span className="user-page-eyebrow">
+          ADMIN WORKSPACE
+        </span>
 
-            <div>
-              <strong>Meeting Room</strong>
-              <span>Booking System</span>
-            </div>
-          </div>
+        <h1>Dashboard Overview</h1>
 
-          <span className="route-role-badge">
-            <ShieldCheck
-              size={16}
-              aria-hidden="true"
-            />
-            ADMIN
-          </span>
-        </div>
+        <p>
+          Manage your meeting room operations and
+          workspace administration.
+        </p>
+      </header>
 
-        <div className="route-dashboard-body">
-          <div className="route-state-icon">
-            <LayoutDashboard
-              size={32}
-              aria-hidden="true"
-            />
-          </div>
-
-          <span className="project-label">
-            ADMIN WORKSPACE
+      <section className="user-welcome-banner admin-welcome-banner">
+        <div className="user-welcome-content">
+          <span className="user-welcome-label">
+            ADMINISTRATION
           </span>
 
-          <h1>Admin Dashboard</h1>
+          <h2>Welcome back, {displayName}.</h2>
 
-          <p className="description">
-            Welcome, {fullName || user?.username}.
+          <p>
+            Review booking requests, manage room
+            schedules, and oversee your teams and
+            users from one central workspace.
           </p>
 
-          <div className="connection-status success">
-            Administrator access granted.
-          </div>
+          <Link
+            to={ROUTES.ADMIN_PENDING_QUEUE}
+            className="user-primary-action"
+          >
+            <ListChecks
+              size={19}
+              aria-hidden="true"
+            />
 
-          <dl className="profile-details">
-            <div>
-              <dt>Username</dt>
-              <dd>{user?.username}</dd>
-            </div>
+            View Pending Queue
 
-            <div>
-              <dt>Role</dt>
-              <dd>{role}</dd>
-            </div>
+            <ArrowRight
+              size={17}
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
 
-            <div>
-              <dt>Team ID</dt>
-              <dd>{teamId ?? 'Not assigned'}</dd>
-            </div>
-
-            <div>
-              <dt>Email</dt>
-              <dd>{user?.email || 'Not provided'}</dd>
-            </div>
-          </dl>
-
-          <div className="route-development-note">
-            Dashboard foundation is ready. Booking management,
-            calendar, and administration modules will be
-            available in subsequent development tasks.
-          </div>
-
-          <div className="actions">
-            <Link
-              to={ROUTES.SESSION_CHECK}
-              className="secondary-button"
-            >
-              <UserRound
-                size={17}
-                aria-hidden="true"
-              />
-              Session Details
-            </Link>
-
-            <button
-              type="button"
-              className="danger-button"
-              onClick={logout}
-            >
-              <LogOut
-                size={17}
-                aria-hidden="true"
-              />
-              Logout
-            </button>
-          </div>
+        <div
+          className="user-welcome-art"
+          aria-hidden="true"
+        >
+          <ShieldCheck
+            size={100}
+            strokeWidth={1}
+          />
         </div>
       </section>
-    </main>
+
+      <section className="user-team-card admin-access-card">
+        <div className="user-card-icon">
+          <ShieldCheck
+            size={25}
+            aria-hidden="true"
+          />
+        </div>
+
+        <div className="user-team-card-content">
+          <span>Account Access</span>
+
+          <h2>Administrator</h2>
+
+          <p>
+            Signed in as {user?.username}
+          </p>
+        </div>
+
+        <div className="user-role-label">
+          <ShieldCheck
+            size={17}
+            aria-hidden="true"
+          />
+
+          {role}
+        </div>
+      </section>
+
+      <section className="user-quick-actions">
+        <div className="user-section-heading">
+          <h2>Management Modules</h2>
+
+          <p>
+            Access your administrative tools and
+            meeting room management modules.
+          </p>
+        </div>
+
+        <div className="user-action-grid admin-action-grid">
+          {managementModules.map((module) => {
+            const Icon = module.icon
+
+            return (
+              <Link
+                key={module.path}
+                to={module.path}
+                className="user-action-card"
+              >
+                <div className="user-card-icon">
+                  <Icon
+                    size={24}
+                    aria-hidden="true"
+                  />
+                </div>
+
+                <h3>{module.title}</h3>
+
+                <p>{module.description}</p>
+
+                <span className="user-action-link">
+                  Open module
+
+                  <ArrowRight
+                    size={17}
+                    aria-hidden="true"
+                  />
+                </span>
+              </Link>
+            )
+          })}
+        </div>
+      </section>
+
+      <Link
+        to={ROUTES.SESSION_CHECK}
+        className="user-diagnostics-link"
+      >
+        <ShieldCheck
+          size={17}
+          aria-hidden="true"
+        />
+
+        Session Details
+      </Link>
+    </div>
   )
 }

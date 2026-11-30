@@ -10,9 +10,12 @@ import NotFoundPage from '../pages/NotFoundPage'
 import ForbiddenPage from '../pages/ForbiddenPage'
 
 import AdminDashboard from '../pages/admin/AdminDashboard'
+import AdminModulePage from '../pages/admin/AdminModulePage'
+
 import MemberDashboard from '../pages/member/MemberDashboard'
 import UserModulePage from '../pages/member/UserModulePage'
 
+import AdminLayout from '../layouts/AdminLayout'
 import UserLayout from '../layouts/UserLayout'
 
 import ProtectedRoute from './ProtectedRoute'
@@ -57,28 +60,59 @@ export default function AppRoutes() {
 
         {/* Strict Admin Panel boundary */}
         <Route
-          path="/admin"
+          path={ROUTES.ADMIN_PANEL}
           element={<RequireAdmin />}
         >
-          <Route
-            index
-            element={
-              <Navigate
-                to={ROUTES.ADMIN_DASHBOARD}
-                replace
-              />
-            }
-          />
+          {/* Persistent Admin Panel layout */}
+          <Route element={<AdminLayout />}>
+            <Route
+              index
+              element={
+                <Navigate
+                  to={ROUTES.ADMIN_DASHBOARD}
+                  replace
+                />
+              }
+            />
 
-          <Route
-            path="dashboard"
-            element={<AdminDashboard />}
-          />
+            <Route
+              path="dashboard"
+              element={<AdminDashboard />}
+            />
 
-          <Route
-            path="*"
-            element={<NotFoundPage />}
-          />
+            <Route
+              path="pending-queue"
+              element={
+                <AdminModulePage module="pending-queue" />
+              }
+            />
+
+            <Route
+              path="schedule"
+              element={
+                <AdminModulePage module="schedule" />
+              }
+            />
+
+            <Route
+              path="bookings"
+              element={
+                <AdminModulePage module="bookings" />
+              }
+            />
+
+            <Route
+              path="teams-users"
+              element={
+                <AdminModulePage module="teams-users" />
+              }
+            />
+
+            <Route
+              path="*"
+              element={<NotFoundPage />}
+            />
+          </Route>
         </Route>
 
         {/* Strict User Panel boundary */}

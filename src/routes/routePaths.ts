@@ -4,7 +4,12 @@ export const ROUTES = {
   ROOT: '/',
   LOGIN: '/login',
 
+  ADMIN_PANEL: '/admin',
   ADMIN_DASHBOARD: '/admin/dashboard',
+  ADMIN_PENDING_QUEUE: '/admin/pending-queue',
+  ADMIN_SCHEDULE: '/admin/schedule',
+  ADMIN_BOOKINGS: '/admin/bookings',
+  ADMIN_TEAMS_USERS: '/admin/teams-users',
 
   USER_PANEL: '/app',
   MEMBER_DASHBOARD: '/app/dashboard',

@@ -1,0 +1,253 @@
+/* ========================================
+   ADMIN PANEL LAYOUT
+======================================== */
+
+.admin-layout {
+  --user-sidebar-width: 280px;
+}
+
+.admin-layout.is-sidebar-collapsed {
+  --user-sidebar-width: 76px;
+}
+
+.admin-layout-content {
+  background-color: var(--color-background);
+}
+
+/* ========================================
+   ADMIN SIDEBAR
+======================================== */
+
+.admin-sidebar .user-brand-text span {
+  color: var(--color-primary-focus);
+  font-weight: 500;
+}
+
+.admin-sidebar .user-nav-heading {
+  color: #b4b4bb;
+}
+
+.admin-sidebar .user-nav-link {
+  min-height: 48px;
+}
+
+.admin-sidebar .user-nav-label {
+  font-size: 13px;
+}
+
+.admin-sidebar-access {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 4px 12px;
+  padding: 12px 8px;
+  border: 1px solid rgba(244, 143, 177, 0.15);
+  border-radius: 8px;
+  background-color: rgba(216, 27, 96, 0.1);
+  color: var(--color-primary-focus);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-sidebar-access svg {
+  flex-shrink: 0;
+}
+
+.admin-sidebar.is-collapsed .admin-sidebar-access {
+  margin-right: 0;
+  margin-left: 0;
+  padding: 12px 6px;
+}
+
+.admin-sidebar.is-collapsed .admin-sidebar-access span {
+  display: none;
+}
+
+/* ========================================
+   ADMIN TOPBAR
+======================================== */
+
+.admin-topbar {
+  border-bottom-color: var(--color-border);
+}
+
+.admin-header-badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border: 1px solid #f8bbd0;
+  border-radius: 8px;
+  background-color: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+}
+
+.admin-header-badge svg {
+  flex-shrink: 0;
+}
+
+.admin-account-info {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding-left: 16px;
+  border-left: 1px solid var(--color-border);
+}
+
+.admin-account-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-account-text strong {
+  max-width: 180px;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-account-text span {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* ========================================
+   ADMIN DASHBOARD
+======================================== */
+
+.admin-welcome-banner {
+  min-height: 240px;
+  border-left: 4px solid var(--color-primary);
+}
+
+.admin-welcome-banner .user-welcome-art {
+  color: var(--color-primary-focus);
+}
+
+.admin-access-card {
+  border-left: 3px solid var(--color-primary);
+}
+
+.admin-action-grid {
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.admin-action-grid .user-action-card {
+  min-height: 220px;
+}
+
+.admin-action-grid .user-action-card h3 {
+  font-size: 17px;
+}
+
+.admin-module-card {
+  min-height: 400px;
+}
+
+/* Keep nested 404 pages inside the panel */
+
+.admin-layout-content > .app {
+  min-height: 60vh;
+  padding: 0;
+}
+
+/* ========================================
+   RESPONSIVE ADMIN PANEL
+======================================== */
+
+@media (max-width: 1200px) {
+  .admin-account-info {
+    padding-left: 12px;
+  }
+
+  .admin-account-text strong {
+    max-width: 130px;
+  }
+
+  .admin-action-grid {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 1050px) {
+  .admin-account-text {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .admin-sidebar.is-collapsed .admin-sidebar-access span {
+    display: inline;
+  }
+
+  .admin-sidebar.is-collapsed .admin-sidebar-access {
+    margin: 0 4px 12px;
+    padding: 12px 8px;
+  }
+
+  .admin-account-text {
+    display: flex;
+  }
+}
+
+@media (max-width: 700px) {
+  .admin-account-text {
+    display: none;
+  }
+
+  .admin-action-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-topbar {
+    gap: 8px;
+  }
+
+  .admin-topbar .user-topbar-right {
+    gap: 10px;
+  }
+
+  .admin-account-info {
+    display: none;
+  }
+
+  .admin-header-badge {
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+
+  .admin-header-badge svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .admin-welcome-banner {
+    min-height: 0;
+    border-left-width: 3px;
+  }
+
+  .admin-action-grid .user-action-card {
+    min-height: 0;
+  }
+
+  .admin-module-card {
+    min-height: 340px;
+  }
+}
