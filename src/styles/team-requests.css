@@ -1,0 +1,484 @@
+
+/* My Team Requests */
+
+.team-requests-page {
+  min-width: 0;
+}
+
+.team-requests-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.team-requests-toolbar h2 {
+  margin: 0 0 6px;
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.team-requests-toolbar p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.team-requests-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.team-requests-primary-button,
+.team-requests-secondary-button,
+.team-request-cancel-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.team-requests-primary-button {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.team-requests-primary-button:hover {
+  background: var(--color-primary-dark);
+  color: #ffffff;
+}
+
+.team-requests-secondary-button {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.team-requests-secondary-button:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.team-requests-page button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Statistics and status filters */
+
+.team-requests-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.team-requests-stat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-family: inherit;
+  text-align: left;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+}
+
+.team-requests-stat span {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.team-requests-stat strong {
+  color: var(--color-text);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.team-requests-stat:hover:not(:disabled),
+.team-requests-stat.is-active {
+  border-color: var(--color-primary);
+}
+
+.team-requests-stat.is-active {
+  background: var(--color-primary-light);
+}
+
+.team-requests-stat.is-active span,
+.team-requests-stat.is-active strong {
+  color: var(--color-primary-dark);
+}
+
+/* Success and error messages */
+
+.team-requests-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.team-requests-feedback svg {
+  flex-shrink: 0;
+}
+
+.team-requests-feedback.is-success {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #166534;
+}
+
+.team-requests-feedback.is-error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+/* Booking request cards */
+
+.team-requests-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.team-requests-list-heading h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 19px;
+}
+
+.team-requests-list-heading > span {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.team-requests-list {
+  display: grid;
+  gap: 16px;
+}
+
+.team-request-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.team-request-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.team-request-heading {
+  min-width: 0;
+}
+
+.team-request-reference {
+  color: var(--color-primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.team-request-heading h2 {
+  margin: 8px 0 6px;
+  color: var(--color-text);
+  font-size: 19px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.team-request-team {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+/* Status badges */
+
+.team-request-status {
+  flex-shrink: 0;
+  padding: 7px 11px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.team-request-status.status-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.team-request-status.status-approved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.team-request-status.status-rejected {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.team-request-status.status-cancelled {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+/* Meeting metadata */
+
+.team-request-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 20px 0;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.team-request-meta-item {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.team-request-meta-item > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-primary);
+}
+
+.team-request-meta-item > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.team-request-meta-item span {
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.team-request-meta-item strong {
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Expandable booking details */
+
+.team-request-details {
+  margin: 16px 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.team-request-details summary {
+  padding: 14px 0;
+  color: var(--color-primary-dark);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.team-request-details-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  padding: 4px 0 20px;
+}
+
+.team-request-details-body strong {
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+.team-request-details-body p {
+  margin: 6px 0 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Cancellation */
+
+.team-request-card-footer {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.team-request-card-footer > span {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.team-request-cancel-button {
+  border-color: #fecaca;
+  background: #ffffff;
+  color: #b91c1c;
+}
+
+.team-request-cancel-button:hover:not(:disabled) {
+  border-color: #ef4444;
+  background: #fef2f2;
+}
+
+/* Loading, empty and error states */
+
+.team-requests-state {
+  display: flex;
+  min-height: 280px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.team-requests-state > svg {
+  color: var(--color-primary);
+}
+
+.team-requests-state h3 {
+  margin: 18px 0 8px;
+  color: var(--color-text);
+  font-size: 18px;
+}
+
+.team-requests-state p {
+  max-width: 420px;
+  margin: 0 0 20px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.team-request-spinner {
+  animation: team-request-spin 900ms linear infinite;
+}
+
+@keyframes team-request-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive design */
+
+@media (max-width: 1100px) {
+  .team-requests-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .team-requests-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .team-request-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .team-request-details-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .team-request-card {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .team-requests-toolbar {
+    align-items: stretch;
+    padding: 16px;
+  }
+
+  .team-requests-actions {
+    width: 100%;
+  }
+
+  .team-requests-actions > * {
+    flex: 1;
+  }
+
+  .team-requests-stat {
+    padding: 14px;
+  }
+
+  .team-request-card-header {
+    flex-wrap: wrap;
+  }
+
+  .team-request-card-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .team-request-cancel-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-request-spinner {
+    animation: none;
+  }
+}

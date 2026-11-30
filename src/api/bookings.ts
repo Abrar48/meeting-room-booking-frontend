@@ -1,3 +1,4 @@
+
 import axios from 'axios'
 import { z } from 'zod'
 
@@ -5,7 +6,9 @@ import apiClient from './client'
 
 import type {
   Booking,
+  BookingStatus,
   CreateBookingPayload,
+  TeamRequestsData,
 } from '../types/booking'
 
 const dateTimeSchema = z.string().refine(
@@ -36,10 +39,21 @@ const bookingSchema = z.object({
   updated_at: dateTimeSchema,
 })
 
-const createBookingResponseSchema = z.object({
+const bookingResponseSchema = z.object({
   status: z.literal('success'),
   data: z.object({
     booking: bookingSchema,
+  }),
+  message: z.string(),
+})
+
+const teamRequestsResponseSchema = z.object({
+  status: z.literal('success'),
+  data: z.object({
+    team_id: z.number().int(),
+    team_name: z.string(),
+    count: z.number().int().nonnegative(),
+    requests: z.array(bookingSchema),
   }),
   message: z.string(),
 })
@@ -68,9 +82,7 @@ export const bookingApi = {
     )
 
     const result =
-      createBookingResponseSchema.safeParse(
-        response.data,
-      )
+      bookingResponseSchema.safeParse(response.data)
 
     if (
       response.status !== 201 ||
@@ -79,6 +91,59 @@ export const bookingApi = {
       throw new Error(
         'The booking result could not be verified. ' +
         'Contact your administrator before submitting again.',
+      )
+    }
+
+    return result.data.data.booking
+  },
+
+  async getTeamRequests(
+    status?: BookingStatus,
+    signal?: AbortSignal,
+  ): Promise<TeamRequestsData> {
+    const response = await apiClient.get<unknown>(
+      '/bookings/my-requests/',
+      {
+        params: status ? { status } : undefined,
+        signal,
+      },
+    )
+
+    const result =
+      teamRequestsResponseSchema.safeParse(
+        response.data,
+      )
+
+    if (
+      response.status !== 200 ||
+      !result.success
+    ) {
+      throw new Error(
+        'Unable to verify the team requests response.',
+      )
+    }
+
+    return result.data.data
+  },
+
+  async cancelBooking(
+    bookingId: number,
+  ): Promise<Booking> {
+    const response = await apiClient.patch<unknown>(
+      `/bookings/${bookingId}/cancel/`,
+    )
+
+    const result =
+      bookingResponseSchema.safeParse(response.data)
+
+    if (
+      response.status !== 200 ||
+      !result.success ||
+      result.data.data.booking.id !== bookingId ||
+      result.data.data.booking.status !== 'CANCELLED'
+    ) {
+      throw new Error(
+        'Unable to verify the cancellation result.',
       )
     }
 
@@ -163,4 +228,45 @@ export function getBookingErrorMessage(
   }
 
   return 'Unable to submit the booking request.'
+}
+
+export function getTeamRequestsErrorMessage(
+  error: unknown,
+  fallback: string,
+): string {
+  if (!axios.isAxiosError(error)) {
+    return fallback
+  }
+
+  if (!error.response) {
+    return (
+      'Unable to connect to the server. ' +
+      'Please check your connection and refresh the requests.'
+    )
+  }
+
+  if (error.response.status === 401) {
+    return 'Your session has expired. Please log in again.'
+  }
+
+  const result = errorResponseSchema.safeParse(
+    error.response.data,
+  )
+
+  if (
+    result.success &&
+    error.response.status < 500
+  ) {
+    return result.data.message
+  }
+
+  if (error.response.status === 403) {
+    return 'You do not have permission to perform this action.'
+  }
+
+  if (error.response.status === 404) {
+    return 'The booking request could not be found.'
+  }
+
+  return fallback
 }

@@ -13,7 +13,7 @@ import AdminDashboard from '../pages/admin/AdminDashboard'
 import AdminModulePage from '../pages/admin/AdminModulePage'
 
 import MemberDashboard from '../pages/member/MemberDashboard'
-import UserModulePage from '../pages/member/UserModulePage'
+import MyTeamRequestsPage from '../pages/member/MyTeamRequestsPage'
 import RoomSchedulePage from '../pages/member/RoomSchedulePage'
 import NewRequestPage from '../pages/member/NewRequestPage'
 
@@ -152,7 +152,7 @@ export default function AppRoutes() {
             <Route
               path="my-team-requests"
               element={
-                <UserModulePage module="team-requests" />
+                <MyTeamRequestsPage />
               }
             />
 

@@ -4,6 +4,10 @@ export type BookingStatus =
   | 'REJECTED'
   | 'CANCELLED'
 
+export type BookingStatusFilter =
+  | 'ALL'
+  | BookingStatus
+
 export interface CreateBookingPayload {
   purpose: string
   start_time: string
@@ -29,4 +33,11 @@ export interface Booking {
 
 export interface CreateBookingData {
   booking: Booking
+}
+
+export interface TeamRequestsData {
+  team_id: number
+  team_name: string
+  count: number
+  requests: Booking[]
 }

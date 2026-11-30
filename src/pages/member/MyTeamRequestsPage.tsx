@@ -1,0 +1,711 @@
+
+import { useEffect, useRef, useState } from 'react'
+
+import {
+  AlertCircle,
+  CalendarDays,
+  CalendarPlus,
+  CheckCircle2,
+  ClipboardList,
+  Clock3,
+  LoaderCircle,
+  RefreshCw,
+  UserRound,
+  XCircle,
+} from 'lucide-react'
+
+import { Link } from 'react-router'
+
+import {
+  bookingApi,
+  getTeamRequestsErrorMessage,
+} from '../../api/bookings'
+
+import { useAuth } from '../../hooks/useAuth'
+import { ROUTES } from '../../routes/routePaths'
+
+import type {
+  Booking,
+  BookingStatusFilter,
+  TeamRequestsData,
+} from '../../types/booking'
+
+import '../../styles/team-requests.css'
+
+const filters: {
+  value: BookingStatusFilter
+  label: string
+}[] = [
+  { value: 'ALL', label: 'All Requests' },
+  { value: 'PENDING', label: 'Pending' },
+  { value: 'APPROVED', label: 'Approved' },
+  { value: 'REJECTED', label: 'Rejected' },
+  { value: 'CANCELLED', label: 'Cancelled' },
+]
+
+const dateFormatter = new Intl.DateTimeFormat(
+  'en-GB',
+  {
+    timeZone: 'Asia/Dhaka',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  },
+)
+
+const timeFormatter = new Intl.DateTimeFormat(
+  'en-US',
+  {
+    timeZone: 'Asia/Dhaka',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  },
+)
+
+function formatDate(value: string): string {
+  return dateFormatter.format(new Date(value))
+}
+
+function formatTime(value: string): string {
+  return timeFormatter.format(new Date(value))
+}
+
+interface RequestCardProps {
+  booking: Booking
+  currentUserId: number
+  isBusy: boolean
+  isCancelling: boolean
+  onCancel: (booking: Booking) => void
+}
+
+function RequestCard({
+  booking,
+  currentUserId,
+  isBusy,
+  isCancelling,
+  onCancel,
+}: RequestCardProps) {
+  const isOwnRequest =
+    booking.requester_id === currentUserId
+
+  const canCancel =
+    isOwnRequest &&
+    booking.status === 'PENDING'
+
+  const startDate = formatDate(booking.start_time)
+  const endDate = formatDate(booking.end_time)
+
+  const meetingDate =
+    startDate === endDate
+      ? startDate
+      : `${startDate} – ${endDate}`
+
+  return (
+    <article className="team-request-card">
+      <div className="team-request-card-header">
+        <div className="team-request-heading">
+          <span className="team-request-reference">
+            REQUEST #{booking.id}
+
+            {isOwnRequest && ' · YOUR REQUEST'}
+          </span>
+
+          <h2>{booking.purpose}</h2>
+
+          <span className="team-request-team">
+            {booking.team_name}
+          </span>
+        </div>
+
+        <span
+          className={
+            `team-request-status ` +
+            `status-${booking.status.toLowerCase()}`
+          }
+        >
+          {booking.status}
+        </span>
+      </div>
+
+      <div className="team-request-meta">
+        <div className="team-request-meta-item">
+          <CalendarDays
+            size={18}
+            aria-hidden="true"
+          />
+
+          <div>
+            <span>Meeting Date</span>
+            <strong>{meetingDate}</strong>
+          </div>
+        </div>
+
+        <div className="team-request-meta-item">
+          <Clock3
+            size={18}
+            aria-hidden="true"
+          />
+
+          <div>
+            <span>Meeting Time</span>
+
+            <strong>
+              {formatTime(booking.start_time)}
+              {' – '}
+              {formatTime(booking.end_time)}
+            </strong>
+          </div>
+        </div>
+
+        <div className="team-request-meta-item">
+          <UserRound
+            size={18}
+            aria-hidden="true"
+          />
+
+          <div>
+            <span>Requested By</span>
+
+            <strong>
+              {booking.requester_username}
+            </strong>
+          </div>
+        </div>
+      </div>
+
+      <details className="team-request-details">
+        <summary>View request details</summary>
+
+        <div className="team-request-details-body">
+          <div>
+            <strong>Private Notes</strong>
+
+            <p>
+              {booking.notes || 'No private notes.'}
+            </p>
+          </div>
+
+          <div>
+            <strong>Administrator Decision</strong>
+
+            <p>
+              {booking.decision_note ||
+                'No decision note available.'}
+            </p>
+          </div>
+
+          <div>
+            <strong>Submitted On</strong>
+
+            <p>
+              {formatDate(booking.created_at)}
+              {' · '}
+              {formatTime(booking.created_at)}
+            </p>
+          </div>
+
+          <div>
+            <strong>Last Updated</strong>
+
+            <p>
+              {formatDate(booking.updated_at)}
+              {' · '}
+              {formatTime(booking.updated_at)}
+            </p>
+          </div>
+        </div>
+      </details>
+
+      <div className="team-request-card-footer">
+        <span>
+          {booking.status === 'PENDING'
+            ? 'Awaiting administrator approval'
+            : `Request ${booking.status.toLowerCase()}`}
+        </span>
+
+        {canCancel && (
+          <button
+            type="button"
+            className="team-request-cancel-button"
+            disabled={isBusy}
+            onClick={() => onCancel(booking)}
+          >
+            {isCancelling ? (
+              <LoaderCircle
+                size={17}
+                className="team-request-spinner"
+                aria-hidden="true"
+              />
+            ) : (
+              <XCircle
+                size={17}
+                aria-hidden="true"
+              />
+            )}
+
+            {isCancelling
+              ? 'Cancelling...'
+              : 'Cancel Request'}
+          </button>
+        )}
+      </div>
+    </article>
+  )
+}
+
+function TeamRequestsContent({
+  userId,
+  teamId,
+}: {
+  userId: number
+  teamId: number
+}) {
+  const [data, setData] =
+    useState<TeamRequestsData | null>(null)
+
+  const [filter, setFilter] =
+    useState<BookingStatusFilter>('ALL')
+
+  const [isLoading, setIsLoading] =
+    useState(true)
+
+  const [loadError, setLoadError] =
+    useState<string | null>(null)
+
+  const [actionError, setActionError] =
+    useState<string | null>(null)
+
+  const [successMessage, setSuccessMessage] =
+    useState<string | null>(null)
+
+  const [refreshVersion, setRefreshVersion] =
+    useState(0)
+
+  const [cancellingId, setCancellingId] =
+    useState<number | null>(null)
+
+  const cancellationLock = useRef(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadRequests() {
+      try {
+        const result =
+          await bookingApi.getTeamRequests(
+            undefined,
+            controller.signal,
+          )
+
+        if (controller.signal.aborted) {
+          return
+        }
+
+        if (
+          result.team_id !== teamId ||
+          result.requests.some(
+            (booking) => booking.team_id !== teamId,
+          )
+        ) {
+          throw new Error(
+            'Team ownership could not be verified.',
+          )
+        }
+
+        setData(result)
+        setLoadError(null)
+      } catch (error: unknown) {
+        if (controller.signal.aborted) {
+          return
+        }
+
+        setData(null)
+
+        setLoadError(
+          getTeamRequestsErrorMessage(
+            error,
+            'Unable to load your team requests.',
+          ),
+        )
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    void loadRequests()
+
+    return () => {
+      controller.abort()
+    }
+  }, [refreshVersion, teamId])
+
+  const requests = data?.requests ?? []
+
+  const visibleRequests =
+    filter === 'ALL'
+      ? requests
+      : requests.filter(
+          (booking) => booking.status === filter,
+        )
+
+  const isBusy =
+    isLoading || cancellingId !== null
+
+  function refreshRequests() {
+    setIsLoading(true)
+    setLoadError(null)
+    setRefreshVersion((previous) => previous + 1)
+  }
+
+  async function handleCancel(booking: Booking) {
+    if (
+      cancellationLock.current ||
+      isBusy ||
+      booking.team_id !== teamId ||
+      booking.requester_id !== userId ||
+      booking.status !== 'PENDING'
+    ) {
+      return
+    }
+
+    const confirmed = window.confirm(
+      `Cancel booking request #${booking.id}?\n\n` +
+      `${booking.purpose}\n\n` +
+      'This action cannot be undone.',
+    )
+
+    if (!confirmed) {
+      return
+    }
+
+    cancellationLock.current = true
+
+    setCancellingId(booking.id)
+    setActionError(null)
+    setSuccessMessage(null)
+
+    try {
+      const cancelledBooking =
+        await bookingApi.cancelBooking(
+          booking.id,
+        )
+
+      if (
+        cancelledBooking.team_id !== teamId ||
+        cancelledBooking.requester_id !== userId
+      ) {
+        throw new Error(
+          'Cancellation ownership could not be verified.',
+        )
+      }
+
+      setData((previous) => {
+        if (!previous) {
+          return previous
+        }
+
+        return {
+          ...previous,
+          requests: previous.requests.map(
+            (request) =>
+              request.id === cancelledBooking.id
+                ? cancelledBooking
+                : request,
+          ),
+        }
+      })
+
+      setSuccessMessage(
+        `Booking request #${booking.id} ` +
+        'was cancelled successfully.',
+      )
+    } catch (error: unknown) {
+      setActionError(
+        getTeamRequestsErrorMessage(
+          error,
+          'Cancellation could not be verified. ' +
+          'Check the refreshed booking status before retrying.',
+        ),
+      )
+    } finally {
+      refreshRequests()
+      setCancellingId(null)
+      cancellationLock.current = false
+    }
+  }
+
+  return (
+    <div className="user-page team-requests-page">
+      <header className="user-page-heading">
+        <span className="user-page-eyebrow">
+          TEAM WORKSPACE
+        </span>
+
+        <h1>My Team Requests</h1>
+
+        <p>
+          View and manage your team's meeting room
+          booking requests.
+        </p>
+      </header>
+
+      <section className="team-requests-toolbar">
+        <div>
+          <h2>
+            {data?.team_name || 'Team Bookings'}
+          </h2>
+
+          <p>All times use Bangladesh time · UTC+6</p>
+        </div>
+
+        <div className="team-requests-actions">
+          <button
+            type="button"
+            className="team-requests-secondary-button"
+            disabled={isBusy}
+            onClick={refreshRequests}
+          >
+            <RefreshCw
+              size={17}
+              className={
+                isLoading
+                  ? 'team-request-spinner'
+                  : undefined
+              }
+              aria-hidden="true"
+            />
+
+            Refresh
+          </button>
+
+          <Link
+            to={ROUTES.NEW_REQUEST}
+            className="team-requests-primary-button"
+          >
+            <CalendarPlus
+              size={18}
+              aria-hidden="true"
+            />
+
+            New Request
+          </Link>
+        </div>
+      </section>
+
+      {data && !loadError && !isLoading && (
+        <section
+          className="team-requests-stats"
+          aria-label="Booking request summary"
+        >
+          {filters.map((item) => {
+            const count =
+              item.value === 'ALL'
+                ? requests.length
+                : requests.filter(
+                    (booking) =>
+                      booking.status === item.value,
+                  ).length
+
+            return (
+              <button
+                type="button"
+                key={item.value}
+                className={
+                  'team-requests-stat' +
+                  (filter === item.value
+                    ? ' is-active'
+                    : '')
+                }
+                aria-pressed={
+                  filter === item.value
+                }
+                disabled={isBusy}
+                onClick={() => setFilter(item.value)}
+              >
+                <span>{item.label}</span>
+                <strong>{count}</strong>
+              </button>
+            )
+          })}
+        </section>
+      )}
+
+      {successMessage && (
+        <div
+          className="team-requests-feedback is-success"
+          role="status"
+        >
+          <CheckCircle2
+            size={22}
+            aria-hidden="true"
+          />
+
+          <span>{successMessage}</span>
+        </div>
+      )}
+
+      {actionError && (
+        <div
+          className="team-requests-feedback is-error"
+          role="alert"
+        >
+          <AlertCircle
+            size={22}
+            aria-hidden="true"
+          />
+
+          <span>{actionError}</span>
+        </div>
+      )}
+
+      <section
+        className="team-requests-list-section"
+        aria-busy={isLoading}
+      >
+        <div className="team-requests-list-heading">
+          <h2>Booking Requests</h2>
+
+          {!isLoading && !loadError && (
+            <span>
+              Showing {visibleRequests.length}
+              {' of '}
+              {requests.length} requests
+            </span>
+          )}
+        </div>
+
+        {isLoading ? (
+          <div
+            className="team-requests-state"
+            role="status"
+          >
+            <LoaderCircle
+              size={36}
+              className="team-request-spinner"
+              aria-hidden="true"
+            />
+
+            <h3>Loading requests...</h3>
+
+            <p>
+              Fetching the latest booking information.
+            </p>
+          </div>
+        ) : loadError ? (
+          <div
+            className="team-requests-state"
+            role="alert"
+          >
+            <AlertCircle
+              size={36}
+              aria-hidden="true"
+            />
+
+            <h3>Unable to load requests</h3>
+
+            <p>{loadError}</p>
+
+            <button
+              type="button"
+              className="team-requests-primary-button"
+              onClick={refreshRequests}
+            >
+              Try Again
+            </button>
+          </div>
+        ) : visibleRequests.length === 0 ? (
+          <div className="team-requests-state">
+            <ClipboardList
+              size={42}
+              aria-hidden="true"
+            />
+
+            <h3>No booking requests found</h3>
+
+            <p>
+              {filter === 'ALL'
+                ? 'Your team has no booking requests yet.'
+                : 'No requests match the selected status.'}
+            </p>
+
+            {filter !== 'ALL' ? (
+              <button
+                type="button"
+                className="team-requests-secondary-button"
+                onClick={() => setFilter('ALL')}
+              >
+                Show All Requests
+              </button>
+            ) : (
+              <Link
+                to={ROUTES.NEW_REQUEST}
+                className="team-requests-primary-button"
+              >
+                Create New Request
+              </Link>
+            )}
+          </div>
+        ) : (
+          <div className="team-requests-list">
+            {visibleRequests.map((booking) => (
+              <RequestCard
+                key={booking.id}
+                booking={booking}
+                currentUserId={userId}
+                isBusy={isBusy}
+                isCancelling={
+                  cancellingId === booking.id
+                }
+                onCancel={handleCancel}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}
+
+export default function MyTeamRequestsPage() {
+  const { user } = useAuth()
+
+  if (
+    !user ||
+    user.role !== 'TEAM_MEMBER' ||
+    user.team_id === null
+  ) {
+    return (
+      <div className="user-page team-requests-page">
+        <header className="user-page-heading">
+          <h1>My Team Requests</h1>
+        </header>
+
+        <div
+          className="team-requests-feedback is-error"
+          role="alert"
+        >
+          <AlertCircle
+            size={22}
+            aria-hidden="true"
+          />
+
+          <span>
+            You must be assigned to a team to view
+            team booking requests.
+          </span>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <TeamRequestsContent
+      key={`${user.id}:${user.team_id}`}
+      userId={user.id}
+      teamId={user.team_id}
+    />
+  )
+}
