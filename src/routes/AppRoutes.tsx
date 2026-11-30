@@ -15,6 +15,7 @@ import AdminModulePage from '../pages/admin/AdminModulePage'
 import MemberDashboard from '../pages/member/MemberDashboard'
 import UserModulePage from '../pages/member/UserModulePage'
 import RoomSchedulePage from '../pages/member/RoomSchedulePage'
+import NewRequestPage from '../pages/member/NewRequestPage'
 
 import AdminLayout from '../layouts/AdminLayout'
 import UserLayout from '../layouts/UserLayout'
@@ -142,11 +143,10 @@ export default function AppRoutes() {
               element={<RoomSchedulePage />}
             />
 
+            {/* Booking form and Quick Book target */}
             <Route
               path="new-request"
-              element={
-                <UserModulePage module="new-request" />
-              }
+              element={<NewRequestPage />}
             />
 
             <Route

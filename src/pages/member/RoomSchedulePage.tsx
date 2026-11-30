@@ -6,6 +6,7 @@ import {
 import {
   AlertCircle,
   CalendarDays,
+  CalendarPlus,
   CalendarRange,
   CheckCircle2,
   ChevronLeft,
@@ -17,9 +18,12 @@ import {
   UsersRound,
 } from 'lucide-react'
 
+import { useNavigate } from 'react-router'
+
 import { scheduleApi } from '../../api/schedule'
 
 import type {
+  AvailableSlot,
   ScheduleBooking,
   ScheduleView,
 } from '../../types/schedule'
@@ -37,7 +41,14 @@ import {
   getVisibleDates,
 } from '../../utils/scheduleUtils'
 
+import {
+  buildQuickBookUrl,
+  getQuickBookSelection,
+  isValidBookingDate,
+} from '../../utils/quickBookUtils'
+
 import '../../styles/room-schedule.css'
+import '../../styles/quick-book.css'
 
 type ScheduleRequestState =
   | {
@@ -53,12 +64,16 @@ type ScheduleRequestState =
 interface DailyScheduleProps {
   date: string
   bookings: ScheduleBooking[]
+  now: number
 }
 
 function DailySchedule({
   date,
   bookings,
+  now,
 }: DailyScheduleProps) {
+  const navigate = useNavigate()
+
   const slots = getDailySlots(date, bookings)
 
   const bookedSlots = slots.filter(
@@ -68,6 +83,32 @@ function DailySchedule({
   const bookedMinutes = getBookedMinutes(slots)
 
   const today = getTodayDate()
+
+  const [quickBookError, setQuickBookError] =
+    useState('')
+
+  function handleQuickBook(
+    slot: AvailableSlot,
+  ) {
+    const selection = getQuickBookSelection(
+      date,
+      slot,
+    )
+
+    if (!selection) {
+      setQuickBookError(
+        'This time slot has already passed. Please select another slot.',
+      )
+
+      return
+    }
+
+    setQuickBookError('')
+
+    navigate(
+      buildQuickBookUrl(selection),
+    )
+  }
 
   return (
     <section className="schedule-day-card">
@@ -101,11 +142,11 @@ function DailySchedule({
           <Clock3 size={17} aria-hidden="true" />
 
           {bookedMinutes === 0
-           ? '0 min'
-           :formatDuration(
-            0,
-            bookedMinutes * 60000,
-          )}{' '}
+            ? '0 min'
+            : formatDuration(
+                0,
+                bookedMinutes * 60000,
+              )}{' '}
           booked
         </div>
       </header>
@@ -123,43 +164,66 @@ function DailySchedule({
         </div>
       )}
 
+      {quickBookError && (
+        <div
+          className="quick-book-error"
+          role="alert"
+        >
+          <AlertCircle
+            size={18}
+            aria-hidden="true"
+          />
+
+          {quickBookError}
+        </div>
+      )}
+
       <div className="schedule-timeline">
-        {slots.map((slot, index) => (
-          <article
-            key={
-              slot.type === 'booked'
-                ? `${date}-booking-${slot.booking.id}-${index}`
-                : `${date}-free-${slot.start}`
-            }
-            className={
-              slot.type === 'booked'
-                ? 'schedule-slot schedule-slot-booked'
-                : 'schedule-slot schedule-slot-available'
-            }
-          >
-            <div className="schedule-slot-time">
-              <Clock3
-                size={16}
-                aria-hidden="true"
-              />
+        {slots.map((slot, index) => {
+          const selection =
+            slot.type === 'available'
+              ? getQuickBookSelection(
+                  date,
+                  slot,
+                  now,
+                )
+              : null
 
-              <strong>
-                {formatSlotTime(slot.start, date)}
-                {' – '}
-                {formatSlotTime(slot.end, date)}
-              </strong>
+          return (
+            <article
+              key={
+                slot.type === 'booked'
+                  ? `${date}-booking-${slot.booking.id}-${index}`
+                  : `${date}-free-${slot.start}`
+              }
+              className={
+                slot.type === 'booked'
+                  ? 'schedule-slot schedule-slot-booked'
+                  : 'schedule-slot schedule-slot-available'
+              }
+            >
+              <div className="schedule-slot-time">
+                <Clock3
+                  size={16}
+                  aria-hidden="true"
+                />
 
-              <span>
-                {formatDuration(
-                  slot.start,
-                  slot.end,
-                )}
-              </span>
-            </div>
+                <strong>
+                  {formatSlotTime(slot.start, date)}
+                  {' – '}
+                  {formatSlotTime(slot.end, date)}
+                </strong>
 
-            <div className="schedule-slot-details">
+                <span>
+                  {formatDuration(
+                    slot.start,
+                    slot.end,
+                  )}
+                </span>
+              </div>
+
               {slot.type === 'booked' ? (
-                <>
+                <div className="schedule-slot-details">
                   <span className="schedule-status-badge booked">
                     Confirmed
                   </span>
@@ -178,24 +242,68 @@ function DailySchedule({
                     {slot.booking.team_name ||
                       'Team not specified'}
                   </p>
-                </>
+                </div>
               ) : (
-                <>
-                  <span className="schedule-status-badge available">
-                    Available
+                <button
+                  type="button"
+                  className="schedule-slot-details quick-book-slot"
+                  disabled={!selection}
+                  onClick={() =>
+                    handleQuickBook(slot)
+                  }
+                  aria-label={
+                    selection
+                      ? `Book ${formatDateLabel(date)} from ${selection.startTime}`
+                      : 'This time slot is no longer bookable'
+                  }
+                >
+                  <span className="quick-book-slot-main">
+                    <span
+                      className={
+                        selection
+                          ? 'schedule-status-badge available'
+                          : 'quick-book-past-badge'
+                      }
+                    >
+                      {selection
+                        ? 'Available'
+                        : 'Past / Unavailable'}
+                    </span>
+
+                    <span className="quick-book-slot-title">
+                      Open time slot
+                    </span>
+
+                    <span className="quick-book-slot-description">
+                      No confirmed booking during
+                      this interval.
+                    </span>
+
+                    {selection && (
+                      <span className="quick-book-action">
+                        <CalendarPlus
+                          size={16}
+                          aria-hidden="true"
+                        />
+
+                        Book this slot
+                      </span>
+                    )}
                   </span>
 
-                  <h3>Open time slot</h3>
-
-                  <p>
-                    No confirmed booking during
-                    this interval.
-                  </p>
-                </>
+                  {selection && (
+                    <span
+                      className="quick-book-slot-icon"
+                      aria-hidden="true"
+                    >
+                      <CalendarPlus size={24} />
+                    </span>
+                  )}
+                </button>
               )}
-            </div>
-          </article>
-        ))}
+            </article>
+          )
+        })}
       </div>
     </section>
   )
@@ -213,6 +321,20 @@ export default function RoomSchedulePage() {
 
   const [requestState, setRequestState] =
     useState<ScheduleRequestState | null>(null)
+
+  const [now, setNow] =
+    useState(() => Date.now())
+
+  useEffect(() => {
+    const timer = window.setInterval(
+      () => setNow(Date.now()),
+      30000,
+    )
+
+    return () => {
+      window.clearInterval(timer)
+    }
+  }, [])
 
   const visibleDates = getVisibleDates(
     selectedDate,
@@ -292,6 +414,8 @@ export default function RoomSchedulePage() {
   ])
 
   function refreshSchedule() {
+    setNow(Date.now())
+
     setRefreshVersion(
       (previous) => previous + 1,
     )
@@ -301,12 +425,18 @@ export default function RoomSchedulePage() {
     const amount =
       view === 'day' ? 1 : 7
 
-    setSelectedDate((previous) =>
-      addDays(
-        previous,
-        direction * amount,
-      ),
+    const nextDate = addDays(
+      selectedDate,
+      direction * amount,
     )
+
+    if (
+      isValidBookingDate(nextDate) &&
+      nextDate >= '1900-01-01' &&
+      nextDate <= '9998-12-31'
+    ) {
+      setSelectedDate(nextDate)
+    }
   }
 
   const rangeLabel =
@@ -420,7 +550,10 @@ export default function RoomSchedulePage() {
               onChange={(event) => {
                 if (
                   event.target.value &&
-                  event.target.validity.valid
+                  event.target.validity.valid &&
+                  isValidBookingDate(
+                    event.target.value,
+                  )
                 ) {
                   setSelectedDate(
                     event.target.value,
@@ -479,6 +612,26 @@ export default function RoomSchedulePage() {
           </span>
         </div>
       </section>
+
+      <div
+        className="quick-book-instruction"
+        role="note"
+      >
+        <CalendarPlus
+          size={22}
+          aria-hidden="true"
+        />
+
+        <div>
+          <strong>Quick Book</strong>
+
+          <p>
+            Click an available time slot to open
+            a new booking request with the date
+            and start time already filled in.
+          </p>
+        </div>
+      </div>
 
       <div
         className="schedule-privacy-note"
@@ -561,9 +714,10 @@ export default function RoomSchedulePage() {
           >
             {visibleDates.map((date) => (
               <DailySchedule
-                key={date}
+                key={`${date}-${requestKey}`}
                 date={date}
                 bookings={currentRequest.bookings}
+                now={now}
               />
             ))}
           </div>
