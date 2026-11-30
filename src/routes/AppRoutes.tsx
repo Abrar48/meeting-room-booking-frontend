@@ -14,6 +14,7 @@ import AdminModulePage from '../pages/admin/AdminModulePage'
 
 import MemberDashboard from '../pages/member/MemberDashboard'
 import UserModulePage from '../pages/member/UserModulePage'
+import RoomSchedulePage from '../pages/member/RoomSchedulePage'
 
 import AdminLayout from '../layouts/AdminLayout'
 import UserLayout from '../layouts/UserLayout'
@@ -63,7 +64,6 @@ export default function AppRoutes() {
           path={ROUTES.ADMIN_PANEL}
           element={<RequireAdmin />}
         >
-          {/* Persistent Admin Panel layout */}
           <Route element={<AdminLayout />}>
             <Route
               index
@@ -120,7 +120,6 @@ export default function AppRoutes() {
           path={ROUTES.USER_PANEL}
           element={<RequireTeamMember />}
         >
-          {/* Persistent User Panel layout */}
           <Route element={<UserLayout />}>
             <Route
               index
@@ -137,11 +136,10 @@ export default function AppRoutes() {
               element={<MemberDashboard />}
             />
 
+            {/* Functional Room Schedule */}
             <Route
               path="schedule"
-              element={
-                <UserModulePage module="schedule" />
-              }
+              element={<RoomSchedulePage />}
             />
 
             <Route
