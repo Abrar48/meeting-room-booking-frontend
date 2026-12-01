@@ -10,6 +10,7 @@ import NotFoundPage from '../pages/NotFoundPage'
 import ForbiddenPage from '../pages/ForbiddenPage'
 
 import AdminDashboard from '../pages/admin/AdminDashboard'
+import AdminSchedulePage from '../pages/admin/AdminSchedulePage'
 import PendingQueuePage from '../pages/admin/PendingQueuePage'
 import AdminModulePage from '../pages/admin/AdminModulePage'
 
@@ -92,7 +93,7 @@ export default function AppRoutes() {
             <Route
               path="schedule"
               element={
-                <AdminModulePage module="schedule" />
+                <AdminSchedulePage />
               }
             />
 
