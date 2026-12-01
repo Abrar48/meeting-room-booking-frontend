@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 
 import { useAuth } from '../../hooks/useAuth'
+import NotificationBell from './NotificationBell'
 
 interface AdminTopbarProps {
   collapsed: boolean
@@ -82,6 +83,8 @@ export default function AdminTopbar({
       </div>
 
       <div className="user-topbar-right">
+        <NotificationBell />
+
         {role === 'ADMIN' && (
           <div className="admin-header-badge">
             <ShieldCheck

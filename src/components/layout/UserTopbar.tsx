@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 
 import { useAuth } from '../../hooks/useAuth'
+import NotificationBell from './NotificationBell'
 
 interface UserTopbarProps {
   collapsed: boolean
@@ -85,6 +86,8 @@ export default function UserTopbar({
       </div>
 
       <div className="user-topbar-right">
+        <NotificationBell />
+
         <div className="user-team-info">
           <div className="user-team-icon">
             <UsersRound
