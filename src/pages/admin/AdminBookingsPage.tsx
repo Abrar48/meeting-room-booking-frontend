@@ -5,10 +5,14 @@ import {
   useRef,
   useState,
 } from 'react'
+import type { FormEvent } from 'react'
 
 import {
   AlertCircle,
+  ArrowLeftRight,
+  Ban,
   CalendarDays,
+  CheckCircle2,
   ClipboardList,
   Clock3,
   Eye,
@@ -40,6 +44,7 @@ import {
   formatAdminTime,
   getAdminBookingStatusLabel,
   getDhakaDate,
+  getEligibleReassignTargets,
   getRequesterName,
 } from '../../utils/adminScheduleUtils'
 
@@ -364,6 +369,555 @@ function BookingDetailsDialog({
   )
 }
 
+interface CancelBookingDialogProps {
+  booking: AdminBooking
+  isSubmitting: boolean
+  error: string | null
+  onClose: () => void
+  onConfirm: (reason: string) => Promise<void>
+}
+
+function CancelBookingDialog({
+  booking,
+  isSubmitting,
+  error,
+  onClose,
+  onConfirm,
+}: CancelBookingDialogProps) {
+  const dialogRef =
+    useRef<HTMLDialogElement>(null)
+  const [reason, setReason] = useState('')
+  const [validationError, setValidationError] =
+    useState<string | null>(null)
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+
+    if (dialog && !dialog.open) {
+      dialog.showModal()
+    }
+
+    return () => {
+      if (dialog?.open) {
+        dialog.close()
+      }
+    }
+  }, [])
+
+  function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault()
+
+    if (isSubmitting) {
+      return
+    }
+
+    const trimmedReason = reason.trim()
+    if (!trimmedReason) {
+      setValidationError(
+        'Cancellation reason is required and cannot be blank.',
+      )
+      return
+    }
+
+    setValidationError(null)
+    void onConfirm(trimmedReason)
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="bookings-detail-dialog"
+      aria-labelledby="bookings-cancel-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        if (!isSubmitting) {
+          onClose()
+        }
+      }}
+      onClick={(event) => {
+        if (
+          event.target === dialogRef.current &&
+          !isSubmitting
+        ) {
+          onClose()
+        }
+      }}
+    >
+      <form onSubmit={handleSubmit}>
+        <div className="bookings-dialog-header">
+          <div>
+            <span className="bookings-dialog-eyebrow">
+              CANCEL CONFIRMED BOOKING #{booking.id}
+            </span>
+
+            <h2 id="bookings-cancel-title">
+              Cancel Booking
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            className="bookings-icon-button"
+            aria-label="Close cancel booking modal"
+            disabled={isSubmitting}
+            onClick={onClose}
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="bookings-summary-card">
+          <strong>{booking.purpose}</strong>
+
+          <span>
+            {booking.team_name} ·{' '}
+            {getRequesterName(booking)} (@
+            {booking.requester.username})
+          </span>
+
+          <span>
+            {getMeetingDateLabel(booking)} ·{' '}
+            {formatAdminTime(booking.start_time)} –{' '}
+            {formatAdminTime(booking.end_time)}
+          </span>
+        </div>
+
+        <div className="bookings-consequence-note is-destructive">
+          <Ban size={18} aria-hidden="true" />
+          <span>
+            Cancelling this confirmed booking releases
+            the room and makes the time slot available
+            for other teams.
+          </span>
+        </div>
+
+        <label
+          className="bookings-modal-label"
+          htmlFor="admin-cancel-reason"
+        >
+          Cancellation Reason{' '}
+          <span className="bookings-required-tag">
+            Required
+          </span>
+        </label>
+
+        <textarea
+          id="admin-cancel-reason"
+          className="bookings-modal-textarea"
+          rows={3}
+          value={reason}
+          disabled={isSubmitting}
+          placeholder="Explain why this confirmed booking is being cancelled..."
+          onChange={(event) => {
+            setReason(event.target.value)
+            if (
+              validationError &&
+              event.target.value.trim()
+            ) {
+              setValidationError(null)
+            }
+          }}
+        />
+
+        {(validationError || error) && (
+          <div
+            className="bookings-validation-banner"
+            role="alert"
+          >
+            <AlertCircle
+              size={18}
+              aria-hidden="true"
+            />
+            <span>{validationError ?? error}</span>
+          </div>
+        )}
+
+        <div className="bookings-dialog-actions">
+          <button
+            type="button"
+            className="bookings-secondary-button"
+            disabled={isSubmitting}
+            onClick={onClose}
+          >
+            Close
+          </button>
+
+          <button
+            type="submit"
+            className="bookings-danger-button"
+            disabled={
+              isSubmitting || !reason.trim()
+            }
+          >
+            {isSubmitting && (
+              <LoaderCircle
+                size={16}
+                className="bookings-spin"
+                aria-hidden="true"
+              />
+            )}
+            {isSubmitting
+              ? 'Cancelling...'
+              : 'Confirm Cancellation'}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  )
+}
+
+interface ReassignSlotDialogProps {
+  booking: AdminBooking
+  candidates: AdminBooking[]
+  isSubmitting: boolean
+  error: string | null
+  onClose: () => void
+  onConfirm: (
+    targetBookingId: number,
+    reason: string,
+    decisionNote: string,
+  ) => Promise<void>
+}
+
+function ReassignSlotDialog({
+  booking,
+  candidates,
+  isSubmitting,
+  error,
+  onClose,
+  onConfirm,
+}: ReassignSlotDialogProps) {
+  const dialogRef =
+    useRef<HTMLDialogElement>(null)
+  const [selectedTargetId, setSelectedTargetId] =
+    useState<number | null>(null)
+  const [reason, setReason] = useState('')
+  const [decisionNote, setDecisionNote] =
+    useState('')
+  const [validationError, setValidationError] =
+    useState<string | null>(null)
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+
+    if (dialog && !dialog.open) {
+      dialog.showModal()
+    }
+
+    return () => {
+      if (dialog?.open) {
+        dialog.close()
+      }
+    }
+  }, [])
+
+  const effectiveSelectedId =
+    selectedTargetId !== null &&
+    candidates.some(
+      (candidate) =>
+        candidate.id === selectedTargetId,
+    )
+      ? selectedTargetId
+      : null
+
+  function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault()
+
+    if (isSubmitting) {
+      return
+    }
+
+    if (effectiveSelectedId === null) {
+      setValidationError(
+        'Please select an eligible pending request.',
+      )
+      return
+    }
+
+    const trimmedReason = reason.trim()
+    if (!trimmedReason) {
+      setValidationError(
+        'Cancellation reason for the original booking is required.',
+      )
+      return
+    }
+
+    setValidationError(null)
+    void onConfirm(
+      effectiveSelectedId,
+      trimmedReason,
+      decisionNote.trim(),
+    )
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="bookings-detail-dialog bookings-reassign-dialog"
+      aria-labelledby="bookings-reassign-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        if (!isSubmitting) {
+          onClose()
+        }
+      }}
+      onClick={(event) => {
+        if (
+          event.target === dialogRef.current &&
+          !isSubmitting
+        ) {
+          onClose()
+        }
+      }}
+    >
+      <form onSubmit={handleSubmit}>
+        <div className="bookings-dialog-header">
+          <div>
+            <span className="bookings-dialog-eyebrow">
+              REASSIGN CONFIRMED SLOT #{booking.id}
+            </span>
+
+            <h2 id="bookings-reassign-title">
+              Reassign Slot
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            className="bookings-icon-button"
+            aria-label="Close reassign slot modal"
+            disabled={isSubmitting}
+            onClick={onClose}
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="bookings-summary-card">
+          <small className="bookings-summary-label">
+            Original Confirmed Booking
+          </small>
+
+          <strong>{booking.purpose}</strong>
+
+          <span>
+            {booking.team_name} ·{' '}
+            {getRequesterName(booking)} (@
+            {booking.requester.username})
+          </span>
+
+          <span>
+            {getMeetingDateLabel(booking)} ·{' '}
+            {formatAdminTime(booking.start_time)} –{' '}
+            {formatAdminTime(booking.end_time)}
+          </span>
+        </div>
+
+        <div className="bookings-consequence-note">
+          <ArrowLeftRight
+            size={18}
+            aria-hidden="true"
+          />
+          <span>
+            Reassigning atomically cancels booking #
+            {booking.id} and confirms the selected
+            pending request in one transaction.
+          </span>
+        </div>
+
+        <div className="bookings-candidates-section">
+          <div className="bookings-candidates-header">
+            <span>
+              Eligible Pending Requests (
+              {candidates.length})
+            </span>
+          </div>
+
+          {candidates.length === 0 ? (
+            <div className="bookings-candidates-empty">
+              <ClipboardList
+                size={24}
+                aria-hidden="true"
+              />
+              <p>
+                No eligible pending requests overlap
+                this time slot without conflicting
+                with another confirmed booking.
+              </p>
+            </div>
+          ) : (
+            <div
+              className="bookings-candidate-list"
+              role="radiogroup"
+              aria-label="Eligible pending requests"
+            >
+              {candidates.map((candidate) => {
+                const isSelected =
+                  effectiveSelectedId === candidate.id
+
+                return (
+                  <label
+                    key={candidate.id}
+                    className={
+                      'bookings-candidate-option' +
+                      (isSelected
+                        ? ' is-selected'
+                        : '')
+                    }
+                  >
+                    <input
+                      type="radio"
+                      name="reassign-target"
+                      value={candidate.id}
+                      checked={isSelected}
+                      disabled={isSubmitting}
+                      onChange={() => {
+                        setSelectedTargetId(
+                          candidate.id,
+                        )
+                        setValidationError(null)
+                      }}
+                    />
+
+                    <div className="bookings-candidate-body">
+                      <div className="bookings-candidate-top">
+                        <strong>
+                          #{candidate.id} ·{' '}
+                          {candidate.purpose}
+                        </strong>
+                        <span className="bookings-status-badge status-pending">
+                          PENDING
+                        </span>
+                      </div>
+
+                      <span>
+                        {candidate.team_name} ·{' '}
+                        {getRequesterName(candidate)} (@
+                        {candidate.requester.username})
+                      </span>
+
+                      <small>
+                        {getMeetingDateLabel(candidate)}{' '}
+                        ·{' '}
+                        {formatAdminTime(
+                          candidate.start_time,
+                        )}{' '}
+                        –{' '}
+                        {formatAdminTime(
+                          candidate.end_time,
+                        )}
+                      </small>
+                    </div>
+                  </label>
+                )
+              })}
+            </div>
+          )}
+        </div>
+
+        <label
+          className="bookings-modal-label"
+          htmlFor="admin-reassign-reason"
+        >
+          Cancellation Reason (for #{booking.id}){' '}
+          <span className="bookings-required-tag">
+            Required
+          </span>
+        </label>
+
+        <textarea
+          id="admin-reassign-reason"
+          className="bookings-modal-textarea"
+          rows={2}
+          value={reason}
+          disabled={isSubmitting}
+          placeholder="Reason for cancelling the original confirmed booking..."
+          onChange={(event) => {
+            setReason(event.target.value)
+            if (
+              validationError &&
+              event.target.value.trim()
+            ) {
+              setValidationError(null)
+            }
+          }}
+        />
+
+        <label
+          className="bookings-modal-label"
+          htmlFor="admin-reassign-note"
+        >
+          Administrator Decision Note (for target){' '}
+          <span className="bookings-optional-tag">
+            Optional
+          </span>
+        </label>
+
+        <textarea
+          id="admin-reassign-note"
+          className="bookings-modal-textarea"
+          rows={2}
+          value={decisionNote}
+          disabled={isSubmitting}
+          placeholder="Optional approval note for the reassigned request..."
+          onChange={(event) =>
+            setDecisionNote(event.target.value)
+          }
+        />
+
+        {(validationError || error) && (
+          <div
+            className="bookings-validation-banner"
+            role="alert"
+          >
+            <AlertCircle
+              size={18}
+              aria-hidden="true"
+            />
+            <span>{validationError ?? error}</span>
+          </div>
+        )}
+
+        <div className="bookings-dialog-actions">
+          <button
+            type="button"
+            className="bookings-secondary-button"
+            disabled={isSubmitting}
+            onClick={onClose}
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            className="bookings-primary-button"
+            disabled={
+              isSubmitting ||
+              effectiveSelectedId === null ||
+              !reason.trim()
+            }
+          >
+            {isSubmitting && (
+              <LoaderCircle
+                size={16}
+                className="bookings-spin"
+                aria-hidden="true"
+              />
+            )}
+            {isSubmitting
+              ? 'Reassigning...'
+              : 'Confirm Reassignment'}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  )
+}
+
 export default function AdminBookingsPage() {
   const [bookings, setBookings] =
     useState<AdminBooking[]>([])
@@ -387,6 +941,19 @@ export default function AdminBookingsPage() {
 
   const [selectedBooking, setSelectedBooking] =
     useState<AdminBooking | null>(null)
+  const [cancelTarget, setCancelTarget] =
+    useState<AdminBooking | null>(null)
+  const [reassignTarget, setReassignTarget] =
+    useState<AdminBooking | null>(null)
+  const [isActionSubmitting, setIsActionSubmitting] =
+    useState(false)
+  const [modalError, setModalError] =
+    useState<string | null>(null)
+  const [actionSuccess, setActionSuccess] =
+    useState<string | null>(null)
+  const [actionError, setActionError] =
+    useState<string | null>(null)
+  const actionLock = useRef(false)
 
   const loadBookings = useCallback(
     async (
@@ -601,6 +1168,123 @@ export default function AdminBookingsPage() {
     )
   }
 
+  const reassignCandidates = useMemo(() => {
+    if (!reassignTarget) {
+      return []
+    }
+
+    return getEligibleReassignTargets(
+      reassignTarget,
+      bookings,
+    )
+  }, [bookings, reassignTarget])
+
+  async function handleConfirmCancel(
+    reason: string,
+  ) {
+    if (!cancelTarget || actionLock.current) {
+      return
+    }
+
+    actionLock.current = true
+    setIsActionSubmitting(true)
+    setModalError(null)
+    setActionError(null)
+    setActionSuccess(null)
+
+    try {
+      const updated =
+        await adminBookingApi.cancelBooking(
+          cancelTarget.id,
+          { reason },
+        )
+
+      setBookings((previous) =>
+        previous.map((item) =>
+          item.id === updated.id ? updated : item,
+        ),
+      )
+
+      setActionSuccess(
+        `Confirmed booking #${updated.id} was cancelled successfully.`,
+      )
+      setCancelTarget(null)
+      void loadBookings('refresh')
+    } catch (error) {
+      setModalError(
+        getAdminBookingErrorMessage(
+          error,
+          'Unable to cancel the booking. Refresh and try again.',
+        ),
+      )
+      void loadBookings('refresh')
+    } finally {
+      actionLock.current = false
+      setIsActionSubmitting(false)
+    }
+  }
+
+  async function handleConfirmReassign(
+    targetBookingId: number,
+    reason: string,
+    decisionNote: string,
+  ) {
+    if (!reassignTarget || actionLock.current) {
+      return
+    }
+
+    actionLock.current = true
+    setIsActionSubmitting(true)
+    setModalError(null)
+    setActionError(null)
+    setActionSuccess(null)
+
+    try {
+      const result =
+        await adminBookingApi.reassignBooking(
+          reassignTarget.id,
+          {
+            target_booking_id: targetBookingId,
+            reason,
+            decision_note: decisionNote,
+          },
+        )
+
+      setBookings((previous) =>
+        previous.map((item) => {
+          if (
+            item.id === result.cancelled_booking.id
+          ) {
+            return result.cancelled_booking
+          }
+          if (
+            item.id === result.approved_booking.id
+          ) {
+            return result.approved_booking
+          }
+          return item
+        }),
+      )
+
+      setActionSuccess(
+        `Booking #${result.cancelled_booking.id} was cancelled and booking #${result.approved_booking.id} was confirmed.`,
+      )
+      setReassignTarget(null)
+      void loadBookings('refresh')
+    } catch (error) {
+      setModalError(
+        getAdminBookingErrorMessage(
+          error,
+          'Unable to reassign the booking slot. Refresh and try again.',
+        ),
+      )
+      void loadBookings('refresh')
+    } finally {
+      actionLock.current = false
+      setIsActionSubmitting(false)
+    }
+  }
+
   return (
     <div className="user-page admin-page bookings-page">
       <header className="user-page-heading">
@@ -780,6 +1464,32 @@ export default function AdminBookingsPage() {
               <span>{dateRangeError}</span>
             </div>
           )}
+
+          {actionSuccess && (
+            <div
+              className="bookings-feedback-banner is-success"
+              role="status"
+            >
+              <CheckCircle2
+                size={18}
+                aria-hidden="true"
+              />
+              <span>{actionSuccess}</span>
+            </div>
+          )}
+
+          {actionError && (
+            <div
+              className="bookings-validation-banner"
+              role="alert"
+            >
+              <AlertCircle
+                size={18}
+                aria-hidden="true"
+              />
+              <span>{actionError}</span>
+            </div>
+          )}
         </div>
 
         {isLoading ? (
@@ -957,21 +1667,78 @@ export default function AdminBookingsPage() {
                     </td>
 
                     <td>
-                      <button
-                        type="button"
-                        className="bookings-view-button"
-                        onClick={() =>
-                          setSelectedBooking(
-                            booking,
-                          )
-                        }
-                      >
-                        <Eye
-                          size={15}
-                          aria-hidden="true"
-                        />
-                        View Details
-                      </button>
+                      <div className="bookings-row-actions">
+                        <button
+                          type="button"
+                          className="bookings-view-button"
+                          onClick={() =>
+                            setSelectedBooking(
+                              booking,
+                            )
+                          }
+                        >
+                          <Eye
+                            size={15}
+                            aria-hidden="true"
+                          />
+                          View Details
+                        </button>
+
+                        {booking.status ===
+                          'APPROVED' && (
+                          <>
+                            <button
+                              type="button"
+                              className="bookings-reassign-button"
+                              onClick={() => {
+                                setModalError(
+                                  null,
+                                )
+                                setActionError(
+                                  null,
+                                )
+                                setActionSuccess(
+                                  null,
+                                )
+                                setReassignTarget(
+                                  booking,
+                                )
+                              }}
+                            >
+                              <ArrowLeftRight
+                                size={15}
+                                aria-hidden="true"
+                              />
+                              Reassign Slot
+                            </button>
+
+                            <button
+                              type="button"
+                              className="bookings-cancel-button"
+                              onClick={() => {
+                                setModalError(
+                                  null,
+                                )
+                                setActionError(
+                                  null,
+                                )
+                                setActionSuccess(
+                                  null,
+                                )
+                                setCancelTarget(
+                                  booking,
+                                )
+                              }}
+                            >
+                              <Ban
+                                size={15}
+                                aria-hidden="true"
+                              />
+                              Cancel Booking
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -985,6 +1752,37 @@ export default function AdminBookingsPage() {
         <BookingDetailsDialog
           booking={selectedBooking}
           onClose={() => setSelectedBooking(null)}
+        />
+      )}
+
+      {cancelTarget && (
+        <CancelBookingDialog
+          booking={cancelTarget}
+          isSubmitting={isActionSubmitting}
+          error={modalError}
+          onClose={() => {
+            if (!isActionSubmitting) {
+              setCancelTarget(null)
+              setModalError(null)
+            }
+          }}
+          onConfirm={handleConfirmCancel}
+        />
+      )}
+
+      {reassignTarget && (
+        <ReassignSlotDialog
+          booking={reassignTarget}
+          candidates={reassignCandidates}
+          isSubmitting={isActionSubmitting}
+          error={modalError}
+          onClose={() => {
+            if (!isActionSubmitting) {
+              setReassignTarget(null)
+              setModalError(null)
+            }
+          }}
+          onConfirm={handleConfirmReassign}
         />
       )}
     </div>

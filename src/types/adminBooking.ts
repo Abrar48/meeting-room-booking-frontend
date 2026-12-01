@@ -35,3 +35,18 @@ export type AdminBookingDecision =
 export interface AdminDecisionPayload {
   decision_note: string
 }
+
+export interface AdminCancelPayload {
+  reason: string
+}
+
+export interface AdminReassignPayload {
+  target_booking_id: number
+  reason: string
+  decision_note?: string
+}
+
+export interface AdminReassignData {
+  cancelled_booking: AdminBooking
+  approved_booking: AdminBooking
+}

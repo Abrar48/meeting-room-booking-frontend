@@ -8,7 +8,10 @@ import type {
   AdminBooking,
   AdminBookingsData,
   AdminBookingDecision,
+  AdminCancelPayload,
   AdminDecisionPayload,
+  AdminReassignData,
+  AdminReassignPayload,
 } from '../types/adminBooking'
 
 import type { BookingStatus } from '../types/booking'
@@ -61,6 +64,15 @@ const decisionResponseSchema = z.object({
   status: z.literal('success'),
   data: z.object({
     booking: adminBookingSchema,
+  }),
+  message: z.string(),
+})
+
+const reassignResponseSchema = z.object({
+  status: z.literal('success'),
+  data: z.object({
+    cancelled_booking: adminBookingSchema,
+    approved_booking: adminBookingSchema,
   }),
   message: z.string(),
 })
@@ -149,6 +161,65 @@ export const adminBookingApi = {
     }
 
     return result.data.data.booking
+  },
+
+  async cancelBooking(
+    bookingId: number,
+    payload: AdminCancelPayload,
+  ): Promise<AdminBooking> {
+    const response = await apiClient.patch<unknown>(
+      `/admin/bookings/${bookingId}/admin-cancel/`,
+      payload,
+    )
+
+    const result =
+      decisionResponseSchema.safeParse(
+        response.data,
+      )
+
+    if (
+      response.status !== 200 ||
+      !result.success ||
+      result.data.data.booking.id !== bookingId ||
+      result.data.data.booking.status !== 'CANCELLED'
+    ) {
+      throw new Error(
+        'Unable to verify the booking cancellation.',
+      )
+    }
+
+    return result.data.data.booking
+  },
+
+  async reassignBooking(
+    bookingId: number,
+    payload: AdminReassignPayload,
+  ): Promise<AdminReassignData> {
+    const response = await apiClient.post<unknown>(
+      `/admin/bookings/${bookingId}/reassign/`,
+      payload,
+    )
+
+    const result =
+      reassignResponseSchema.safeParse(
+        response.data,
+      )
+
+    if (
+      response.status !== 200 ||
+      !result.success ||
+      result.data.data.cancelled_booking.id !== bookingId ||
+      result.data.data.cancelled_booking.status !== 'CANCELLED' ||
+      result.data.data.approved_booking.id !==
+        payload.target_booking_id ||
+      result.data.data.approved_booking.status !== 'APPROVED'
+    ) {
+      throw new Error(
+        'Unable to verify the booking reassignment.',
+      )
+    }
+
+    return result.data.data
   },
 }
 

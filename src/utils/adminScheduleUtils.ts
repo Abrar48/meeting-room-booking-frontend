@@ -272,6 +272,33 @@ export function getRequesterName(
   )
 }
 
+export function getEligibleReassignTargets(
+  source: AdminBooking,
+  allBookings: AdminBooking[],
+): AdminBooking[] {
+  if (source.status !== 'APPROVED') {
+    return []
+  }
+
+  const otherApproved = allBookings.filter(
+    (booking) =>
+      booking.status === 'APPROVED' &&
+      booking.id !== source.id,
+  )
+
+  return sortAdminBookings(
+    allBookings.filter(
+      (candidate) =>
+        candidate.id !== source.id &&
+        candidate.status === 'PENDING' &&
+        bookingsOverlap(source, candidate) &&
+        !otherApproved.some((approved) =>
+          bookingsOverlap(candidate, approved),
+        ),
+    ),
+  )
+}
+
 export function buildBookingConflictMap(
   bookings: AdminBooking[],
 ): BookingConflictMap {
