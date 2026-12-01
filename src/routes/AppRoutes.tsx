@@ -12,8 +12,8 @@ import ForbiddenPage from '../pages/ForbiddenPage'
 import AdminDashboard from '../pages/admin/AdminDashboard'
 import AdminBookingsPage from '../pages/admin/AdminBookingsPage'
 import AdminSchedulePage from '../pages/admin/AdminSchedulePage'
+import AdminUsersPage from '../pages/admin/AdminUsersPage'
 import PendingQueuePage from '../pages/admin/PendingQueuePage'
-import AdminModulePage from '../pages/admin/AdminModulePage'
 
 import MemberDashboard from '../pages/member/MemberDashboard'
 import MyTeamRequestsPage from '../pages/member/MyTeamRequestsPage'
@@ -104,9 +104,17 @@ export default function AppRoutes() {
             />
 
             <Route
+              path="users"
+              element={<AdminUsersPage />}
+            />
+
+            <Route
               path="teams-users"
               element={
-                <AdminModulePage module="teams-users" />
+                <Navigate
+                  to={ROUTES.ADMIN_USERS}
+                  replace
+                />
               }
             />
 

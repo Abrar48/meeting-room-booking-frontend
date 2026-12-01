@@ -44,7 +44,7 @@ const navigationItems = [
   },
   {
     label: 'Teams & Users',
-    path: ROUTES.ADMIN_TEAMS_USERS,
+    path: ROUTES.ADMIN_USERS,
     icon: UsersRound,
   },
 ]
