@@ -1,6 +1,7 @@
 import {
   CalendarDays,
   ClipboardList,
+  History,
   LayoutDashboard,
   ListChecks,
   PanelLeftClose,
@@ -41,6 +42,11 @@ const navigationItems = [
     label: 'All Bookings',
     path: ROUTES.ADMIN_BOOKINGS,
     icon: ClipboardList,
+  },
+  {
+    label: 'Audit Logs',
+    path: ROUTES.ADMIN_AUDIT_LOGS,
+    icon: History,
   },
   {
     label: 'Teams & Users',

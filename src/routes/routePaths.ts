@@ -9,6 +9,7 @@ export const ROUTES = {
   ADMIN_PENDING_QUEUE: '/admin/pending-queue',
   ADMIN_SCHEDULE: '/admin/schedule',
   ADMIN_BOOKINGS: '/admin/bookings',
+  ADMIN_AUDIT_LOGS: '/admin/audit-logs',
   ADMIN_USERS: '/admin/users',
   ADMIN_TEAMS_USERS: '/admin/teams-users',
 

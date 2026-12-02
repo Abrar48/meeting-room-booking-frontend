@@ -10,6 +10,7 @@ import NotFoundPage from '../pages/NotFoundPage'
 import ForbiddenPage from '../pages/ForbiddenPage'
 
 import AdminDashboard from '../pages/admin/AdminDashboard'
+import AdminAuditLogsPage from '../pages/admin/AdminAuditLogsPage'
 import AdminBookingsPage from '../pages/admin/AdminBookingsPage'
 import AdminSchedulePage from '../pages/admin/AdminSchedulePage'
 import AdminUsersPage from '../pages/admin/AdminUsersPage'
@@ -101,6 +102,11 @@ export default function AppRoutes() {
             <Route
               path="bookings"
               element={<AdminBookingsPage />}
+            />
+
+            <Route
+              path="audit-logs"
+              element={<AdminAuditLogsPage />}
             />
 
             <Route
