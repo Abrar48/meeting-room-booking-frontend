@@ -14,6 +14,54 @@ import type {
 export interface ProfileApiError {
   message: string
   fieldErrors: Record<string, string>
+  retryAfterSeconds?: number | null
+}
+
+export function getRetryAfterSeconds(
+  error: unknown,
+): number | null {
+  if (!axios.isAxiosError(error) || !error.response) {
+    return null
+  }
+
+  const body = error.response.data as
+    | { data?: { retry_after?: unknown } }
+    | undefined
+
+  const bodyRetry = body?.data?.retry_after
+  if (
+    typeof bodyRetry === 'number' &&
+    Number.isFinite(bodyRetry) &&
+    bodyRetry > 0
+  ) {
+    return Math.ceil(bodyRetry)
+  }
+
+  const headerVal =
+    error.response.headers?.['retry-after']
+  if (typeof headerVal === 'string') {
+    const parsed = Number(headerVal.trim())
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return Math.ceil(parsed)
+    }
+  }
+
+  return null
+}
+
+export function formatRetryDuration(
+  seconds: number,
+): string {
+  const safe = Math.max(1, Math.ceil(seconds))
+  const mins = Math.floor(safe / 60)
+  const secs = safe % 60
+  if (mins > 0 && secs > 0) {
+    return `${mins}m ${secs}s`
+  }
+  if (mins > 0) {
+    return `${mins} minute${mins === 1 ? '' : 's'}`
+  }
+  return `${secs} second${secs === 1 ? '' : 's'}`
 }
 
 export const authApi = {
@@ -86,6 +134,17 @@ export function getProfileApiError(
     }
   }
 
+  if (error.response.status === 429) {
+    const retryAfter = getRetryAfterSeconds(error)
+    return {
+      message: retryAfter
+        ? `Too many incorrect password attempts. Please wait ${formatRetryDuration(retryAfter)} before trying again.`
+        : 'Too many incorrect password attempts. Please try again later.',
+      fieldErrors: {},
+      retryAfterSeconds: retryAfter,
+    }
+  }
+
   const body = error.response.data as
     | {
         message?: unknown
@@ -148,8 +207,12 @@ export function getAuthErrorMessage(
     case 403:
       return 'Unable to sign in. Please contact your administrator.'
 
-    case 429:
-      return 'Too many requests. Please try again later.'
+    case 429: {
+      const retryAfter = getRetryAfterSeconds(error)
+      return retryAfter
+        ? `Too many failed login attempts. Please wait ${formatRetryDuration(retryAfter)} before trying again.`
+        : 'Too many failed login attempts. Please try again later.'
+    }
 
     case 500:
     case 502:

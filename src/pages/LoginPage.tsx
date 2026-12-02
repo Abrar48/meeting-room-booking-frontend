@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import {
   Link,
@@ -25,7 +25,11 @@ import {
 } from 'lucide-react'
 
 import { useAuth } from '../hooks/useAuth'
-import { getAuthErrorMessage } from '../api/auth'
+import {
+  formatRetryDuration,
+  getAuthErrorMessage,
+  getRetryAfterSeconds,
+} from '../api/auth'
 
 import { loginSchema } from '../schemas/loginSchema'
 import type { LoginFormValues } from '../schemas/loginSchema'
@@ -56,6 +60,24 @@ export default function LoginPage() {
 
   const [dismissedSessionError, setDismissedSessionError] =
     useState<string | null>(null)
+  const [remainingCooldown, setRemainingCooldown] =
+    useState(0)
+
+  useEffect(() => {
+    if (remainingCooldown <= 0) {
+      return
+    }
+
+    const timer = window.setTimeout(() => {
+      setRemainingCooldown((prev) =>
+        Math.max(0, prev - 1),
+      )
+    }, 1000)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [remainingCooldown])
 
 
   const {
@@ -89,8 +111,15 @@ export default function LoginPage() {
       ? sessionError
       : null
 
+  const rateLimitMessage =
+    remainingCooldown > 0
+      ? `Too many failed login attempts. Please wait ${formatRetryDuration(remainingCooldown)} before trying again.`
+      : null
+
   const errorMessage =
-    errors.root?.server?.message || activeSessionError
+    rateLimitMessage ||
+    errors.root?.server?.message ||
+    activeSessionError
 
   function clearLoginFeedback() {
     clearErrors('root.server')
@@ -105,8 +134,14 @@ export default function LoginPage() {
 
   try {
     await login(credentials)
+    setRemainingCooldown(0)
   } catch (error: unknown) {
     resetField('password')
+
+    const retryAfter = getRetryAfterSeconds(error)
+    if (retryAfter) {
+      setRemainingCooldown(retryAfter)
+    }
 
     setError('root.server', {
       type: 'server',
@@ -427,7 +462,9 @@ export default function LoginPage() {
             <button
               type="submit"
               className="login-submit-button"
-              disabled={isSubmitting}
+              disabled={
+                isSubmitting || remainingCooldown > 0
+              }
             >
               {isSubmitting ? (
                 <>

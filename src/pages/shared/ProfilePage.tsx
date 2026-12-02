@@ -20,6 +20,7 @@ import { useNavigate } from 'react-router'
 
 import {
   authApi,
+  formatRetryDuration,
   getProfileApiError,
 } from '../../api/auth'
 import { useAuth } from '../../hooks/useAuth'
@@ -76,6 +77,24 @@ export default function ProfilePage() {
     useState<string | null>(null)
   const [passwordFieldErrors, setPasswordFieldErrors] =
     useState<Record<string, string>>({})
+  const [pwRemainingCooldown, setPwRemainingCooldown] =
+    useState(0)
+
+  useEffect(() => {
+    if (pwRemainingCooldown <= 0) {
+      return
+    }
+
+    const timer = window.setTimeout(() => {
+      setPwRemainingCooldown((prev) =>
+        Math.max(0, prev - 1),
+      )
+    }, 1000)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [pwRemainingCooldown])
 
   useEffect(() => {
     return () => {
@@ -241,6 +260,9 @@ export default function ProfilePage() {
         error,
         'Unable to update password. Please verify your entries.',
       )
+      if (parsed.retryAfterSeconds) {
+        setPwRemainingCooldown(parsed.retryAfterSeconds)
+      }
       setPasswordFieldErrors(parsed.fieldErrors)
       setPasswordError(parsed.message)
     } finally {
@@ -647,7 +669,8 @@ export default function ProfilePage() {
               )}
             </div>
 
-            {passwordError && (
+            {(pwRemainingCooldown > 0 ||
+              passwordError) && (
               <div
                 className="profile-alert is-error"
                 role="alert"
@@ -656,7 +679,11 @@ export default function ProfilePage() {
                   size={18}
                   aria-hidden="true"
                 />
-                <span>{passwordError}</span>
+                <span>
+                  {pwRemainingCooldown > 0
+                    ? `Too many incorrect password attempts. Please wait ${formatRetryDuration(pwRemainingCooldown)} before trying again.`
+                    : passwordError}
+                </span>
               </div>
             )}
 
@@ -664,7 +691,10 @@ export default function ProfilePage() {
               <button
                 type="submit"
                 className="profile-primary-button"
-                disabled={isChangingPassword}
+                disabled={
+                  isChangingPassword ||
+                  pwRemainingCooldown > 0
+                }
               >
                 {isChangingPassword ? (
                   <LoaderCircle
