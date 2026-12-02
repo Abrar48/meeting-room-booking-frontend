@@ -11,10 +11,13 @@ import {
   Building2,
   CheckCircle2,
   LoaderCircle,
+  Pencil,
   Plus,
   RefreshCw,
   ShieldCheck,
+  UserCheck,
   UserPlus,
+  UserX,
   UsersRound,
   X,
 } from 'lucide-react'
@@ -23,10 +26,12 @@ import {
   adminUsersApi,
   getAdminUserApiError,
 } from '../../api/adminUsers'
+import { useAuth } from '../../hooks/useAuth'
 
 import type {
   AdminTeam,
   AdminUserRecord,
+  AdminUserUpdatePayload,
 } from '../../types/adminUser'
 import type { UserRole } from '../../types/auth'
 
@@ -709,7 +714,619 @@ function CreateUserDialog({
   )
 }
 
+interface EditUserDialogProps {
+  user: AdminUserRecord
+  teams: AdminTeam[]
+  isSelf: boolean
+  onClose: () => void
+  onUpdated: (user: AdminUserRecord) => void
+}
+
+function EditUserDialog({
+  user,
+  teams,
+  isSelf,
+  onClose,
+  onUpdated,
+}: EditUserDialogProps) {
+  const dialogRef =
+    useRef<HTMLDialogElement>(null)
+  const submitLock = useRef(false)
+
+  const [firstName, setFirstName] = useState(
+    user.first_name,
+  )
+  const [lastName, setLastName] = useState(
+    user.last_name,
+  )
+  const [email, setEmail] = useState(user.email)
+  const [role, setRole] = useState<UserRole>(
+    user.role ?? 'TEAM_MEMBER',
+  )
+  const [teamId, setTeamId] = useState(
+    user.team_id ? String(user.team_id) : '',
+  )
+  const [password, setPassword] = useState('')
+
+  const [isSubmitting, setIsSubmitting] =
+    useState(false)
+  const [errorMessage, setErrorMessage] =
+    useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] =
+    useState<Record<string, string>>({})
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (dialog && !dialog.open) {
+      dialog.showModal()
+    }
+
+    return () => {
+      if (dialog?.open) {
+        dialog.close()
+      }
+    }
+  }, [])
+
+  function handleDismiss() {
+    if (isSubmitting) {
+      return
+    }
+    setPassword('')
+    setErrorMessage(null)
+    setFieldErrors({})
+    onClose()
+  }
+
+  function clearFieldError(field: string) {
+    if (fieldErrors[field]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev }
+        delete next[field]
+        return next
+      })
+    }
+  }
+
+  async function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault()
+
+    if (submitLock.current || isSubmitting) {
+      return
+    }
+
+    const nextErrors: Record<string, string> = {}
+    const trimmedEmail = email.trim()
+
+    if (!trimmedEmail) {
+      nextErrors.email = 'Email is required.'
+    }
+
+    if (role === 'TEAM_MEMBER' && !teamId) {
+      nextErrors.team_id =
+        'TEAM_MEMBER users must belong to a team.'
+    }
+
+    if (password && !password.trim()) {
+      nextErrors.password =
+        'Password cannot be whitespace-only.'
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors)
+      setErrorMessage(
+        'Please fix the highlighted fields.',
+      )
+      return
+    }
+
+    const payload: AdminUserUpdatePayload = {
+      user_id: user.id,
+      first_name: firstName.trim(),
+      last_name: lastName.trim(),
+      email: trimmedEmail,
+      role,
+      team_id: teamId ? Number(teamId) : null,
+    }
+
+    if (password.length > 0) {
+      payload.password = password
+    }
+
+    submitLock.current = true
+    setIsSubmitting(true)
+    setFieldErrors({})
+    setErrorMessage(null)
+
+    try {
+      const updated =
+        await adminUsersApi.updateUser(payload)
+      setPassword('')
+      onUpdated(updated)
+    } catch (error) {
+      const parsed = getAdminUserApiError(
+        error,
+        'Unable to update user. Please check the input and try again.',
+      )
+      setFieldErrors(parsed.fieldErrors)
+      setErrorMessage(parsed.message)
+    } finally {
+      submitLock.current = false
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="users-modal-dialog users-create-dialog"
+      aria-labelledby="edit-user-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        handleDismiss()
+      }}
+      onClick={(event) => {
+        if (event.target === dialogRef.current) {
+          handleDismiss()
+        }
+      }}
+    >
+      <form
+        onSubmit={(event) => void handleSubmit(event)}
+        noValidate
+      >
+        <div className="users-dialog-header">
+          <div>
+            <span className="users-dialog-eyebrow">
+              EDIT USER #{user.id}
+            </span>
+            <h2 id="edit-user-title">
+              Edit User Account
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            className="users-icon-button"
+            aria-label="Close edit user modal"
+            disabled={isSubmitting}
+            onClick={handleDismiss}
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="users-form-grid">
+          <div className="users-form-field">
+            <label htmlFor="edit-username-input">
+              Username{' '}
+              <span className="users-optional-tag">
+                Read-only
+              </span>
+            </label>
+            <input
+              id="edit-username-input"
+              type="text"
+              value={`@${user.username}`}
+              disabled
+              readOnly
+            />
+          </div>
+
+          <div className="users-form-field">
+            <label htmlFor="edit-email-input">
+              Email{' '}
+              <span className="users-required-tag">
+                Required
+              </span>
+            </label>
+            <input
+              id="edit-email-input"
+              type="email"
+              maxLength={254}
+              value={email}
+              disabled={isSubmitting}
+              onChange={(event) => {
+                setEmail(event.target.value)
+                clearFieldError('email')
+              }}
+            />
+            {fieldErrors.email && (
+              <small className="users-field-error">
+                {fieldErrors.email}
+              </small>
+            )}
+          </div>
+
+          <div className="users-form-field">
+            <label htmlFor="edit-first-name-input">
+              First Name{' '}
+              <span className="users-optional-tag">
+                Optional
+              </span>
+            </label>
+            <input
+              id="edit-first-name-input"
+              type="text"
+              maxLength={150}
+              value={firstName}
+              disabled={isSubmitting}
+              onChange={(event) =>
+                setFirstName(event.target.value)
+              }
+            />
+          </div>
+
+          <div className="users-form-field">
+            <label htmlFor="edit-last-name-input">
+              Last Name{' '}
+              <span className="users-optional-tag">
+                Optional
+              </span>
+            </label>
+            <input
+              id="edit-last-name-input"
+              type="text"
+              maxLength={150}
+              value={lastName}
+              disabled={isSubmitting}
+              onChange={(event) =>
+                setLastName(event.target.value)
+              }
+            />
+          </div>
+
+          <div className="users-form-field">
+            <label htmlFor="edit-role-select">
+              Role{' '}
+              <span className="users-required-tag">
+                Required
+              </span>
+            </label>
+            <select
+              id="edit-role-select"
+              value={role}
+              disabled={isSubmitting || isSelf}
+              onChange={(event) => {
+                const nextRole =
+                  event.target.value as UserRole
+                setRole(nextRole)
+                clearFieldError('role')
+                clearFieldError('team_id')
+              }}
+            >
+              <option value="TEAM_MEMBER">
+                TEAM_MEMBER
+              </option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+            {isSelf && (
+              <small className="users-field-hint">
+                You cannot change your own ADMIN
+                role.
+              </small>
+            )}
+            {fieldErrors.role && (
+              <small className="users-field-error">
+                {fieldErrors.role}
+              </small>
+            )}
+          </div>
+
+          <div className="users-form-field">
+            <label htmlFor="edit-team-select">
+              Assigned Team{' '}
+              {role === 'TEAM_MEMBER' ? (
+                <span className="users-required-tag">
+                  Required
+                </span>
+              ) : (
+                <span className="users-optional-tag">
+                  Optional
+                </span>
+              )}
+            </label>
+            <select
+              id="edit-team-select"
+              value={teamId}
+              disabled={isSubmitting}
+              onChange={(event) => {
+                setTeamId(event.target.value)
+                clearFieldError('team_id')
+              }}
+            >
+              <option value="">
+                {role === 'TEAM_MEMBER'
+                  ? 'Select a team...'
+                  : 'No team assigned'}
+              </option>
+
+              {teams.map((team) => (
+                <option
+                  key={team.id}
+                  value={String(team.id)}
+                >
+                  {team.name}
+                </option>
+              ))}
+            </select>
+            {fieldErrors.team_id && (
+              <small className="users-field-error">
+                {fieldErrors.team_id}
+              </small>
+            )}
+          </div>
+
+          <div className="users-form-field users-full-span">
+            <label htmlFor="edit-password-input">
+              New Password{' '}
+              <span className="users-optional-tag">
+                Optional (leave blank to keep current)
+              </span>
+            </label>
+            <input
+              id="edit-password-input"
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              disabled={isSubmitting}
+              placeholder="Leave blank to preserve existing password"
+              onChange={(event) => {
+                setPassword(event.target.value)
+                clearFieldError('password')
+              }}
+            />
+            {fieldErrors.password && (
+              <small className="users-field-error">
+                {fieldErrors.password}
+              </small>
+            )}
+          </div>
+        </div>
+
+        {errorMessage && (
+          <div
+            className="users-alert is-error"
+            role="alert"
+          >
+            <AlertCircle
+              size={18}
+              aria-hidden="true"
+            />
+            <span>{errorMessage}</span>
+          </div>
+        )}
+
+        <div className="users-dialog-actions">
+          <button
+            type="button"
+            className="users-secondary-button"
+            disabled={isSubmitting}
+            onClick={handleDismiss}
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            className="users-primary-button"
+            disabled={isSubmitting}
+          >
+            {isSubmitting && (
+              <LoaderCircle
+                size={16}
+                className="users-spin"
+                aria-hidden="true"
+              />
+            )}
+            {isSubmitting
+              ? 'Saving...'
+              : 'Save Changes'}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  )
+}
+
+interface ToggleUserStatusDialogProps {
+  user: AdminUserRecord
+  onClose: () => void
+  onUpdated: (user: AdminUserRecord) => void
+}
+
+function ToggleUserStatusDialog({
+  user,
+  onClose,
+  onUpdated,
+}: ToggleUserStatusDialogProps) {
+  const dialogRef =
+    useRef<HTMLDialogElement>(null)
+  const submitLock = useRef(false)
+
+  const [isSubmitting, setIsSubmitting] =
+    useState(false)
+  const [errorMessage, setErrorMessage] =
+    useState<string | null>(null)
+
+  const isCurrentlyActive = user.is_active !== false
+  const nextActive = !isCurrentlyActive
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (dialog && !dialog.open) {
+      dialog.showModal()
+    }
+
+    return () => {
+      if (dialog?.open) {
+        dialog.close()
+      }
+    }
+  }, [])
+
+  function handleDismiss() {
+    if (isSubmitting) {
+      return
+    }
+    setErrorMessage(null)
+    onClose()
+  }
+
+  async function handleConfirm() {
+    if (submitLock.current || isSubmitting) {
+      return
+    }
+
+    submitLock.current = true
+    setIsSubmitting(true)
+    setErrorMessage(null)
+
+    try {
+      const updated =
+        await adminUsersApi.updateUser({
+          user_id: user.id,
+          is_active: nextActive,
+        })
+      onUpdated(updated)
+    } catch (error) {
+      const parsed = getAdminUserApiError(
+        error,
+        'Unable to update account status.',
+      )
+      setErrorMessage(parsed.message)
+    } finally {
+      submitLock.current = false
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="users-modal-dialog"
+      aria-labelledby="toggle-user-status-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        handleDismiss()
+      }}
+      onClick={(event) => {
+        if (event.target === dialogRef.current) {
+          handleDismiss()
+        }
+      }}
+    >
+      <div className="users-dialog-header">
+        <div>
+          <span className="users-dialog-eyebrow">
+            ACCOUNT STATUS #{user.id}
+          </span>
+          <h2 id="toggle-user-status-title">
+            {isCurrentlyActive
+              ? 'Deactivate User Account'
+              : 'Activate User Account'}
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          className="users-icon-button"
+          aria-label="Close status confirmation modal"
+          disabled={isSubmitting}
+          onClick={handleDismiss}
+        >
+          <X size={20} />
+        </button>
+      </div>
+
+      <div className="users-account-summary">
+        <strong>{getFullName(user)}</strong>
+        <span>
+          @{user.username} · {user.email}
+        </span>
+        <span>
+          {user.role ?? 'TEAM_MEMBER'} ·{' '}
+          {user.team_name ?? 'No team assigned'}
+        </span>
+      </div>
+
+      <div
+        className={
+          'users-consequence-note' +
+          (isCurrentlyActive ? ' is-destructive' : '')
+        }
+      >
+        {isCurrentlyActive ? (
+          <UserX size={18} aria-hidden="true" />
+        ) : (
+          <UserCheck size={18} aria-hidden="true" />
+        )}
+
+        <span>
+          {isCurrentlyActive
+            ? 'Deactivating this account immediately prevents login and blocks existing API sessions. Existing bookings, notifications, and audit records are preserved.'
+            : 'Activating this account restores login and authorized workspace access.'}
+        </span>
+      </div>
+
+      {errorMessage && (
+        <div
+          className="users-alert is-error"
+          role="alert"
+        >
+          <AlertCircle
+            size={18}
+            aria-hidden="true"
+          />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      <div className="users-dialog-actions">
+        <button
+          type="button"
+          className="users-secondary-button"
+          disabled={isSubmitting}
+          onClick={handleDismiss}
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          className={
+            isCurrentlyActive
+              ? 'users-danger-button'
+              : 'users-primary-button'
+          }
+          disabled={isSubmitting}
+          onClick={() => void handleConfirm()}
+        >
+          {isSubmitting && (
+            <LoaderCircle
+              size={16}
+              className="users-spin"
+              aria-hidden="true"
+            />
+          )}
+          {isSubmitting
+            ? isCurrentlyActive
+              ? 'Deactivating...'
+              : 'Activating...'
+            : isCurrentlyActive
+              ? 'Confirm Deactivation'
+              : 'Confirm Activation'}
+        </button>
+      </div>
+    </dialog>
+  )
+}
+
 export default function AdminUsersPage() {
+  const { user: currentUser } = useAuth()
+
   const [activeTab, setActiveTab] =
     useState<ActiveTab>('teams')
   const [teams, setTeams] = useState<AdminTeam[]>(
@@ -731,6 +1348,10 @@ export default function AdminUsersPage() {
     useState(false)
   const [showCreateUser, setShowCreateUser] =
     useState(false)
+  const [editTarget, setEditTarget] =
+    useState<AdminUserRecord | null>(null)
+  const [statusTarget, setStatusTarget] =
+    useState<AdminUserRecord | null>(null)
 
   const loadDirectoryData = useCallback(
     async (
@@ -848,6 +1469,20 @@ export default function AdminUsersPage() {
     setActiveTab('users')
     setSuccessMessage(
       `User "@${user.username}" (${user.role}) created successfully.`,
+    )
+    void loadDirectoryData('refresh')
+  }
+
+  function handleUserUpdated(user: AdminUserRecord) {
+    setUsers((prev) =>
+      prev.map((item) =>
+        item.id === user.id ? user : item,
+      ),
+    )
+    setEditTarget(null)
+    setStatusTarget(null)
+    setSuccessMessage(
+      `User "@${user.username}" updated successfully.`,
     )
     void loadDirectoryData('refresh')
   }
@@ -1111,42 +1746,129 @@ export default function AdminUsersPage() {
                   <th>Email</th>
                   <th>Assigned Team</th>
                   <th>Role</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {users.map((record) => (
-                  <tr key={record.id}>
-                    <td className="users-id-cell">
-                      #{record.id}
-                    </td>
-                    <td>
-                      <strong>
-                        {getFullName(record)}
-                      </strong>
-                    </td>
-                    <td>@{record.username}</td>
-                    <td>{record.email}</td>
-                    <td>
-                      {record.team_name ??
-                        'No team assigned'}
-                    </td>
-                    <td>
-                      {record.role === 'ADMIN' ? (
-                        <span className="users-role-badge is-admin">
-                          <ShieldCheck
-                            size={13}
-                            aria-hidden="true"
-                          />
-                          ADMIN
+                {users.map((record) => {
+                  const isActive =
+                    record.is_active !== false
+                  const isSelf =
+                    currentUser?.id === record.id
+
+                  return (
+                    <tr key={record.id}>
+                      <td className="users-id-cell">
+                        #{record.id}
+                      </td>
+                      <td>
+                        <strong>
+                          {getFullName(record)}
+                        </strong>
+                      </td>
+                      <td>@{record.username}</td>
+                      <td>{record.email}</td>
+                      <td>
+                        {record.team_name ??
+                          'No team assigned'}
+                      </td>
+                      <td>
+                        {record.role === 'ADMIN' ? (
+                          <span className="users-role-badge is-admin">
+                            <ShieldCheck
+                              size={13}
+                              aria-hidden="true"
+                            />
+                            ADMIN
+                          </span>
+                        ) : (
+                          <span className="users-role-badge is-member">
+                            TEAM_MEMBER
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <span
+                          className={
+                            'users-status-badge ' +
+                            (isActive
+                              ? 'is-active'
+                              : 'is-inactive')
+                          }
+                        >
+                          {isActive
+                            ? 'Active'
+                            : 'Inactive'}
                         </span>
-                      ) : (
-                        <span className="users-role-badge is-member">
-                          TEAM_MEMBER
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td>
+                        <div className="users-row-actions">
+                          <button
+                            type="button"
+                            className="users-row-btn"
+                            onClick={() => {
+                              setSuccessMessage(null)
+                              setEditTarget(record)
+                            }}
+                          >
+                            <Pencil
+                              size={14}
+                              aria-hidden="true"
+                            />
+                            Edit
+                          </button>
+
+                          {isActive ? (
+                            <button
+                              type="button"
+                              className="users-row-btn is-danger"
+                              disabled={isSelf}
+                              title={
+                                isSelf
+                                  ? 'You cannot deactivate your own account'
+                                  : undefined
+                              }
+                              onClick={() => {
+                                setSuccessMessage(
+                                  null,
+                                )
+                                setStatusTarget(
+                                  record,
+                                )
+                              }}
+                            >
+                              <UserX
+                                size={14}
+                                aria-hidden="true"
+                              />
+                              Deactivate
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className="users-row-btn is-activate"
+                              onClick={() => {
+                                setSuccessMessage(
+                                  null,
+                                )
+                                setStatusTarget(
+                                  record,
+                                )
+                              }}
+                            >
+                              <UserCheck
+                                size={14}
+                                aria-hidden="true"
+                              />
+                              Activate
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
@@ -1165,6 +1887,24 @@ export default function AdminUsersPage() {
           teams={teams}
           onClose={() => setShowCreateUser(false)}
           onCreated={handleUserCreated}
+        />
+      )}
+
+      {editTarget && (
+        <EditUserDialog
+          user={editTarget}
+          teams={teams}
+          isSelf={currentUser?.id === editTarget.id}
+          onClose={() => setEditTarget(null)}
+          onUpdated={handleUserUpdated}
+        />
+      )}
+
+      {statusTarget && (
+        <ToggleUserStatusDialog
+          user={statusTarget}
+          onClose={() => setStatusTarget(null)}
+          onUpdated={handleUserUpdated}
         />
       )}
     </div>

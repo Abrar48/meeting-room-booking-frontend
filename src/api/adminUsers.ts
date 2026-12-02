@@ -10,6 +10,7 @@ import type {
   AdminUserCreatePayload,
   AdminUserRecord,
   AdminUsersData,
+  AdminUserUpdatePayload,
 } from '../types/adminUser'
 
 const teamSchema = z.object({
@@ -177,6 +178,32 @@ export const adminUsersApi = {
     ) {
       throw new Error(
         'Unable to verify the created user response.',
+      )
+    }
+
+    return result.data.data.user
+  },
+
+  async updateUser(
+    payload: AdminUserUpdatePayload,
+  ): Promise<AdminUserRecord> {
+    const response = await apiClient.post<unknown>(
+      '/admin/users/',
+      payload,
+    )
+
+    const result =
+      userCreateResponseSchema.safeParse(
+        response.data,
+      )
+
+    if (
+      response.status !== 200 ||
+      !result.success ||
+      result.data.data.user.id !== payload.user_id
+    ) {
+      throw new Error(
+        'Unable to verify the updated user response.',
       )
     }
 

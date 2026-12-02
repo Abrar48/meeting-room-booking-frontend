@@ -43,3 +43,14 @@ export interface AdminUserCreatePayload {
   role: UserRole
   team_id?: number | null
 }
+
+export interface AdminUserUpdatePayload {
+  user_id: number
+  email?: string
+  password?: string
+  first_name?: string
+  last_name?: string
+  role?: UserRole
+  team_id?: number | null
+  is_active?: boolean
+}
