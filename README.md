@@ -165,29 +165,28 @@ Backend authentication and authorization remain authoritative.
 
 ## Routes
 
-| Route | Access |
-|---|---|
-| `/` | Automatic redirect |
-| `/login` | Guest only |
-| `/admin/dashboard` | ADMIN |
-| `/member/dashboard` | TEAM_MEMBER |
-| `/session-check` | Authenticated users |
-| `/403` | Authenticated users |
-| `*` | Page not found |
+| Route | Access | Description |
+|---|---|---|
+| `/` | Authenticated | Automatic role-based redirect |
+| `/login` | Guest only | Login form with `429` cooldown countdown |
+| `/admin/dashboard` | `ADMIN` | Admin overview & priority pending queue |
+| `/admin/pending-queue` | `ADMIN` | Pending requests with Approve/Reject modals |
+| `/admin/schedule` | `ADMIN` | Master Room Schedule (Day/Week/Month + conflicts) |
+| `/admin/bookings` | `ADMIN` | All Bookings table, filters, View Details, Cancel & Reassign modals |
+| `/admin/audit-logs` | `ADMIN` | Read-only Audit Logs with filters & pagination |
+| `/admin/users` | `ADMIN` | Teams & Users directory, Create/Edit/Activate/Deactivate |
+| `/admin/profile` | `ADMIN` | Personal info update & Change Password |
+| `/app/dashboard` | `TEAM_MEMBER` | Member dashboard & quick stats |
+| `/app/schedule` | `TEAM_MEMBER` | Room Schedule + Quick Book |
+| `/app/new-request` | `TEAM_MEMBER` | New booking request form |
+| `/app/my-requests` | `TEAM_MEMBER` | Team requests & own pending cancellation |
+| `/app/profile` | `TEAM_MEMBER` | Personal info update & Change Password |
+| `/403` | Authenticated | Access Forbidden page |
+| `*` | Any | 404 Not Found page |
 
-The `/admin` and `/member` routes redirect to their
-respective dashboards when the user has the required role.
+## Notification Polling
 
-## Dashboard Foundation
-
-Separate dashboard placeholders are available for admin
-and team member accounts.
-
-The existing session diagnostics page is available at
-`/session-check`.
-
-Actual booking statistics, calendar integration, and
-management modules will be implemented in subsequent tasks.
+`NotificationBell` (shared across `AdminTopbar` and `UserTopbar`) fetches `/api/notifications/` on authentication, polls every 15 seconds while authenticated, refreshes on dropdown open and `visibilitychange`, prevents overlapping requests, and clears timers/state on logout.
 
 ## Code Quality
 
@@ -199,18 +198,6 @@ npm run build
 
 ## Production
 
-Configure a production reverse proxy or appropriate CORS settings.
-
-Use HTTPS for production authentication.
-
-The hosting server must support SPA route fallback to index.html.
-
-## Development Status
-
-- FE-01: Frontend Project Init & API Client Setup
-- FE-02: Global Auth State & Session Persistence
-- FE-03: Login Page & Form Validation
-- Global Charcoal and Magenta Theme
-- FE-04: Protected Routes & Role-Based Access Control
-
-FE-04 is part of the proposed frontend development roadmap.
+- Build static assets with `npm run build` (`dist/`).
+- Serve behind a same-origin HTTPS reverse proxy forwarding `/api` to Django/Gunicorn (or configure explicit CORS if hosted on a separate origin).
+- Configure the web server for SPA fallback (`try_files $uri /index.html;`).

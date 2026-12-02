@@ -62,6 +62,8 @@ export default function LoginPage() {
     useState<string | null>(null)
   const [remainingCooldown, setRemainingCooldown] =
     useState(0)
+  const [rateLimitedUsername, setRateLimitedUsername] =
+    useState<string | null>(null)
 
   useEffect(() => {
     if (remainingCooldown <= 0) {
@@ -141,6 +143,9 @@ export default function LoginPage() {
     const retryAfter = getRetryAfterSeconds(error)
     if (retryAfter) {
       setRemainingCooldown(retryAfter)
+      setRateLimitedUsername(
+        credentials.username.trim().toLowerCase(),
+      )
     }
 
     setError('root.server', {
@@ -367,6 +372,16 @@ export default function LoginPage() {
                   }
                   onChange={(event) => {
                     clearLoginFeedback()
+                    if (
+                      rateLimitedUsername &&
+                      event.target.value
+                        .trim()
+                        .toLowerCase() !==
+                        rateLimitedUsername
+                    ) {
+                      setRemainingCooldown(0)
+                      setRateLimitedUsername(null)
+                    }
                     void usernameField.onChange(event)
                   }}
                 />

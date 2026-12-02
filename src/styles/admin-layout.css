@@ -225,7 +225,8 @@
   }
 
   .admin-account-info {
-    display: none;
+    padding-left: 0;
+    border-left: none;
   }
 
   .admin-header-badge {

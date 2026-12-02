@@ -850,9 +850,14 @@
   }
 
   .user-topbar-title,
-  .user-topbar-avatar,
   .user-team-icon {
     display: none;
+  }
+
+  .user-topbar-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 13px;
   }
 
   .user-team-info {
@@ -895,8 +900,13 @@
     padding: 18px;
   }
 
+  .user-team-card-content {
+    min-width: 160px;
+    flex: 1 1 160px;
+  }
+
   .user-role-label {
-    margin-left: 60px;
+    margin-left: 0;
   }
 
   .user-action-grid {
