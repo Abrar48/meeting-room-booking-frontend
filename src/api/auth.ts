@@ -3,11 +3,18 @@ import apiClient from './client'
 
 import type {
   ApiResponse,
+  ChangePasswordPayload,
   LoginCredentials,
   LoginData,
   ProfileData,
+  UpdateProfilePayload,
   UserProfile,
 } from '../types/auth'
+
+export interface ProfileApiError {
+  message: string
+  fieldErrors: Record<string, string>
+}
 
 export const authApi = {
   async login(
@@ -29,6 +36,87 @@ export const authApi = {
 
     return response.data.data.user
   },
+
+  async updateProfile(
+    payload: UpdateProfilePayload,
+  ): Promise<UserProfile> {
+    const response = await apiClient.patch<
+      ApiResponse<ProfileData>
+    >('/auth/me/', payload)
+
+    return response.data.data.user
+  },
+
+  async changePassword(
+    payload: ChangePasswordPayload,
+  ): Promise<string> {
+    const response = await apiClient.post<
+      ApiResponse<Record<string, never>>
+    >('/auth/change-password/', payload)
+
+    return response.data.message
+  },
+}
+
+function extractFirstError(
+  value: unknown,
+): string | null {
+  if (typeof value === 'string' && value.trim()) {
+    return value.trim()
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const text = extractFirstError(item)
+      if (text) {
+        return text
+      }
+    }
+  }
+  return null
+}
+
+export function getProfileApiError(
+  error: unknown,
+  fallback: string,
+): ProfileApiError {
+  if (!axios.isAxiosError(error) || !error.response) {
+    return {
+      message: fallback,
+      fieldErrors: {},
+    }
+  }
+
+  const body = error.response.data as
+    | {
+        message?: unknown
+        data?: Record<string, unknown>
+      }
+    | undefined
+
+  const fieldErrors: Record<string, string> = {}
+  if (body?.data && typeof body.data === 'object') {
+    for (const [key, val] of Object.entries(
+      body.data,
+    )) {
+      const text = extractFirstError(val)
+      if (text) {
+        fieldErrors[key] = text
+      }
+    }
+  }
+
+  const firstField = Object.values(fieldErrors)[0]
+  const rawMessage =
+    typeof body?.message === 'string'
+      ? body.message
+      : ''
+
+  const message =
+    rawMessage === 'Validation failed.' && firstField
+      ? firstField
+      : rawMessage || fallback
+
+  return { message, fieldErrors }
 }
 
 export function getAuthErrorMessage(

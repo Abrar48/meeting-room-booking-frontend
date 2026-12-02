@@ -6,7 +6,10 @@ import {
   UsersRound,
 } from 'lucide-react'
 
+import { Link } from 'react-router'
+
 import { useAuth } from '../../hooks/useAuth'
+import { ROUTES } from '../../routes/routePaths'
 import NotificationBell from './NotificationBell'
 
 interface UserTopbarProps {
@@ -104,13 +107,20 @@ export default function UserTopbar({
           </div>
         </div>
 
-        <div
-          className="user-topbar-avatar"
-          title={displayName}
-          aria-label={displayName}
+        <Link
+          to={ROUTES.MEMBER_PROFILE}
+          className="topbar-profile-link"
+          title="My Profile"
+          aria-label="My Profile"
         >
-          {initials}
-        </div>
+          <div
+            className="user-topbar-avatar"
+            title={displayName}
+            aria-hidden="true"
+          >
+            {initials}
+          </div>
+        </Link>
 
         <button
           type="button"

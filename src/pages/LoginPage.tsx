@@ -47,7 +47,10 @@ export default function LoginPage() {
     isLoading,
     status,
     sessionError,
+    authNotice,
   } = useAuth()
+
+  const passwordChangedMessage = authNotice
 
   const [showPassword, setShowPassword] = useState(false)
 
@@ -251,6 +254,23 @@ export default function LoginPage() {
               Sign in to access your workspace.
             </p>
           </header>
+
+          {passwordChangedMessage && !errorMessage && (
+            <div
+              className="login-success-banner"
+              role="status"
+            >
+              <CheckCircle2
+                size={21}
+                aria-hidden="true"
+              />
+
+              <div>
+                <strong>Password updated</strong>
+                <p>{passwordChangedMessage}</p>
+              </div>
+            </div>
+          )}
 
           {errorMessage && (
             <div

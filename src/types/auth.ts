@@ -9,6 +9,19 @@ export interface UserProfile {
   role: UserRole
   team_id: number | null
   team_name: string | null
+  is_active?: boolean
+}
+
+export interface UpdateProfilePayload {
+  first_name?: string
+  last_name?: string
+  email?: string
+}
+
+export interface ChangePasswordPayload {
+  current_password: string
+  new_password: string
+  confirm_password: string
 }
 
 export interface LoginCredentials {

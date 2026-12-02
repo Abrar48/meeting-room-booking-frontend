@@ -6,7 +6,10 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 
+import { Link } from 'react-router'
+
 import { useAuth } from '../../hooks/useAuth'
+import { ROUTES } from '../../routes/routePaths'
 import NotificationBell from './NotificationBell'
 
 interface AdminTopbarProps {
@@ -96,7 +99,12 @@ export default function AdminTopbar({
           </div>
         )}
 
-        <div className="admin-account-info">
+        <Link
+          to={ROUTES.ADMIN_PROFILE}
+          className="admin-account-info topbar-profile-link"
+          title="My Profile"
+          aria-label="My Profile"
+        >
           <div
             className="user-topbar-avatar"
             title={displayName}
@@ -110,9 +118,9 @@ export default function AdminTopbar({
               {displayName}
             </strong>
 
-            <span>Administrator</span>
+            <span>My Profile</span>
           </div>
-        </div>
+        </Link>
 
         <button
           type="button"

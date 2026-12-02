@@ -15,6 +15,7 @@ export interface AuthContextValue {
 
   status: AuthStatus
   sessionError: string | null
+  authNotice: string | null
 
   isAuthenticated: boolean
   isLoading: boolean
@@ -24,7 +25,9 @@ export interface AuthContextValue {
 
   login: (credentials: LoginCredentials) => Promise<void>
   logout: () => void
+  logoutWithNotice: (notice: string) => void
   retrySession: () => void
+  updateCurrentUser: (user: UserProfile) => void
 }
 
 export const AuthContext = createContext<

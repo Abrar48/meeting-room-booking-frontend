@@ -20,6 +20,7 @@ import MemberDashboard from '../pages/member/MemberDashboard'
 import MyTeamRequestsPage from '../pages/member/MyTeamRequestsPage'
 import RoomSchedulePage from '../pages/member/RoomSchedulePage'
 import NewRequestPage from '../pages/member/NewRequestPage'
+import ProfilePage from '../pages/shared/ProfilePage'
 
 import AdminLayout from '../layouts/AdminLayout'
 import UserLayout from '../layouts/UserLayout'
@@ -115,6 +116,11 @@ export default function AppRoutes() {
             />
 
             <Route
+              path="profile"
+              element={<ProfilePage />}
+            />
+
+            <Route
               path="teams-users"
               element={
                 <Navigate
@@ -167,6 +173,11 @@ export default function AppRoutes() {
             <Route
               path="my-requests"
               element={<MyTeamRequestsPage />}
+            />
+
+            <Route
+              path="profile"
+              element={<ProfilePage />}
             />
 
             <Route

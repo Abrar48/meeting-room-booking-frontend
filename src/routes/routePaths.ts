@@ -11,6 +11,7 @@ export const ROUTES = {
   ADMIN_BOOKINGS: '/admin/bookings',
   ADMIN_AUDIT_LOGS: '/admin/audit-logs',
   ADMIN_USERS: '/admin/users',
+  ADMIN_PROFILE: '/admin/profile',
   ADMIN_TEAMS_USERS: '/admin/teams-users',
 
   USER_PANEL: '/app',
@@ -18,6 +19,7 @@ export const ROUTES = {
   ROOM_SCHEDULE: '/app/schedule',
   NEW_REQUEST: '/app/new-request',
   MY_TEAM_REQUESTS: '/app/my-requests',
+  MEMBER_PROFILE: '/app/profile',
 
   LEGACY_MEMBER_PANEL: '/member',
   LEGACY_MEMBER_DASHBOARD: '/member/dashboard',

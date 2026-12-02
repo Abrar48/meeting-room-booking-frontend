@@ -40,6 +40,10 @@ export default function AuthProvider({
     string | null
   >(null)
 
+  const [authNotice, setAuthNotice] = useState<
+    string | null
+  >(null)
+
   const [restoreAttempt, setRestoreAttempt] = useState(0)
 
   const sessionVersion = useRef(0)
@@ -156,6 +160,7 @@ export default function AuthProvider({
     setUser(data.user)
     setStatus('authenticated')
     setSessionError(null)
+    setAuthNotice(null)
   }
 
   function logout(): void {
@@ -166,6 +171,18 @@ export default function AuthProvider({
     setUser(null)
     setStatus('unauthenticated')
     setSessionError(null)
+    setAuthNotice(null)
+  }
+
+  function logoutWithNotice(notice: string): void {
+    sessionVersion.current += 1
+
+    tokenStorage.clearTokens()
+
+    setUser(null)
+    setStatus('unauthenticated')
+    setSessionError(null)
+    setAuthNotice(notice)
   }
 
   function retrySession(): void {
@@ -178,6 +195,12 @@ export default function AuthProvider({
     setSessionError(null)
 
     setRestoreAttempt((previous) => previous + 1)
+  }
+
+  function updateCurrentUser(
+    updatedUser: UserProfile,
+  ): void {
+    setUser(updatedUser)
   }
 
   const isAuthenticated =
@@ -193,6 +216,7 @@ export default function AuthProvider({
 
         status,
         sessionError,
+        authNotice,
 
         isAuthenticated,
         isLoading: status === 'loading',
@@ -206,7 +230,9 @@ export default function AuthProvider({
 
         login,
         logout,
+        logoutWithNotice,
         retrySession,
+        updateCurrentUser,
       }}
     >
       {children}
