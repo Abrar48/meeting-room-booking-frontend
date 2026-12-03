@@ -10,11 +10,17 @@ import type {
   AdminBookingDecision,
   AdminCancelPayload,
   AdminDecisionPayload,
+  AdminExtensionRequest,
+  AdminPendingReschedulePayload,
   AdminReassignData,
   AdminReassignPayload,
 } from '../types/adminBooking'
 
-import type { BookingStatus } from '../types/booking'
+import type {
+  BookingStatus,
+  ExtensionImpactPreview,
+  ExtensionRequestStatus,
+} from '../types/booking'
 
 const dateTimeSchema = z.string().refine(
   (value) =>
@@ -23,10 +29,43 @@ const dateTimeSchema = z.string().refine(
   'Invalid booking datetime.',
 )
 
+const extensionRequestSchema = z.object({
+  id: z.number().int().positive(),
+  booking_id: z.number().int().positive(),
+  requested_by_id: z.number().int(),
+  requested_by_username: z.string(),
+  requested_minutes: z.number().int().positive(),
+  note: z.string(),
+  status: z.enum([
+    'PENDING',
+    'APPROVED',
+    'REJECTED',
+    'WITHDRAWN',
+    'EXPIRED',
+  ]),
+  approval_mode: z.enum(['NONE', 'AUTO', 'ADMIN']),
+  auto_approved: z.boolean(),
+  previous_end_time: dateTimeSchema,
+  proposed_end_time: dateTimeSchema,
+  decided_by_id: z.number().int().nullable(),
+  decided_by_username: z.string().nullable(),
+  decision_note: z.string(),
+  decided_at: dateTimeSchema.nullable(),
+  created_at: dateTimeSchema,
+  updated_at: dateTimeSchema,
+})
+
 const requesterSchema = z.object({
   id: z.number().int().positive(),
   username: z.string(),
   email: z.string(),
+  first_name: z.string(),
+  last_name: z.string(),
+})
+
+const adminExtensionActorSchema = z.object({
+  id: z.number().int().positive(),
+  username: z.string(),
   first_name: z.string(),
   last_name: z.string(),
 })
@@ -39,16 +78,122 @@ const adminBookingSchema = z.object({
   purpose: z.string(),
   start_time: dateTimeSchema,
   end_time: dateTimeSchema,
+  original_start_time: dateTimeSchema.nullable(),
+  original_end_time: dateTimeSchema.nullable(),
+  actual_start_time: dateTimeSchema.nullable(),
+  actual_finish_time: dateTimeSchema.nullable(),
+  released_early: z.boolean(),
+  cumulative_extension_minutes: z.number().int().nonnegative(),
+  rescheduled_count: z.number().int().nonnegative(),
+  lifecycle_state: z.enum([
+    'NOT_STARTED',
+    'IN_PROGRESS',
+    'ENDING_SOON',
+    'TIME_EXPIRED',
+    'FINISHED',
+  ]),
+  pending_extension: extensionRequestSchema.nullable(),
+  expired_at: dateTimeSchema.nullable().optional().default(null),
   status: z.enum([
     'PENDING',
     'APPROVED',
     'REJECTED',
     'CANCELLED',
+    'EXPIRED',
   ]),
   notes: z.string(),
   decision_note: z.string(),
   created_at: dateTimeSchema,
   updated_at: dateTimeSchema,
+})
+
+const adminExtensionRequestSchema = z.object({
+  id: z.number().int().positive(),
+  booking_id: z.number().int().positive(),
+  booking: adminBookingSchema,
+  requested_by: adminExtensionActorSchema,
+  requested_minutes: z.number().int().positive(),
+  note: z.string(),
+  status: z.enum([
+    'PENDING',
+    'APPROVED',
+    'REJECTED',
+    'WITHDRAWN',
+    'EXPIRED',
+  ]),
+  approval_mode: z.enum(['NONE', 'AUTO', 'ADMIN']),
+  auto_approved: z.boolean(),
+  previous_end_time: dateTimeSchema,
+  proposed_end_time: dateTimeSchema,
+  decided_by: adminExtensionActorSchema.nullable(),
+  decision_note: z.string(),
+  decided_at: dateTimeSchema.nullable(),
+  created_at: dateTimeSchema,
+  updated_at: dateTimeSchema,
+})
+
+const impactPreviewSchema = z.object({
+  is_conflict_free: z.boolean(),
+  is_feasible: z.boolean(),
+  block_reason: z.string().nullable(),
+  previous_end_time: dateTimeSchema,
+  proposed_end_time: dateTimeSchema,
+  affected_count: z.number().int().nonnegative(),
+  max_delay_minutes: z.number().int().nonnegative(),
+  preview_hash: z.string(),
+  affected_bookings: z.array(
+    z.object({
+      booking_id: z.number().int().positive(),
+      team_id: z.number().int().positive(),
+      team_name: z.string(),
+      purpose: z.string(),
+      old_start_time: dateTimeSchema,
+      old_end_time: dateTimeSchema,
+      new_start_time: dateTimeSchema,
+      new_end_time: dateTimeSchema,
+      delay_minutes: z.number().int().nonnegative(),
+    }),
+  ),
+})
+
+const adminExtensionListResponseSchema = z.object({
+  status: z.literal('success'),
+  data: z.object({
+    server_time: dateTimeSchema,
+    count: z.number().int().nonnegative(),
+    extension_requests: z.array(adminExtensionRequestSchema),
+  }),
+  message: z.string(),
+})
+
+const adminExtensionPreviewResponseSchema = z.object({
+  status: z.literal('success'),
+  data: z.object({
+    server_time: dateTimeSchema,
+    extension_request: adminExtensionRequestSchema,
+    impact_preview: impactPreviewSchema,
+  }),
+  message: z.string(),
+})
+
+const adminExtensionApproveResponseSchema = z.object({
+  status: z.literal('success'),
+  data: z.object({
+    server_time: dateTimeSchema,
+    extension_request: adminExtensionRequestSchema,
+    booking: adminBookingSchema,
+    rescheduled_bookings: z.array(adminBookingSchema),
+  }),
+  message: z.string(),
+})
+
+const adminExtensionRejectResponseSchema = z.object({
+  status: z.literal('success'),
+  data: z.object({
+    server_time: dateTimeSchema,
+    extension_request: adminExtensionRequestSchema,
+  }),
+  message: z.string(),
 })
 
 const bookingsResponseSchema = z.object({
@@ -220,6 +365,96 @@ export const adminBookingApi = {
     }
 
     return result.data.data
+  },
+
+  async getExtensionRequests(
+    statusFilter?: ExtensionRequestStatus,
+    signal?: AbortSignal,
+  ): Promise<AdminExtensionRequest[]> {
+    const response = await apiClient.get<unknown>(
+      '/admin/extension-requests/',
+      {
+        params: statusFilter ? { status: statusFilter } : undefined,
+        signal,
+      },
+    )
+    const result = adminExtensionListResponseSchema.safeParse(response.data)
+    if (response.status !== 200 || !result.success) {
+      throw new Error('Unable to verify extension requests response.')
+    }
+    return result.data.data.extension_requests
+  },
+
+  async previewExtensionRequest(
+    extensionId: number,
+    signal?: AbortSignal,
+  ): Promise<{
+    extension_request: AdminExtensionRequest
+    impact_preview: ExtensionImpactPreview
+  }> {
+    const response = await apiClient.get<unknown>(
+      `/admin/extension-requests/${extensionId}/preview/`,
+      { signal },
+    )
+    const result = adminExtensionPreviewResponseSchema.safeParse(response.data)
+    if (response.status !== 200 || !result.success) {
+      throw new Error('Unable to verify extension preview response.')
+    }
+    return result.data.data
+  },
+
+  async approveExtensionRequest(
+    extensionId: number,
+    payload: { decision_note?: string; preview_hash?: string },
+  ): Promise<{
+    extension_request: AdminExtensionRequest
+    booking: AdminBooking
+    rescheduled_bookings: AdminBooking[]
+  }> {
+    const response = await apiClient.post<unknown>(
+      `/admin/extension-requests/${extensionId}/approve/`,
+      payload,
+    )
+    const result = adminExtensionApproveResponseSchema.safeParse(response.data)
+    if (response.status !== 200 || !result.success) {
+      throw new Error('Unable to verify extension approval response.')
+    }
+    return result.data.data
+  },
+
+  async rejectExtensionRequest(
+    extensionId: number,
+    decision_note: string,
+  ): Promise<AdminExtensionRequest> {
+    const response = await apiClient.post<unknown>(
+      `/admin/extension-requests/${extensionId}/reject/`,
+      { decision_note },
+    )
+    const result = adminExtensionRejectResponseSchema.safeParse(response.data)
+    if (response.status !== 200 || !result.success) {
+      throw new Error('Unable to verify extension rejection response.')
+    }
+    return result.data.data.extension_request
+  },
+
+  async rescheduleApproveBooking(
+    bookingId: number,
+    payload: AdminPendingReschedulePayload,
+  ): Promise<AdminBooking> {
+    const response = await apiClient.post<unknown>(
+      `/admin/bookings/${bookingId}/reschedule-approve/`,
+      payload,
+    )
+    const result = decisionResponseSchema.safeParse(response.data)
+    if (
+      response.status !== 200 ||
+      !result.success ||
+      result.data.data.booking.id !== bookingId ||
+      result.data.data.booking.status !== 'APPROVED'
+    ) {
+      throw new Error('Unable to verify the rescheduled booking.')
+    }
+    return result.data.data.booking
   },
 }
 

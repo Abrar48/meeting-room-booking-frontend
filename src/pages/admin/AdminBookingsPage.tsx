@@ -61,6 +61,7 @@ const statusOptions: {
   { value: 'APPROVED', label: 'Confirmed' },
   { value: 'REJECTED', label: 'Rejected' },
   { value: 'CANCELLED', label: 'Cancelled' },
+  { value: 'EXPIRED', label: 'Expired' },
 ]
 
 interface TeamOption {
@@ -1620,6 +1621,33 @@ export default function AdminBookingsPage() {
                       <strong>
                         {booking.purpose}
                       </strong>
+                      {(booking.cumulative_extension_minutes > 0 ||
+                        booking.rescheduled_count > 0 ||
+                        booking.released_early ||
+                        booking.pending_extension) && (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginTop: '0.25rem' }}>
+                          {booking.cumulative_extension_minutes > 0 && (
+                            <span style={{ fontSize: '0.7rem', fontWeight: 600, padding: '0.1rem 0.45rem', borderRadius: '999px', background: '#dbeafe', color: '#1d4ed8' }}>
+                              +{booking.cumulative_extension_minutes}m Ext
+                            </span>
+                          )}
+                          {booking.rescheduled_count > 0 && (
+                            <span style={{ fontSize: '0.7rem', fontWeight: 600, padding: '0.1rem 0.45rem', borderRadius: '999px', background: '#fef3c7', color: '#92400e' }}>
+                              Rescheduled
+                            </span>
+                          )}
+                          {booking.released_early && (
+                            <span style={{ fontSize: '0.7rem', fontWeight: 600, padding: '0.1rem 0.45rem', borderRadius: '999px', background: '#e0f2fe', color: '#0369a1' }}>
+                              Released Early
+                            </span>
+                          )}
+                          {booking.pending_extension && (
+                            <span style={{ fontSize: '0.7rem', fontWeight: 600, padding: '0.1rem 0.45rem', borderRadius: '999px', background: '#ede9fe', color: '#6d28d9' }}>
+                              Pending +{booking.pending_extension.requested_minutes}m
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </td>
 
                     <td>{booking.team_name}</td>

@@ -89,6 +89,7 @@ function NotificationTypeIcon({
       )
 
     case 'BOOKING_CANCELLED':
+    case 'BOOKING_EXPIRED':
       return (
         <span className="notif-item-icon is-cancelled">
           <Ban size={16} aria-hidden="true" />
@@ -96,6 +97,8 @@ function NotificationTypeIcon({
       )
 
     case 'BOOKING_REASSIGNED':
+    case 'BOOKING_RESCHEDULED':
+    default:
       return (
         <span className="notif-item-icon is-reassigned">
           <ArrowLeftRight

@@ -9,6 +9,7 @@ import {
 
 import { Link } from 'react-router'
 
+import { CurrentMeetingCard } from '../../components/member/CurrentMeetingCard'
 import { useAuth } from '../../hooks/useAuth'
 import { ROUTES } from '../../routes/routePaths'
 
@@ -98,6 +99,8 @@ export default function MemberDashboard() {
           <CalendarDays size={100} strokeWidth={1} />
         </div>
       </section>
+
+      <CurrentMeetingCard />
 
       <section className="user-team-card">
         <div className="user-card-icon">

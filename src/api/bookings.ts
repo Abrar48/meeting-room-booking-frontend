@@ -8,6 +8,9 @@ import type {
   Booking,
   BookingStatus,
   CreateBookingPayload,
+  CurrentMeetingData,
+  ExtensionImpactPreview,
+  MeetingExtensionRequest,
   TeamRequestsData,
 } from '../types/booking'
 
@@ -18,7 +21,33 @@ const dateTimeSchema = z.string().refine(
   'Invalid booking datetime.',
 )
 
-const bookingSchema = z.object({
+const extensionRequestSchema = z.object({
+  id: z.number().int().positive(),
+  booking_id: z.number().int().positive(),
+  requested_by_id: z.number().int(),
+  requested_by_username: z.string(),
+  requested_minutes: z.number().int().positive(),
+  note: z.string(),
+  status: z.enum([
+    'PENDING',
+    'APPROVED',
+    'REJECTED',
+    'WITHDRAWN',
+    'EXPIRED',
+  ]),
+  approval_mode: z.enum(['NONE', 'AUTO', 'ADMIN']),
+  auto_approved: z.boolean(),
+  previous_end_time: dateTimeSchema,
+  proposed_end_time: dateTimeSchema,
+  decided_by_id: z.number().int().nullable(),
+  decided_by_username: z.string().nullable(),
+  decision_note: z.string(),
+  decided_at: dateTimeSchema.nullable(),
+  created_at: dateTimeSchema,
+  updated_at: dateTimeSchema,
+})
+
+export const bookingSchema = z.object({
   id: z.number().int().positive(),
   team_id: z.number().int(),
   team_name: z.string(),
@@ -27,11 +56,29 @@ const bookingSchema = z.object({
   purpose: z.string(),
   start_time: dateTimeSchema,
   end_time: dateTimeSchema,
+  original_start_time: dateTimeSchema.nullable(),
+  original_end_time: dateTimeSchema.nullable(),
+  actual_start_time: dateTimeSchema.nullable(),
+  actual_finish_time: dateTimeSchema.nullable(),
+  released_early: z.boolean(),
+  cumulative_extension_minutes: z.number().int().nonnegative(),
+  rescheduled_count: z.number().int().nonnegative(),
+  lifecycle_state: z.enum([
+    'NOT_STARTED',
+    'IN_PROGRESS',
+    'ENDING_SOON',
+    'TIME_EXPIRED',
+    'FINISHED',
+  ]),
+  pending_extension: extensionRequestSchema.nullable(),
+  latest_extension: extensionRequestSchema.nullable().optional().default(null),
+  expired_at: dateTimeSchema.nullable().optional().default(null),
   status: z.enum([
     'PENDING',
     'APPROVED',
     'REJECTED',
     'CANCELLED',
+    'EXPIRED',
   ]),
   notes: z.string(),
   decision_note: z.string(),
@@ -50,10 +97,75 @@ const bookingResponseSchema = z.object({
 const teamRequestsResponseSchema = z.object({
   status: z.literal('success'),
   data: z.object({
+    server_time: dateTimeSchema.optional(),
     team_id: z.number().int(),
     team_name: z.string(),
     count: z.number().int().nonnegative(),
     requests: z.array(bookingSchema),
+  }),
+  message: z.string(),
+})
+
+const policiesSchema = z.object({
+  extension_presets: z.array(z.number().int().positive()),
+  max_cumulative_extension_minutes: z.number().int().nonnegative(),
+  max_reschedule_delay_minutes: z.number().int().nonnegative(),
+  ending_soon_minutes: z.number().int().nonnegative(),
+  reschedule_same_local_day: z.boolean(),
+})
+
+const currentMeetingResponseSchema = z.object({
+  status: z.literal('success'),
+  data: z.object({
+    server_time: dateTimeSchema,
+    active_meeting: bookingSchema.nullable(),
+    upcoming_meeting: bookingSchema.nullable(),
+    policies: policiesSchema,
+  }),
+  message: z.string(),
+})
+
+const impactPreviewSchema = z.object({
+  is_conflict_free: z.boolean(),
+  is_feasible: z.boolean(),
+  block_reason: z.string().nullable(),
+  previous_end_time: dateTimeSchema,
+  proposed_end_time: dateTimeSchema,
+  affected_count: z.number().int().nonnegative(),
+  max_delay_minutes: z.number().int().nonnegative(),
+  preview_hash: z.string(),
+  affected_bookings: z.array(
+    z.object({
+      booking_id: z.number().int().positive(),
+      team_id: z.number().int().positive(),
+      team_name: z.string(),
+      purpose: z.string(),
+      old_start_time: dateTimeSchema,
+      old_end_time: dateTimeSchema,
+      new_start_time: dateTimeSchema,
+      new_end_time: dateTimeSchema,
+      delay_minutes: z.number().int().nonnegative(),
+    }),
+  ),
+})
+
+const extensionMutationResponseSchema = z.object({
+  status: z.literal('success'),
+  data: z.object({
+    server_time: dateTimeSchema,
+    auto_approved: z.boolean(),
+    extension: extensionRequestSchema,
+    booking: bookingSchema,
+    impact_preview: impactPreviewSchema,
+  }),
+  message: z.string(),
+})
+
+const withdrawExtensionResponseSchema = z.object({
+  status: z.literal('success'),
+  data: z.object({
+    server_time: dateTimeSchema,
+    extension: extensionRequestSchema,
   }),
   message: z.string(),
 })
@@ -148,6 +260,97 @@ export const bookingApi = {
     }
 
     return result.data.data.booking
+  },
+
+  async getCurrentMeeting(
+    signal?: AbortSignal,
+  ): Promise<CurrentMeetingData> {
+    const response = await apiClient.get<unknown>(
+      '/bookings/current-meeting/',
+      { signal },
+    )
+    const result = currentMeetingResponseSchema.safeParse(response.data)
+    if (response.status !== 200 || !result.success) {
+      throw new Error('Unable to verify current meeting status.')
+    }
+    return result.data.data
+  },
+
+  async startMeeting(bookingId: number): Promise<Booking> {
+    const response = await apiClient.post<unknown>(
+      `/bookings/${bookingId}/start/`,
+    )
+    const result = bookingResponseSchema.safeParse(response.data)
+    if (response.status !== 200 || !result.success) {
+      throw new Error('Unable to verify meeting start response.')
+    }
+    return result.data.data.booking
+  },
+
+  async finishMeeting(bookingId: number): Promise<Booking> {
+    const response = await apiClient.post<unknown>(
+      `/bookings/${bookingId}/finish/`,
+    )
+    const result = bookingResponseSchema.safeParse(response.data)
+    if (response.status !== 200 || !result.success) {
+      throw new Error('Unable to verify meeting finish response.')
+    }
+    return result.data.data.booking
+  },
+
+  async requestExtension(
+    bookingId: number,
+    payload: { requested_minutes: number; note?: string },
+  ): Promise<{
+    auto_approved: boolean
+    extension: MeetingExtensionRequest
+    booking: Booking
+    impact_preview: ExtensionImpactPreview
+  }> {
+    const response = await apiClient.post<unknown>(
+      `/bookings/${bookingId}/extensions/`,
+      payload,
+    )
+    const result = extensionMutationResponseSchema.safeParse(response.data)
+    if (response.status !== 201 || !result.success) {
+      throw new Error('Unable to verify extension request response.')
+    }
+    return result.data.data
+  },
+
+  async modifyExtension(
+    bookingId: number,
+    extensionId: number,
+    payload: { requested_minutes: number; note?: string },
+  ): Promise<{
+    auto_approved: boolean
+    extension: MeetingExtensionRequest
+    booking: Booking
+    impact_preview: ExtensionImpactPreview
+  }> {
+    const response = await apiClient.patch<unknown>(
+      `/bookings/${bookingId}/extensions/${extensionId}/`,
+      payload,
+    )
+    const result = extensionMutationResponseSchema.safeParse(response.data)
+    if (response.status !== 200 || !result.success) {
+      throw new Error('Unable to verify extension update response.')
+    }
+    return result.data.data
+  },
+
+  async withdrawExtension(
+    bookingId: number,
+    extensionId: number,
+  ): Promise<MeetingExtensionRequest> {
+    const response = await apiClient.post<unknown>(
+      `/bookings/${bookingId}/extensions/${extensionId}/withdraw/`,
+    )
+    const result = withdrawExtensionResponseSchema.safeParse(response.data)
+    if (response.status !== 200 || !result.success) {
+      throw new Error('Unable to verify extension withdrawal response.')
+    }
+    return result.data.data.extension
   },
 }
 

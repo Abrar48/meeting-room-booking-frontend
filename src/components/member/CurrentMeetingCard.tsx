@@ -1,0 +1,794 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  AlertTriangle,
+  Bell,
+  BellOff,
+  CheckCircle2,
+  Clock,
+  Play,
+  PlusCircle,
+  Square,
+} from 'lucide-react'
+
+import { bookingApi, getTeamRequestsErrorMessage } from '../../api/bookings'
+import type { Booking, CurrentMeetingData } from '../../types/booking'
+import '../../styles/current-meeting.css'
+
+const DHAKA_TIME_FORMATTER = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Dhaka',
+  hour: 'numeric',
+  minute: '2-digit',
+  hour12: true,
+})
+
+function formatDhakaTime(iso: string): string {
+  const ms = Date.parse(iso)
+  if (!Number.isFinite(ms)) return iso
+  return DHAKA_TIME_FORMATTER.format(new Date(ms))
+}
+
+function formatCountdown(msRemaining: number): string {
+  const totalSeconds = Math.max(0, Math.floor(msRemaining / 1000))
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = totalSeconds % 60
+  return [hours, minutes, seconds]
+    .map((n) => String(n).padStart(2, '0'))
+    .join(':')
+}
+
+type TimerUrgency = 'green' | 'amber' | 'orange' | 'red' | 'expired'
+
+function getUrgency(remainingMs: number, endingSoonMinutes: number): TimerUrgency {
+  if (remainingMs <= 0) return 'expired'
+  const minutesLeft = remainingMs / 60000
+  if (minutesLeft <= 1) return 'red'
+  if (minutesLeft <= 5) return 'orange'
+  if (minutesLeft <= endingSoonMinutes) return 'amber'
+  return 'green'
+}
+
+function playSoftChime(): void {
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext
+    if (!AudioCtx) return
+    const ctx = new AudioCtx()
+    if (ctx.state === 'suspended') {
+      void ctx.close()
+      return
+    }
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(587.33, ctx.currentTime)
+    gain.gain.setValueAtTime(0.06, ctx.currentTime)
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45)
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start()
+    osc.stop(ctx.currentTime + 0.46)
+    window.setTimeout(() => void ctx.close(), 600)
+  } catch {
+    // Ignore autoplay/audio restrictions gracefully
+  }
+}
+
+export function CurrentMeetingCard() {
+  const [data, setData] = useState<CurrentMeetingData | null>(null)
+  const [serverOffsetMs, setServerOffsetMs] = useState(0)
+  const [nowMs, setNowMs] = useState(() => Date.now())
+  const [isLoading, setIsLoading] = useState(true)
+  const [isBusy, setIsBusy] = useState(false)
+  const [isMuted, setIsMuted] = useState(false)
+  const [feedback, setFeedback] = useState<{
+    type: 'success' | 'error'
+    text: string
+  } | null>(null)
+
+  const [extendModalOpen, setExtendModalOpen] = useState(false)
+  const [isModifyingPending, setIsModifyingPending] = useState(false)
+  const [requestedMinutes, setRequestedMinutes] = useState(10)
+  const [extensionNote, setExtensionNote] = useState('')
+
+  const warnedRef = useRef<{ endingSoon: boolean; expired: boolean }>({
+    endingSoon: false,
+    expired: false,
+  })
+  const lastExtSnapshotRef = useRef<string | null>(null)
+  const inFlightRef = useRef(false)
+
+  const fetchCurrentMeeting = useCallback(async (signal?: AbortSignal) => {
+    if (inFlightRef.current && !signal) return
+    inFlightRef.current = true
+    try {
+      const result = await bookingApi.getCurrentMeeting(signal)
+      if (signal?.aborted) return
+      const parsedServer = Date.parse(result.server_time)
+      if (Number.isFinite(parsedServer)) {
+        setServerOffsetMs(parsedServer - Date.now())
+      }
+      const nextActive = result.active_meeting
+      const ext = nextActive?.latest_extension ?? nextActive?.pending_extension
+      const snapshot = ext ? `${nextActive?.id}:${ext.id}:${ext.status}` : null
+      if (
+        lastExtSnapshotRef.current !== null &&
+        snapshot !== lastExtSnapshotRef.current
+      ) {
+        setFeedback(null)
+      }
+      lastExtSnapshotRef.current = snapshot
+      setData(result)
+    } catch (err) {
+      if (!signal?.aborted) {
+        setFeedback({
+          type: 'error',
+          text: getTeamRequestsErrorMessage(
+            err,
+            'Unable to load current meeting status.',
+          ),
+        })
+      }
+    } finally {
+      inFlightRef.current = false
+      if (!signal?.aborted) {
+        setIsLoading(false)
+      }
+    }
+  }, [])
+
+  const hasPendingExtension = Boolean(data?.active_meeting?.pending_extension)
+  const pollIntervalMs = hasPendingExtension ? 7000 : 30000
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const initId = window.setTimeout(() => {
+      void fetchCurrentMeeting(controller.signal)
+    }, 0)
+    const pollId = window.setInterval(() => {
+      void fetchCurrentMeeting()
+    }, pollIntervalMs)
+
+    const handleFocusOrVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void fetchCurrentMeeting()
+      }
+    }
+    window.addEventListener('focus', handleFocusOrVisible)
+    document.addEventListener('visibilitychange', handleFocusOrVisible)
+
+    return () => {
+      window.clearTimeout(initId)
+      controller.abort()
+      window.clearInterval(pollId)
+      window.removeEventListener('focus', handleFocusOrVisible)
+      document.removeEventListener('visibilitychange', handleFocusOrVisible)
+    }
+  }, [fetchCurrentMeeting, pollIntervalMs])
+
+  useEffect(() => {
+    const tickId = window.setInterval(() => {
+      setNowMs(Date.now())
+    }, 1000)
+    return () => window.clearInterval(tickId)
+  }, [])
+
+  const active: Booking | null = data?.active_meeting ?? null
+  const upcoming: Booking | null = data?.upcoming_meeting ?? null
+  const policies = data?.policies
+
+  const syncedNowMs = nowMs + serverOffsetMs
+  const activeRemainingMs = active
+    ? Date.parse(active.end_time) - syncedNowMs
+    : 0
+  const endingSoonMinutes = policies?.ending_soon_minutes ?? 10
+  const urgency = active
+    ? getUrgency(activeRemainingMs, endingSoonMinutes)
+    : 'green'
+
+  useEffect(() => {
+    if (!active || !active.actual_start_time) {
+      warnedRef.current = { endingSoon: false, expired: false }
+      return
+    }
+    if (urgency === 'amber' || urgency === 'orange' || urgency === 'red') {
+      if (!warnedRef.current.endingSoon) {
+        warnedRef.current.endingSoon = true
+        if (!isMuted) playSoftChime()
+      }
+    } else if (urgency === 'expired') {
+      if (!warnedRef.current.expired) {
+        warnedRef.current.expired = true
+        if (!isMuted) playSoftChime()
+      }
+    }
+  }, [active, urgency, isMuted])
+
+  const handleStart = async (bookingId: number) => {
+    setIsBusy(true)
+    setFeedback(null)
+    try {
+      await bookingApi.startMeeting(bookingId)
+      setFeedback({
+        type: 'success',
+        text: 'Meeting started. Live countdown is now active.',
+      })
+      await fetchCurrentMeeting()
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: getTeamRequestsErrorMessage(err, 'Unable to start meeting.'),
+      })
+    } finally {
+      setIsBusy(false)
+    }
+  }
+
+  const handleFinish = async (bookingId: number) => {
+    setIsBusy(true)
+    setFeedback(null)
+    try {
+      const updated = await bookingApi.finishMeeting(bookingId)
+      setFeedback({
+        type: 'success',
+        text: updated.released_early
+          ? 'Meeting finished early and remaining room slot released.'
+          : 'Meeting marked as finished.',
+      })
+      await fetchCurrentMeeting()
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: getTeamRequestsErrorMessage(err, 'Unable to finish meeting.'),
+      })
+    } finally {
+      setIsBusy(false)
+    }
+  }
+
+  const openExtendModal = (modify: boolean) => {
+    if (!active || !policies) return
+    const remainingCap = Math.max(
+      1,
+      policies.max_cumulative_extension_minutes -
+        active.cumulative_extension_minutes,
+    )
+    const defaultMin = modify && active.pending_extension
+      ? active.pending_extension.requested_minutes
+      : Math.min(policies.extension_presets[1] ?? 10, remainingCap)
+    setRequestedMinutes(defaultMin)
+    setExtensionNote(
+      modify && active.pending_extension ? active.pending_extension.note : '',
+    )
+    setIsModifyingPending(modify)
+    setExtendModalOpen(true)
+  }
+
+  const handleSubmitExtension = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!active) return
+    setIsBusy(true)
+    setFeedback(null)
+    try {
+      const result =
+        isModifyingPending && active.pending_extension
+          ? await bookingApi.modifyExtension(
+              active.id,
+              active.pending_extension.id,
+              {
+                requested_minutes: requestedMinutes,
+                note: extensionNote.trim(),
+              },
+            )
+          : await bookingApi.requestExtension(active.id, {
+              requested_minutes: requestedMinutes,
+              note: extensionNote.trim(),
+            })
+
+      setExtendModalOpen(false)
+      if (result.auto_approved) {
+        setFeedback({
+          type: 'success',
+          text: `Meeting extended by +${requestedMinutes}m automatically (no conflicts).`,
+        })
+      } else {
+        setFeedback(null)
+      }
+      await fetchCurrentMeeting()
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: getTeamRequestsErrorMessage(
+          err,
+          'Unable to submit extension request.',
+        ),
+      })
+    } finally {
+      setIsBusy(false)
+    }
+  }
+
+  const handleWithdrawPending = async () => {
+    if (!active?.pending_extension) return
+    setIsBusy(true)
+    setFeedback(null)
+    try {
+      await bookingApi.withdrawExtension(active.id, active.pending_extension.id)
+      setFeedback({
+        type: 'success',
+        text: 'Pending extension request withdrawn.',
+      })
+      await fetchCurrentMeeting()
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: getTeamRequestsErrorMessage(
+          err,
+          'Unable to withdraw extension request.',
+        ),
+      })
+    } finally {
+      setIsBusy(false)
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <section className="cm-card" aria-label="Current Meeting">
+        <span className="cm-eyebrow">
+          <Clock size={15} aria-hidden="true" />
+          Current Meeting
+        </span>
+        <p style={{ margin: 0, color: '#64748b' }}>
+          Checking live room status...
+        </p>
+      </section>
+    )
+  }
+
+  if (!active && !upcoming) {
+    return (
+      <section className="cm-card" aria-label="Current Meeting">
+        <span className="cm-eyebrow">
+          <Clock size={15} aria-hidden="true" />
+          Live Meeting Status
+        </span>
+        <h2 className="cm-title">No Active or Upcoming Meeting</h2>
+        <p style={{ margin: '0.4rem 0 0', color: '#64748b', fontSize: '0.9rem' }}>
+          Your team has no confirmed meetings in progress or queued right now.
+        </p>
+        {feedback && (
+          <div className={`cm-feedback cm-feedback--${feedback.type}`}>
+            {feedback.text}
+          </div>
+        )}
+      </section>
+    )
+  }
+
+  if (!active && upcoming) {
+    const msUntilStart = Date.parse(upcoming.start_time) - syncedNowMs
+    const canStartEarly = msUntilStart <= 15 * 60 * 1000
+    return (
+      <section className="cm-card cm-card--green" aria-label="Upcoming Meeting">
+        <div className="cm-header">
+          <div>
+            <span className="cm-eyebrow">
+              <Clock size={15} aria-hidden="true" />
+              Next Scheduled Meeting
+            </span>
+            <h2 className="cm-title">{upcoming.purpose}</h2>
+            <div className="cm-meta">
+              <span>{upcoming.team_name}</span>
+              <span>
+                {formatDhakaTime(upcoming.start_time)} –{' '}
+                {formatDhakaTime(upcoming.end_time)} (Asia/Dhaka)
+              </span>
+            </div>
+          </div>
+          <div className="cm-badges">
+            {upcoming.rescheduled_count > 0 && (
+              <span className="cm-badge cm-badge--rescheduled">
+                Rescheduled
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="cm-timer-row">
+          <div>
+            <span className="cm-timer-label">Starts In</span>
+            <span className="cm-timer-value cm-timer-value--green">
+              {formatCountdown(msUntilStart)}
+            </span>
+          </div>
+          {canStartEarly && (
+            <button
+              type="button"
+              className="cm-btn cm-btn--success"
+              disabled={isBusy}
+              onClick={() => void handleStart(upcoming.id)}
+            >
+              <Play size={16} aria-hidden="true" />
+              Start Meeting
+            </button>
+          )}
+        </div>
+
+        {feedback && (
+          <div className={`cm-feedback cm-feedback--${feedback.type}`}>
+            {feedback.text}
+          </div>
+        )}
+      </section>
+    )
+  }
+
+  // Active meeting view
+  const started = Boolean(active?.actual_start_time)
+  const remainingAllowance = policies
+    ? Math.max(
+        0,
+        policies.max_cumulative_extension_minutes -
+          (active?.cumulative_extension_minutes ?? 0),
+      )
+    : 0
+  const canExtend =
+    started &&
+    activeRemainingMs > 0 &&
+    remainingAllowance > 0 &&
+    !active?.pending_extension
+
+  return (
+    <section
+      className={`cm-card cm-card--${started ? urgency : 'green'}`}
+      aria-label="Current Meeting"
+    >
+      <div className="cm-header">
+        <div>
+          <span className="cm-eyebrow">
+            <Clock size={15} aria-hidden="true" />
+            {started ? 'Meeting In Progress' : 'Ready To Start'}
+          </span>
+          <h2 className="cm-title">{active?.purpose}</h2>
+          <div className="cm-meta">
+            <span>{active?.team_name}</span>
+            <span>
+              {active ? formatDhakaTime(active.start_time) : ''} –{' '}
+              {active ? formatDhakaTime(active.end_time) : ''} (Asia/Dhaka)
+            </span>
+            {active?.original_end_time &&
+              active.original_end_time !== active.end_time && (
+                <span>
+                  Original end: {formatDhakaTime(active.original_end_time)}
+                </span>
+              )}
+          </div>
+        </div>
+
+        <div className="cm-badges">
+          {(active?.cumulative_extension_minutes ?? 0) > 0 && (
+            <span className="cm-badge cm-badge--extended">
+              +{active?.cumulative_extension_minutes}m Extended
+            </span>
+          )}
+          {(active?.rescheduled_count ?? 0) > 0 && (
+            <span className="cm-badge cm-badge--rescheduled">
+              Rescheduled ({active?.rescheduled_count}x)
+            </span>
+          )}
+          {active?.pending_extension && (
+            <span className="cm-badge cm-badge--pending">
+              Pending +{active.pending_extension.requested_minutes}m
+            </span>
+          )}
+          <button
+            type="button"
+            className="cm-btn cm-btn--secondary"
+            style={{ padding: '0.35rem 0.65rem', fontSize: '0.78rem' }}
+            onClick={() => setIsMuted((m) => !m)}
+            aria-label={isMuted ? 'Unmute warning sound' : 'Mute warning sound'}
+          >
+            {isMuted ? <BellOff size={14} /> : <Bell size={14} />}
+            {isMuted ? 'Muted' : 'Sound On'}
+          </button>
+        </div>
+      </div>
+
+      <div className="cm-timer-row">
+        <div>
+          <span className="cm-timer-label">
+            {urgency === 'expired' ? 'Authorized Time' : 'Time Remaining'}
+          </span>
+          <span className={`cm-timer-value cm-timer-value--${urgency}`}>
+            {formatCountdown(activeRemainingMs)}
+          </span>
+        </div>
+
+        <div className="cm-actions">
+          {!started && active && (
+            <button
+              type="button"
+              className="cm-btn cm-btn--success"
+              disabled={isBusy}
+              onClick={() => void handleStart(active.id)}
+            >
+              <Play size={16} aria-hidden="true" />
+              Start Meeting
+            </button>
+          )}
+
+          {started && active && (
+            <>
+              <button
+                type="button"
+                className="cm-btn cm-btn--primary"
+                disabled={isBusy || !canExtend}
+                onClick={() => openExtendModal(false)}
+                title={
+                  remainingAllowance <= 0
+                    ? 'Maximum cumulative extension reached'
+                    : undefined
+                }
+              >
+                <PlusCircle size={16} aria-hidden="true" />
+                Extend Meeting
+              </button>
+
+              <button
+                type="button"
+                className="cm-btn cm-btn--danger"
+                disabled={isBusy}
+                onClick={() => void handleFinish(active.id)}
+              >
+                <Square size={15} aria-hidden="true" />
+                {activeRemainingMs > 0 ? 'Finish Early' : 'Finish Meeting'}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {started && (urgency === 'amber' || urgency === 'orange' || urgency === 'red') && (
+        <div
+          className={`cm-warning-banner ${
+            urgency === 'red' ? 'cm-warning-banner--critical' : ''
+          }`}
+        >
+          <AlertTriangle size={17} aria-hidden="true" />
+          <span>
+            Meeting ending soon ({Math.ceil(activeRemainingMs / 60000)}m left).
+            Wrap up or request an extension now.
+          </span>
+        </div>
+      )}
+
+      {started && urgency === 'expired' && (
+        <div className="cm-warning-banner cm-warning-banner--critical">
+          <AlertTriangle size={17} aria-hidden="true" />
+          <span>
+            Authorized meeting time has ended. Please finish the meeting so the
+            room is released cleanly.
+          </span>
+        </div>
+      )}
+
+      {active?.latest_extension && active.latest_extension.status === 'PENDING' && (
+        <div
+          className="cm-decision-banner cm-decision-banner--pending"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="cm-decision-body">
+            <span className="cm-decision-title">
+              Extension Request Pending (+
+              {active.latest_extension.requested_minutes}m)
+            </span>
+            <span className="cm-decision-detail">
+              Waiting for administrator approval. Proposed end time:{' '}
+              {formatDhakaTime(active.latest_extension.proposed_end_time)}.
+              {active.latest_extension.note
+                ? ` Note: "${active.latest_extension.note}"`
+                : ''}
+            </span>
+          </div>
+          <div className="cm-actions">
+            <button
+              type="button"
+              className="cm-btn cm-btn--secondary"
+              disabled={isBusy}
+              onClick={() => openExtendModal(true)}
+            >
+              Modify
+            </button>
+            <button
+              type="button"
+              className="cm-btn cm-btn--danger"
+              disabled={isBusy}
+              onClick={() => void handleWithdrawPending()}
+            >
+              Withdraw
+            </button>
+          </div>
+        </div>
+      )}
+
+      {active?.latest_extension && active.latest_extension.status === 'APPROVED' && (
+        <div
+          className="cm-decision-banner cm-decision-banner--approved"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="cm-decision-body">
+            <span className="cm-decision-title">
+              Extension Request Approved (+
+              {active.latest_extension.requested_minutes}m)
+            </span>
+            <span className="cm-decision-detail">
+              Updated authorized meeting end time:{' '}
+              <strong>{formatDhakaTime(active.end_time)} (Asia/Dhaka)</strong>.
+              {active.latest_extension.decision_note
+                ? ` Note: "${active.latest_extension.decision_note}"`
+                : ''}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {active?.latest_extension && active.latest_extension.status === 'REJECTED' && (
+        <div
+          className="cm-decision-banner cm-decision-banner--rejected"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="cm-decision-body">
+            <span className="cm-decision-title">
+              Extension Request Rejected (+
+              {active.latest_extension.requested_minutes}m)
+            </span>
+            <span className="cm-decision-detail">
+              Reason:{' '}
+              <strong>
+                {active.latest_extension.decision_note ||
+                  'Rejected by administrator.'}
+              </strong>{' '}
+              · Existing authorized end time (
+              {formatDhakaTime(active.end_time)}) remains unchanged.
+            </span>
+          </div>
+        </div>
+      )}
+
+      {active?.latest_extension && active.latest_extension.status === 'WITHDRAWN' && (
+        <div
+          className="cm-decision-banner cm-decision-banner--withdrawn"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="cm-decision-body">
+            <span className="cm-decision-title">
+              Extension Request Withdrawn (+
+              {active.latest_extension.requested_minutes}m)
+            </span>
+            <span className="cm-decision-detail">
+              The pending extension request was withdrawn. Authorized end time:{' '}
+              {formatDhakaTime(active.end_time)}.
+            </span>
+          </div>
+        </div>
+      )}
+
+      {active?.latest_extension && active.latest_extension.status === 'EXPIRED' && (
+        <div
+          className="cm-decision-banner cm-decision-banner--expired"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="cm-decision-body">
+            <span className="cm-decision-title">
+              Extension Request Expired (+
+              {active.latest_extension.requested_minutes}m)
+            </span>
+            <span className="cm-decision-detail">
+              The extension request expired before approval. Authorized end time:{' '}
+              {formatDhakaTime(active.end_time)}.
+            </span>
+          </div>
+        </div>
+      )}
+
+      {feedback && (
+        <div className={`cm-feedback cm-feedback--${feedback.type}`}>
+          {feedback.type === 'success' && (
+            <CheckCircle2
+              size={15}
+              style={{ verticalAlign: 'middle', marginRight: '0.35rem' }}
+            />
+          )}
+          {feedback.text}
+        </div>
+      )}
+
+      {extendModalOpen && active && policies && (
+        <div className="cm-modal-backdrop" role="dialog" aria-modal="true">
+          <div className="cm-modal">
+            <h3>
+              {isModifyingPending ? 'Modify Extension Request' : 'Extend Meeting'}
+            </h3>
+            <p style={{ margin: 0, fontSize: '0.875rem', color: '#475569' }}>
+              Remaining cumulative allowance: {remainingAllowance} minutes.
+              Conflict-free extensions auto-approve immediately.
+            </p>
+
+            <form onSubmit={(e) => void handleSubmitExtension(e)}>
+              <div className="cm-presets">
+                {policies.extension_presets
+                  .filter((p) => p <= remainingAllowance)
+                  .map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      className={`cm-preset-btn ${
+                        requestedMinutes === preset
+                          ? 'cm-preset-btn--active'
+                          : ''
+                      }`}
+                      onClick={() => setRequestedMinutes(preset)}
+                    >
+                      +{preset}m
+                    </button>
+                  ))}
+              </div>
+
+              <div className="cm-field">
+                <label htmlFor="ext-minutes">Extension Minutes</label>
+                <input
+                  id="ext-minutes"
+                  type="number"
+                  min={1}
+                  max={remainingAllowance}
+                  value={requestedMinutes}
+                  onChange={(e) =>
+                    setRequestedMinutes(Math.max(1, Number(e.target.value) || 1))
+                  }
+                  required
+                />
+              </div>
+
+              <div className="cm-field">
+                <label htmlFor="ext-note">Note (optional)</label>
+                <textarea
+                  id="ext-note"
+                  rows={2}
+                  maxLength={500}
+                  value={extensionNote}
+                  onChange={(e) => setExtensionNote(e.target.value)}
+                  placeholder="Reason for extending..."
+                />
+              </div>
+
+              <div className="cm-modal-actions">
+                <button
+                  type="button"
+                  className="cm-btn cm-btn--secondary"
+                  onClick={() => setExtendModalOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="cm-btn cm-btn--primary"
+                  disabled={isBusy}
+                >
+                  {isModifyingPending ? 'Update Request' : 'Submit Extension'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}

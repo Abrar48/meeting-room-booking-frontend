@@ -170,14 +170,14 @@ Backend authentication and authorization remain authoritative.
 | `/` | Authenticated | Automatic role-based redirect |
 | `/login` | Guest only | Login form with `429` cooldown countdown |
 | `/admin/dashboard` | `ADMIN` | Admin overview & priority pending queue |
-| `/admin/pending-queue` | `ADMIN` | Pending requests with Approve/Reject modals |
+| `/admin/pending-queue` | `ADMIN` | Pending bookings (with same-day Reschedule & Approve for past-start requests) & Extension Requests with Impact Preview / Approve & Reschedule / Reject modals |
 | `/admin/schedule` | `ADMIN` | Master Room Schedule (Day/Week/Month + conflicts) |
 | `/admin/bookings` | `ADMIN` | All Bookings table, filters, View Details, Cancel & Reassign modals |
 | `/admin/audit-logs` | `ADMIN` | Read-only Audit Logs with filters & pagination |
 | `/admin/users` | `ADMIN` | Teams & Users directory, Create/Edit/Activate/Deactivate |
 | `/admin/profile` | `ADMIN` | Personal info update & Change Password |
-| `/app/dashboard` | `TEAM_MEMBER` | Member dashboard & quick stats |
-| `/app/schedule` | `TEAM_MEMBER` | Room Schedule + Quick Book |
+| `/app/dashboard` | `TEAM_MEMBER` | Member dashboard, live Current Meeting countdown, authoritative extension decision feedback (7s pending / 30s idle poll + focus revalidation), Start/Finish Early, and Extend Meeting workflow |
+| `/app/schedule` | `TEAM_MEMBER` | Advanced Member Meeting Room Calendar (Day/Week/Month views in `Asia/Dhaka`, status filters incl. `EXPIRED`, Quick Book on available future slots, own-team requests + public confirmed schedule) |
 | `/app/new-request` | `TEAM_MEMBER` | New booking request form |
 | `/app/my-requests` | `TEAM_MEMBER` | Team requests & own pending cancellation |
 | `/app/profile` | `TEAM_MEMBER` | Personal info update & Change Password |

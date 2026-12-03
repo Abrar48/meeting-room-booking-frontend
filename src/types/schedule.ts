@@ -1,3 +1,5 @@
+import type { Booking, BookingLifecycleState } from './booking'
+
 export interface ScheduleBooking {
   id: number
   team_id: number
@@ -5,14 +7,25 @@ export interface ScheduleBooking {
   purpose: string
   start_time: string
   end_time: string
+  original_start_time: string | null
+  original_end_time: string | null
+  actual_start_time: string | null
+  actual_finish_time: string | null
+  released_early: boolean
+  cumulative_extension_minutes: number
+  rescheduled_count: number
+  lifecycle_state: BookingLifecycleState
+  has_pending_extension: boolean
   status: 'APPROVED'
 }
 
 export interface ScheduleData {
+  server_time?: string
   start_date: string
   end_date: string
   count: number
   bookings: ScheduleBooking[]
+  own_team_requests?: Booking[]
 }
 
 export type ScheduleView = 'day' | 'week'

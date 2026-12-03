@@ -1,44 +1,44 @@
 import {
   useEffect,
+  useMemo,
   useState,
 } from 'react'
 
 import {
   AlertCircle,
+  AlertTriangle,
   CalendarDays,
   CalendarPlus,
-  CalendarRange,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock3,
-  Loader2,
+  LoaderCircle,
   RefreshCw,
-  ShieldCheck,
   UsersRound,
 } from 'lucide-react'
 
 import { useNavigate } from 'react-router'
 
 import { scheduleApi } from '../../api/schedule'
-
-import type {
-  AvailableSlot,
-  ScheduleBooking,
-  ScheduleView,
-} from '../../types/schedule'
+import type { Booking, BookingStatusFilter } from '../../types/booking'
+import type { ScheduleBooking } from '../../types/schedule'
 
 import {
-  addDays,
-  formatDateLabel,
+  addCalendarDays,
+  addCalendarMonths,
+  formatAdminDate,
+  formatAdminTime,
+  getCalendarDays,
+  getDhakaDate,
+  getDhakaDayRange,
+  type AdminCalendarView,
+} from '../../utils/adminScheduleUtils'
+
+import {
   formatDuration,
-  formatShortDate,
   formatSlotTime,
-  getApiDateRange,
-  getBookedMinutes,
   getDailySlots,
-  getTodayDate,
-  getVisibleDates,
 } from '../../utils/scheduleUtils'
 
 import {
@@ -49,687 +49,687 @@ import {
 
 import '../../styles/room-schedule.css'
 import '../../styles/quick-book.css'
+import '../../styles/admin-schedule.css'
 
-type ScheduleRequestState =
+type MemberCalendarItem =
   | {
-      key: string
-      status: 'success'
-      bookings: ScheduleBooking[]
+      kind: 'public_confirmed'
+      id: number
+      team_id: number
+      team_name: string
+      purpose: string
+      start_time: string
+      end_time: string
+      status: 'APPROVED'
+      cumulative_extension_minutes: number
+      rescheduled_count: number
+      released_early: boolean
+      lifecycle_state: ScheduleBooking['lifecycle_state']
+      has_pending_extension: boolean
     }
   | {
-      key: string
-      status: 'error'
+      kind: 'own_team'
+      booking: Booking
+      id: number
+      team_id: number
+      team_name: string
+      purpose: string
+      start_time: string
+      end_time: string
+      status: Booking['status']
+      cumulative_extension_minutes: number
+      rescheduled_count: number
+      released_early: boolean
+      lifecycle_state: Booking['lifecycle_state']
+      has_pending_extension: boolean
     }
 
-interface DailyScheduleProps {
-  date: string
-  bookings: ScheduleBooking[]
-  now: number
+const viewOptions: { value: AdminCalendarView; label: string }[] = [
+  { value: 'day', label: 'Day' },
+  { value: 'week', label: 'Week' },
+  { value: 'month', label: 'Month' },
+]
+
+const statusOptions: { value: BookingStatusFilter; label: string }[] = [
+  { value: 'ALL', label: 'All Statuses' },
+  { value: 'APPROVED', label: 'Confirmed' },
+  { value: 'PENDING', label: 'Pending (My Team)' },
+  { value: 'REJECTED', label: 'Rejected (My Team)' },
+  { value: 'CANCELLED', label: 'Cancelled (My Team)' },
+  { value: 'EXPIRED', label: 'Expired (My Team)' },
+]
+
+const weekdayFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'UTC',
+  weekday: 'short',
+})
+
+const monthFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'UTC',
+  month: 'long',
+  year: 'numeric',
+})
+
+const shortDateFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'UTC',
+  day: '2-digit',
+  month: 'short',
+})
+
+function formatPeriodHeading(
+  selectedDate: string,
+  view: AdminCalendarView,
+  days: { date: string }[],
+): string {
+  if (view === 'day') {
+    return formatAdminDate(`${selectedDate}T00:00:00+06:00`)
+  }
+  if (view === 'week' && days.length > 0) {
+    const first = shortDateFormatter.format(new Date(`${days[0].date}T00:00:00Z`))
+    const last = shortDateFormatter.format(
+      new Date(`${days[days.length - 1].date}T00:00:00Z`),
+    )
+    return `${first} – ${last}`
+  }
+  return monthFormatter.format(new Date(`${selectedDate.slice(0, 7)}-01T00:00:00Z`))
 }
 
-function DailySchedule({
-  date,
-  bookings,
-  now,
-}: DailyScheduleProps) {
-  const navigate = useNavigate()
+function getStatusDisplay(status: string): string {
+  return status === 'APPROVED' ? 'CONFIRMED' : status
+}
 
-  const slots = getDailySlots(date, bookings)
-
-  const bookedSlots = slots.filter(
-    (slot) => slot.type === 'booked',
-  )
-
-  const bookedMinutes = getBookedMinutes(slots)
-
-  const today = getTodayDate()
-
-  const [quickBookError, setQuickBookError] =
-    useState('')
-
-  function handleQuickBook(
-    slot: AvailableSlot,
-  ) {
-    const selection = getQuickBookSelection(
-      date,
-      slot,
-    )
-
-    if (!selection) {
-      setQuickBookError(
-        'This time slot has already passed. Please select another slot.',
-      )
-
-      return
-    }
-
-    setQuickBookError('')
-
-    navigate(
-      buildQuickBookUrl(selection),
-    )
-  }
-
-  return (
-    <section className="schedule-day-card">
-      <header className="schedule-day-header">
-        <div>
-          <div className="schedule-day-title">
-            <CalendarDays
-              size={19}
-              aria-hidden="true"
-            />
-
-            <h2>{formatDateLabel(date)}</h2>
-
-            {date === today && (
-              <span className="schedule-today-badge">
-                Today
-              </span>
-            )}
-          </div>
-
-          <p>
-            {bookedSlots.length}{' '}
-            confirmed{' '}
-            {bookedSlots.length === 1
-              ? 'booking'
-              : 'bookings'}
-          </p>
-        </div>
-
-        <div className="schedule-booked-duration">
-          <Clock3 size={17} aria-hidden="true" />
-
-          {bookedMinutes === 0
-            ? '0 min'
-            : formatDuration(
-                0,
-                bookedMinutes * 60000,
-              )}{' '}
-          booked
-        </div>
-      </header>
-
-      {bookedSlots.length === 0 && (
-        <div className="schedule-empty-message">
-          <CheckCircle2
-            size={20}
-            aria-hidden="true"
-          />
-
-          <span>
-            No confirmed bookings for this date.
-          </span>
-        </div>
-      )}
-
-      {quickBookError && (
-        <div
-          className="quick-book-error"
-          role="alert"
-        >
-          <AlertCircle
-            size={18}
-            aria-hidden="true"
-          />
-
-          {quickBookError}
-        </div>
-      )}
-
-      <div className="schedule-timeline">
-        {slots.map((slot, index) => {
-          const selection =
-            slot.type === 'available'
-              ? getQuickBookSelection(
-                  date,
-                  slot,
-                  now,
-                )
-              : null
-
-          return (
-            <article
-              key={
-                slot.type === 'booked'
-                  ? `${date}-booking-${slot.booking.id}-${index}`
-                  : `${date}-free-${slot.start}`
-              }
-              className={
-                slot.type === 'booked'
-                  ? 'schedule-slot schedule-slot-booked'
-                  : 'schedule-slot schedule-slot-available'
-              }
-            >
-              <div className="schedule-slot-time">
-                <Clock3
-                  size={16}
-                  aria-hidden="true"
-                />
-
-                <strong>
-                  {formatSlotTime(slot.start, date)}
-                  {' – '}
-                  {formatSlotTime(slot.end, date)}
-                </strong>
-
-                <span>
-                  {formatDuration(
-                    slot.start,
-                    slot.end,
-                  )}
-                </span>
-              </div>
-
-              {slot.type === 'booked' ? (
-                <div className="schedule-slot-details">
-                  <span className="schedule-status-badge booked">
-                    Confirmed
-                  </span>
-
-                  <h3>
-                    {slot.booking.purpose ||
-                      'Meeting'}
-                  </h3>
-
-                  <p className="schedule-booking-team">
-                    <UsersRound
-                      size={17}
-                      aria-hidden="true"
-                    />
-
-                    {slot.booking.team_name ||
-                      'Team not specified'}
-                  </p>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  className="schedule-slot-details quick-book-slot"
-                  disabled={!selection}
-                  onClick={() =>
-                    handleQuickBook(slot)
-                  }
-                  aria-label={
-                    selection
-                      ? `Book ${formatDateLabel(date)} from ${selection.startTime}`
-                      : 'This time slot is no longer bookable'
-                  }
-                >
-                  <span className="quick-book-slot-main">
-                    <span
-                      className={
-                        selection
-                          ? 'schedule-status-badge available'
-                          : 'quick-book-past-badge'
-                      }
-                    >
-                      {selection
-                        ? 'Available'
-                        : 'Past / Unavailable'}
-                    </span>
-
-                    <span className="quick-book-slot-title">
-                      Open time slot
-                    </span>
-
-                    <span className="quick-book-slot-description">
-                      No confirmed booking during
-                      this interval.
-                    </span>
-
-                    {selection && (
-                      <span className="quick-book-action">
-                        <CalendarPlus
-                          size={16}
-                          aria-hidden="true"
-                        />
-
-                        Book this slot
-                      </span>
-                    )}
-                  </span>
-
-                  {selection && (
-                    <span
-                      className="quick-book-slot-icon"
-                      aria-hidden="true"
-                    >
-                      <CalendarPlus size={24} />
-                    </span>
-                  )}
-                </button>
-              )}
-            </article>
-          )
-        })}
-      </div>
-    </section>
-  )
+function getItemsForDate(
+  items: MemberCalendarItem[],
+  date: string,
+): MemberCalendarItem[] {
+  const { start, end } = getDhakaDayRange(date)
+  return items
+    .filter((item) => {
+      const itemStart = Date.parse(item.start_time)
+      const itemEnd = Date.parse(item.end_time)
+      return itemStart < end && itemEnd > start
+    })
+    .sort((a, b) => Date.parse(a.start_time) - Date.parse(b.start_time))
 }
 
 export default function RoomSchedulePage() {
-  const [selectedDate, setSelectedDate] =
-    useState(getTodayDate)
+  const navigate = useNavigate()
+  const [view, setView] = useState<AdminCalendarView>('day')
+  const [selectedDate, setSelectedDate] = useState<string>(() => getDhakaDate())
+  const [statusFilter, setStatusFilter] = useState<BookingStatusFilter>('ALL')
+  const [refreshKey, setRefreshKey] = useState(0)
 
-  const [view, setView] =
-    useState<ScheduleView>('day')
+  const [confirmedBookings, setConfirmedBookings] = useState<ScheduleBooking[]>([])
+  const [ownTeamRequests, setOwnTeamRequests] = useState<Booking[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [selectedDayDetails, setSelectedDayDetails] = useState<string | null>(null)
 
-  const [refreshVersion, setRefreshVersion] =
-    useState(0)
-
-  const [requestState, setRequestState] =
-    useState<ScheduleRequestState | null>(null)
-
-  const [now, setNow] =
-    useState(() => Date.now())
-
-  useEffect(() => {
-    const timer = window.setInterval(
-      () => setNow(Date.now()),
-      30000,
-    )
-
-    return () => {
-      window.clearInterval(timer)
-    }
-  }, [])
-
-  const visibleDates = getVisibleDates(
-    selectedDate,
-    view,
+  const calendarDays = useMemo(
+    () => getCalendarDays(selectedDate, view),
+    [selectedDate, view],
   )
 
-  const firstDate = visibleDates[0]!
-
-  const lastDate =
-    visibleDates[visibleDates.length - 1]!
-
-  const apiRange = getApiDateRange(
-    firstDate,
-    lastDate,
-  )
-
-  const apiStartDate = apiRange.startDate
-  const apiEndDate = apiRange.endDate
-
-  const requestKey =
-    `${apiStartDate}:${apiEndDate}:${refreshVersion}`
-
-  const currentRequest =
-    requestState?.key === requestKey
-      ? requestState
-      : null
-
-  const isLoading = currentRequest === null
-
-  const hasError =
-    currentRequest?.status === 'error'
+  const rangeStart = calendarDays[0]?.date ?? selectedDate
+  const rangeEnd = calendarDays[calendarDays.length - 1]?.date ?? selectedDate
 
   useEffect(() => {
     const controller = new AbortController()
-
-    async function loadSchedule() {
+    const timerId = window.setTimeout(async () => {
+      setIsLoading(true)
+      setErrorMessage(null)
       try {
-        const result =
-          await scheduleApi.getSchedule(
-            {
-              startDate: apiStartDate,
-              endDate: apiEndDate,
-            },
-            controller.signal,
-          )
-
-        if (controller.signal.aborted) {
-          return
+        const data = await scheduleApi.getSchedule(
+          { startDate: rangeStart, endDate: rangeEnd },
+          controller.signal,
+          { includeOwnTeam: true, tz: 'Asia/Dhaka' },
+        )
+        if (!controller.signal.aborted) {
+          setConfirmedBookings(data.bookings)
+          setOwnTeamRequests(data.own_team_requests ?? [])
         }
-
-        setRequestState({
-          key: requestKey,
-          status: 'success',
-          bookings: result.bookings,
-        })
       } catch {
-        if (controller.signal.aborted) {
-          return
+        if (!controller.signal.aborted) {
+          setErrorMessage(
+            'Unable to load the room schedule right now. Please try again.',
+          )
         }
-
-        setRequestState({
-          key: requestKey,
-          status: 'error',
-        })
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false)
+        }
       }
-    }
-
-    void loadSchedule()
+    }, 0)
 
     return () => {
+      window.clearTimeout(timerId)
       controller.abort()
     }
-  }, [
-    apiStartDate,
-    apiEndDate,
-    requestKey,
-  ])
+  }, [rangeStart, rangeEnd, refreshKey])
 
-  function refreshSchedule() {
-    setNow(Date.now())
-
-    setRefreshVersion(
-      (previous) => previous + 1,
+  const allCalendarItems = useMemo<MemberCalendarItem[]>(() => {
+    const pub: MemberCalendarItem[] = confirmedBookings.map((b) => ({
+      kind: 'public_confirmed',
+      id: b.id,
+      team_id: b.team_id,
+      team_name: b.team_name,
+      purpose: b.purpose,
+      start_time: b.start_time,
+      end_time: b.end_time,
+      status: 'APPROVED',
+      cumulative_extension_minutes: b.cumulative_extension_minutes,
+      rescheduled_count: b.rescheduled_count,
+      released_early: b.released_early,
+      lifecycle_state: b.lifecycle_state,
+      has_pending_extension: b.has_pending_extension,
+    }))
+    const own: MemberCalendarItem[] = ownTeamRequests.map((b) => ({
+      kind: 'own_team',
+      booking: b,
+      id: b.id,
+      team_id: b.team_id,
+      team_name: b.team_name,
+      purpose: b.purpose,
+      start_time: b.start_time,
+      end_time: b.end_time,
+      status: b.status,
+      cumulative_extension_minutes: b.cumulative_extension_minutes,
+      rescheduled_count: b.rescheduled_count,
+      released_early: b.released_early,
+      lifecycle_state: b.lifecycle_state,
+      has_pending_extension: Boolean(b.pending_extension),
+    }))
+    return [...pub, ...own].filter(
+      (item) => statusFilter === 'ALL' || item.status === statusFilter,
     )
-  }
+  }, [confirmedBookings, ownTeamRequests, statusFilter])
 
-  function moveDate(direction: number) {
-    const amount =
-      view === 'day' ? 1 : 7
+  const ownPendingConflictIds = useMemo(() => {
+    const conflicts = new Set<number>()
+    for (const req of ownTeamRequests) {
+      if (req.status !== 'PENDING') continue
+      const rStart = Date.parse(req.start_time)
+      const rEnd = Date.parse(req.end_time)
+      const overlaps = confirmedBookings.some((c) => {
+        const cStart = Date.parse(c.start_time)
+        const cEnd = Date.parse(c.end_time)
+        return rStart < cEnd && rEnd > cStart
+      })
+      if (overlaps) conflicts.add(req.id)
+    }
+    return conflicts
+  }, [confirmedBookings, ownTeamRequests])
 
-    const nextDate = addDays(
-      selectedDate,
-      direction * amount,
-    )
+  const dayAvailableFutureSlots = useMemo(() => {
+    if (view !== 'day') return []
+    if (statusFilter !== 'ALL' && statusFilter !== 'APPROVED') return []
+    const slots = getDailySlots(selectedDate, confirmedBookings)
+    return slots
+      .filter((slot) => slot.type === 'available')
+      .map((slot) => ({
+        slot,
+        selection: getQuickBookSelection(selectedDate, slot),
+      }))
+      .filter(
+        (entry): entry is { slot: (typeof slots)[number] & { type: 'available' }; selection: NonNullable<ReturnType<typeof getQuickBookSelection>> } =>
+          entry.selection !== null,
+      )
+  }, [view, statusFilter, selectedDate, confirmedBookings])
 
-    if (
-      isValidBookingDate(nextDate) &&
-      nextDate >= '1900-01-01' &&
-      nextDate <= '9998-12-31'
-    ) {
-      setSelectedDate(nextDate)
+  const today = getDhakaDate()
+  const periodHeading = formatPeriodHeading(selectedDate, view, calendarDays)
+  const hasActiveFilters = statusFilter !== 'ALL'
+  const ownPendingCount = ownTeamRequests.filter((r) => r.status === 'PENDING').length
+
+  function handleNavigate(direction: -1 | 1) {
+    if (view === 'day') {
+      setSelectedDate((cur) => addCalendarDays(cur, direction))
+    } else if (view === 'week') {
+      setSelectedDate((cur) => addCalendarDays(cur, direction * 7))
+    } else {
+      setSelectedDate((cur) => addCalendarMonths(cur, direction))
     }
   }
 
-  const rangeLabel =
-    view === 'day'
-      ? formatDateLabel(selectedDate)
-      : `${formatShortDate(firstDate)} – ${formatShortDate(lastDate)}`
-
   return (
-    <div className="user-page room-schedule-page">
-      <header className="user-page-heading">
-        <span className="user-page-eyebrow">
-          TEAM WORKSPACE
-        </span>
-
+    <div className="user-page master-schedule-page">
+      <header className="user-page-header">
         <h1>Room Schedule</h1>
-
         <p>
-          View confirmed meeting room bookings
-          and explore available time slots.
+          View confirmed room reservations and your team&apos;s meeting requests across Day, Week, and Month views.
         </p>
       </header>
 
-      <section className="schedule-toolbar">
-        <div className="schedule-toolbar-top">
-          <div className="schedule-toolbar-heading">
-            <div className="user-card-icon">
-              <CalendarRange
-                size={24}
-                aria-hidden="true"
-              />
-            </div>
-
-            <div>
-              <h2>Room Availability</h2>
-
-              <p>Bangladesh time · UTC+6</p>
-            </div>
+      <section className="master-schedule-stats" aria-label="Schedule period summary">
+        <div className="master-stat-card">
+          <div className="master-stat-icon is-total">
+            <CalendarDays size={22} aria-hidden="true" />
           </div>
-
-          <button
-            type="button"
-            className="schedule-control-button"
-            onClick={refreshSchedule}
-            disabled={isLoading}
-          >
-            <RefreshCw
-              size={17}
-              className={
-                isLoading
-                  ? 'schedule-spinner'
-                  : undefined
-              }
-              aria-hidden="true"
-            />
-
-            Refresh
-          </button>
+          <div>
+            <span>Visible Bookings</span>
+            <strong>{confirmedBookings.length + ownTeamRequests.length}</strong>
+          </div>
         </div>
 
-        <div className="schedule-toolbar-controls">
-          <div className="schedule-date-navigation">
+        <div className="master-stat-card">
+          <div className="master-stat-icon is-confirmed">
+            <CheckCircle2 size={22} aria-hidden="true" />
+          </div>
+          <div>
+            <span>Confirmed Meetings</span>
+            <strong>{confirmedBookings.length}</strong>
+          </div>
+        </div>
+
+        <div className="master-stat-card">
+          <div className="master-stat-icon is-pending">
+            <Clock3 size={22} aria-hidden="true" />
+          </div>
+          <div>
+            <span>My Team Pending</span>
+            <strong>{ownPendingCount}</strong>
+          </div>
+        </div>
+
+        <div className="master-stat-card">
+          <div className="master-stat-icon is-conflict">
+            <AlertTriangle size={22} aria-hidden="true" />
+          </div>
+          <div>
+            <span>My Team Overlaps</span>
+            <strong>{ownPendingConflictIds.size}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section className="master-calendar-panel" aria-label="Meeting Room Calendar">
+        <div className="master-calendar-toolbar">
+          <div>
+            <span className="master-eyebrow">MEETING ROOM CALENDAR</span>
+            <h2>{periodHeading}</h2>
+            <p>Bangladesh time · UTC+6</p>
+          </div>
+
+          <div className="master-view-switch" role="tablist" aria-label="Calendar view">
+            {viewOptions.map((option) => (
+              <button
+                type="button"
+                key={option.value}
+                role="tab"
+                className={view === option.value ? 'is-active' : ''}
+                aria-selected={view === option.value}
+                aria-pressed={view === option.value}
+                onClick={() => setView(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="master-calendar-controls">
+          <div className="master-date-navigation">
             <button
               type="button"
-              className="schedule-control-button"
-              onClick={() => moveDate(-1)}
-              aria-label={
-                view === 'day'
-                  ? 'Previous day'
-                  : 'Previous week'
-              }
+              className="master-icon-button"
+              aria-label={`Previous ${view}`}
+              onClick={() => handleNavigate(-1)}
             >
-              <ChevronLeft
-                size={20}
-                aria-hidden="true"
-              />
+              <ChevronLeft size={20} />
             </button>
 
             <button
               type="button"
-              className="schedule-control-button"
-              onClick={() =>
-                setSelectedDate(getTodayDate())
-              }
+              className="master-button is-secondary"
+              onClick={() => setSelectedDate(today)}
             >
               Today
             </button>
 
             <button
               type="button"
-              className="schedule-control-button"
-              onClick={() => moveDate(1)}
-              aria-label={
-                view === 'day'
-                  ? 'Next day'
-                  : 'Next week'
-              }
+              className="master-icon-button"
+              aria-label={`Next ${view}`}
+              onClick={() => handleNavigate(1)}
             >
-              <ChevronRight
-                size={20}
-                aria-hidden="true"
-              />
+              <ChevronRight size={20} />
             </button>
 
             <input
               type="date"
-              className="schedule-date-input"
-              aria-label="Select schedule date"
-              value={selectedDate}
+              aria-label="Select date"
               min="1900-01-01"
               max="9998-12-31"
+              value={selectedDate}
               onChange={(event) => {
-                if (
-                  event.target.value &&
-                  event.target.validity.valid &&
-                  isValidBookingDate(
-                    event.target.value,
-                  )
-                ) {
-                  setSelectedDate(
-                    event.target.value,
-                  )
+                if (isValidBookingDate(event.target.value)) {
+                  setSelectedDate(event.target.value)
                 }
               }}
             />
           </div>
 
-          <div
-            className="schedule-view-switch"
-            role="group"
-            aria-label="Schedule view"
-          >
-            <button
-              type="button"
-              className={
-                view === 'day'
-                  ? 'is-selected'
-                  : ''
+          <div className="master-filter-controls">
+            <select
+              aria-label="Filter by status"
+              value={statusFilter}
+              onChange={(event) =>
+                setStatusFilter(event.target.value as BookingStatusFilter)
               }
-              aria-pressed={view === 'day'}
-              onClick={() => setView('day')}
             >
-              Day
-            </button>
+              {statusOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
 
             <button
               type="button"
-              className={
-                view === 'week'
-                  ? 'is-selected'
-                  : ''
-              }
-              aria-pressed={view === 'week'}
-              onClick={() => setView('week')}
-            >
-              Week
-            </button>
-          </div>
-        </div>
-
-        <div className="schedule-range">
-          {rangeLabel}
-        </div>
-
-        <div className="schedule-legend">
-          <span>
-            <i className="schedule-legend-dot booked" />
-            Confirmed booking
-          </span>
-
-          <span>
-            <i className="schedule-legend-dot available" />
-            Available slot
-          </span>
-        </div>
-      </section>
-
-      <div
-        className="quick-book-instruction"
-        role="note"
-      >
-        <CalendarPlus
-          size={22}
-          aria-hidden="true"
-        />
-
-        <div>
-          <strong>Quick Book</strong>
-
-          <p>
-            Click an available time slot to open
-            a new booking request with the date
-            and start time already filled in.
-          </p>
-        </div>
-      </div>
-
-      <div
-        className="schedule-privacy-note"
-        role="note"
-      >
-        <ShieldCheck
-          size={20}
-          aria-hidden="true"
-        />
-
-        <p>
-          Only confirmed booking times, team names,
-          and meeting purposes are displayed.
-          Private notes and requester information
-          are not shown.
-        </p>
-      </div>
-
-      <div aria-busy={isLoading}>
-        {isLoading && (
-          <div
-            className="schedule-state-card"
-            role="status"
-          >
-            <Loader2
-              size={34}
-              className="schedule-spinner"
-              aria-hidden="true"
-            />
-
-            <h2>Loading room schedule</h2>
-
-            <p>
-              Retrieving confirmed bookings and
-              calculating available time slots.
-            </p>
-          </div>
-        )}
-
-        {hasError && (
-          <div
-            className="schedule-state-card schedule-error-state"
-            role="alert"
-          >
-            <AlertCircle
-              size={34}
-              aria-hidden="true"
-            />
-
-            <h2>Unable to load schedule</h2>
-
-            <p>
-              The schedule could not be retrieved.
-              Please check your connection and
-              try again.
-            </p>
-
-            <button
-              type="button"
-              className="schedule-primary-button"
-              onClick={refreshSchedule}
+              className="master-button is-secondary"
+              disabled={isLoading}
+              onClick={() => setRefreshKey((k) => k + 1)}
             >
               <RefreshCw
                 size={17}
-                aria-hidden="true"
+                className={isLoading ? 'master-spinner' : undefined}
               />
+              Refresh
+            </button>
+          </div>
+        </div>
 
-              Retry
+        <div className="master-calendar-legend">
+          <span>
+            <i className="legend-confirmed" />
+            Confirmed
+          </span>
+          <span>
+            <i className="legend-pending" />
+            Pending (My Team)
+          </span>
+          <span>
+            <i className="legend-rejected" />
+            Rejected
+          </span>
+          <span>
+            <i className="legend-cancelled" />
+            Cancelled
+          </span>
+          <span>
+            <i className="legend-cancelled" />
+            Expired
+          </span>
+          <span>
+            <AlertTriangle size={15} />
+            Overlap (My Team)
+          </span>
+        </div>
+
+        {hasActiveFilters && (
+          <div className="master-filter-summary">
+            <span>Calendar filters are active.</span>
+            <button type="button" onClick={() => setStatusFilter('ALL')}>
+              Clear filters
             </button>
           </div>
         )}
 
-        {currentRequest?.status === 'success' && (
-          <div
-            className={
-              view === 'week'
-                ? 'schedule-day-list schedule-week-view'
-                : 'schedule-day-list'
-            }
-          >
-            {visibleDates.map((date) => (
-              <DailySchedule
-                key={`${date}-${requestKey}`}
-                date={date}
-                bookings={currentRequest.bookings}
-                now={now}
-              />
-            ))}
-          </div>
-        )}
-      </div>
+        <div aria-busy={isLoading}>
+          {isLoading ? (
+            <div className="master-calendar-state" role="status">
+              <LoaderCircle size={38} className="master-spinner" />
+              <h3>Loading room schedule...</h3>
+              <p>Fetching confirmed schedule for {periodHeading}.</p>
+            </div>
+          ) : errorMessage ? (
+            <div className="master-calendar-state" role="alert">
+              <AlertCircle size={38} />
+              <h3>Unable to load room schedule</h3>
+              <p>{errorMessage}</p>
+              <button
+                type="button"
+                className="master-button is-primary"
+                onClick={() => setRefreshKey((k) => k + 1)}
+              >
+                Try Again
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="master-calendar-scroll">
+                <div className={`master-calendar-grid view-${view}`}>
+                  {calendarDays.map((day) => {
+                    const dayItems = getItemsForDate(allCalendarItems, day.date)
+                    const isToday = day.date === today
+                    const dayNumber = Number(day.date.slice(8, 10))
+                    const weekday = weekdayFormatter.format(
+                      new Date(`${day.date}T00:00:00Z`),
+                    )
 
-      <p className="schedule-bottom-note">
-        Availability is based on confirmed bookings
-        at the time of the latest successful request.
-        An available slot does not guarantee booking
-        approval. Past times are shown for reference.
-      </p>
+                    return (
+                      <section
+                        key={day.date}
+                        className={
+                          'master-calendar-day' +
+                          (isToday ? ' is-today' : '') +
+                          (day.isOutsideMonth ? ' is-outside-month' : '')
+                        }
+                      >
+                        <button
+                          type="button"
+                          className="master-day-heading"
+                          onClick={() => {
+                            if (view === 'month') {
+                              setSelectedDayDetails(day.date)
+                            } else {
+                              setSelectedDate(day.date)
+                              setView('day')
+                            }
+                          }}
+                          aria-label={
+                            view === 'month'
+                              ? `Inspect ${day.date}`
+                              : `Open ${day.date} in day view`
+                          }
+                        >
+                          <div>
+                            <span>{weekday}</span>
+                            <strong>
+                              {view === 'day'
+                                ? formatAdminDate(`${day.date}T00:00:00+06:00`)
+                                : dayNumber}
+                            </strong>
+                          </div>
+                          {isToday && <small>Today</small>}
+                        </button>
+
+                        <div className="master-day-events">
+                          {dayItems.length === 0 ? (
+                            <p className="master-day-empty">
+                              {hasActiveFilters ? 'No matching bookings' : 'No bookings'}
+                            </p>
+                          ) : (
+                            dayItems.map((item) => {
+                              const hasConflict =
+                                item.kind === 'own_team' &&
+                                ownPendingConflictIds.has(item.id)
+                              return (
+                                <button
+                                  key={`${item.kind}-${item.id}`}
+                                  type="button"
+                                  className={
+                                    'master-calendar-booking ' +
+                                    `status-${item.status.toLowerCase()}` +
+                                    (hasConflict ? ' has-conflict' : '') +
+                                    (view === 'month' ? ' is-compact' : '')
+                                  }
+                                  onClick={() => {
+                                    if (view === 'month') {
+                                      setSelectedDayDetails(day.date)
+                                    } else if (view === 'week') {
+                                      setSelectedDate(day.date)
+                                      setView('day')
+                                    }
+                                  }}
+                                >
+                                  <div className="master-event-top">
+                                    <span className="master-event-id">#{item.id}</span>
+                                    <span className="master-event-status">
+                                      {getStatusDisplay(item.status)}
+                                    </span>
+                                  </div>
+
+                                  <strong className="master-event-purpose">
+                                    {item.purpose}
+                                  </strong>
+
+                                  <span className="master-event-time">
+                                    <Clock3 size={14} aria-hidden="true" />
+                                    {formatAdminTime(item.start_time)} –{' '}
+                                    {formatAdminTime(item.end_time)}
+                                  </span>
+
+                                  <span className="master-event-team">
+                                    <UsersRound size={14} aria-hidden="true" />
+                                    {item.team_name}
+                                  </span>
+
+                                  {(item.cumulative_extension_minutes > 0 ||
+                                    item.rescheduled_count > 0 ||
+                                    item.released_early ||
+                                    hasConflict) && (
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '2px' }}>
+                                      {item.cumulative_extension_minutes > 0 && (
+                                        <span style={{ fontSize: '11px', fontWeight: 700, color: '#1d4ed8' }}>
+                                          +{item.cumulative_extension_minutes}m Ext
+                                        </span>
+                                      )}
+                                      {item.rescheduled_count > 0 && (
+                                        <span style={{ fontSize: '11px', fontWeight: 700, color: '#92400e' }}>
+                                          Rescheduled
+                                        </span>
+                                      )}
+                                      {item.released_early && (
+                                        <span style={{ fontSize: '11px', fontWeight: 700, color: '#0369a1' }}>
+                                          Early Finish
+                                        </span>
+                                      )}
+                                      {hasConflict && (
+                                        <span className="master-event-conflict-flag is-confirmed">
+                                          <AlertTriangle size={12} />
+                                          Overlap
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
+                                </button>
+                              )
+                            })
+                          )}
+                        </div>
+
+                        {view === 'day' && dayAvailableFutureSlots.length > 0 && (
+                          <>
+                            <div className="master-available-divider">
+                              Available Future Slots · Quick Book
+                            </div>
+                            <div className="master-day-events">
+                              {dayAvailableFutureSlots.map(({ slot, selection }) => (
+                                <button
+                                  key={`avail-${slot.start}-${slot.end}`}
+                                  type="button"
+                                  className="master-calendar-booking is-available-slot"
+                                  onClick={() => navigate(buildQuickBookUrl(selection))}
+                                >
+                                  <div className="master-event-top">
+                                    <span className="master-event-id">OPEN SLOT</span>
+                                    <span className="master-event-status">AVAILABLE</span>
+                                  </div>
+                                  <strong className="master-event-purpose">
+                                    Available · Click to Quick Book
+                                  </strong>
+                                  <span className="master-event-time">
+                                    <Clock3 size={14} aria-hidden="true" />
+                                    {formatSlotTime(slot.start, day.date)} –{' '}
+                                    {formatSlotTime(slot.end, day.date)} (
+                                    {formatDuration(slot.start, slot.end)})
+                                  </span>
+                                  <span className="master-event-team">
+                                    <CalendarPlus size={14} aria-hidden="true" />
+                                    Book Slot
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          </>
+                        )}
+                      </section>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {view === 'month' && selectedDayDetails && (
+                <div className="schedule-day-card" style={{ marginTop: '20px' }}>
+                  <div className="schedule-day-header">
+                    <div>
+                      <h2>{formatAdminDate(`${selectedDayDetails}T00:00:00+06:00`)}</h2>
+                      <p>
+                        {getItemsForDate(allCalendarItems, selectedDayDetails).length}{' '}
+                        matching booking(s)
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="master-button is-secondary"
+                      onClick={() => {
+                        setSelectedDate(selectedDayDetails)
+                        setView('day')
+                      }}
+                    >
+                      Open Day View & Quick Book
+                    </button>
+                  </div>
+
+                  <div className="schedule-slots-list">
+                    {getItemsForDate(allCalendarItems, selectedDayDetails).length === 0 ? (
+                      <p className="master-day-empty">
+                        No bookings on this date. Open Day View to Quick Book.
+                      </p>
+                    ) : (
+                      getItemsForDate(allCalendarItems, selectedDayDetails).map((item) => (
+                        <div key={`${item.kind}-${item.id}`} className="schedule-slot-row booked">
+                          <div className="schedule-slot-time">
+                            <strong>
+                              {formatAdminTime(item.start_time)} –{' '}
+                              {formatAdminTime(item.end_time)}
+                            </strong>
+                          </div>
+                          <div className="schedule-slot-details">
+                            <span className={`master-status-badge status-${item.status.toLowerCase()}`}>
+                              {getStatusDisplay(item.status)}
+                            </span>
+                            <h3>{item.purpose}</h3>
+                            <p className="schedule-booking-team">
+                              <UsersRound size={16} aria-hidden="true" />
+                              {item.team_name}
+                            </p>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        <footer className="master-calendar-footer">
+          Confirmed bookings show all teams&apos; public reservations; pending, rejected, cancelled, and expired entries reflect your own team&apos;s requests only.
+        </footer>
+      </section>
     </div>
   )
 }

@@ -3,6 +3,17 @@ export type AuditAction =
   | 'REJECTED'
   | 'CANCELLED'
   | 'REASSIGNED'
+  | 'STARTED'
+  | 'FINISHED'
+  | 'EARLY_FINISHED'
+  | 'EXTENSION_REQUESTED'
+  | 'EXTENSION_AUTO_APPROVED'
+  | 'EXTENSION_ADMIN_APPROVED'
+  | 'EXTENSION_REJECTED'
+  | 'EXTENSION_WITHDRAWN'
+  | 'RESCHEDULED'
+  | 'EXPIRED'
+  | 'PENDING_RESCHEDULED'
 
 export interface AuditLogActor {
   id: number
@@ -20,6 +31,14 @@ export interface AdminAuditLog {
   action: AuditAction
   previous_status: string
   new_status: string
+  previous_start_time: string | null
+  previous_end_time: string | null
+  updated_start_time: string | null
+  updated_end_time: string | null
+  original_start_time: string | null
+  original_end_time: string | null
+  duration_delta_minutes: number | null
+  extension_request_id: number | null
   reason: string
   created_at: string
 }

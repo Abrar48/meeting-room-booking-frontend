@@ -4,6 +4,13 @@ export type NotificationType =
   | 'BOOKING_REJECTED'
   | 'BOOKING_CANCELLED'
   | 'BOOKING_REASSIGNED'
+  | 'EXTENSION_REQUESTED'
+  | 'EXTENSION_APPROVED'
+  | 'EXTENSION_REJECTED'
+  | 'EXTENSION_WITHDRAWN'
+  | 'MEETING_RESCHEDULED'
+  | 'BOOKING_EXPIRED'
+  | 'BOOKING_RESCHEDULED'
 
 export interface AppNotification {
   id: number

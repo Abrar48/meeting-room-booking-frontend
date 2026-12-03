@@ -510,7 +510,9 @@
 }
 
 .master-calendar-booking.status-cancelled,
-.master-status-badge.status-cancelled {
+.master-status-badge.status-cancelled,
+.master-calendar-booking.status-expired,
+.master-status-badge.status-expired {
   border-color: #cbd5e1;
   background: #f1f5f9;
   color: #475569;
@@ -519,6 +521,29 @@
 .master-calendar-booking.has-conflict {
   border-color: #ef4444;
   border-left-color: #dc2626;
+}
+
+.master-calendar-booking.is-available-slot {
+  border-style: dashed;
+  border-color: #94a3b8;
+  border-left-style: solid;
+  border-left-color: var(--color-primary);
+  background: #fafafa;
+  color: var(--color-text);
+}
+
+.master-calendar-booking.is-available-slot:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.master-available-divider {
+  padding: 0 18px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
 }
 
 .master-event-top {

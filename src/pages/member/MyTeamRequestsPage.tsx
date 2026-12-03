@@ -41,6 +41,7 @@ const filters: {
   { value: 'APPROVED', label: 'Confirmed' },
   { value: 'REJECTED', label: 'Rejected' },
   { value: 'CANCELLED', label: 'Cancelled' },
+  { value: 'EXPIRED', label: 'Expired' },
 ]
 
 const dateFormatter = new Intl.DateTimeFormat(
@@ -163,6 +164,36 @@ function RequestCard({
               {' – '}
               {formatTime(booking.end_time)}
             </strong>
+            {(booking.original_start_time &&
+              booking.original_end_time &&
+              (booking.original_start_time !== booking.start_time ||
+                booking.original_end_time !== booking.end_time)) && (
+              <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '0.2rem' }}>
+                Original: {formatTime(booking.original_start_time)} – {formatTime(booking.original_end_time)}
+              </div>
+            )}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginTop: '0.3rem' }}>
+              {booking.cumulative_extension_minutes > 0 && (
+                <span style={{ fontSize: '0.72rem', fontWeight: 600, padding: '0.15rem 0.5rem', borderRadius: '999px', background: '#dbeafe', color: '#1d4ed8' }}>
+                  +{booking.cumulative_extension_minutes}m Extended
+                </span>
+              )}
+              {booking.rescheduled_count > 0 && (
+                <span style={{ fontSize: '0.72rem', fontWeight: 600, padding: '0.15rem 0.5rem', borderRadius: '999px', background: '#fef3c7', color: '#92400e' }}>
+                  Rescheduled ({booking.rescheduled_count}x)
+                </span>
+              )}
+              {booking.released_early && (
+                <span style={{ fontSize: '0.72rem', fontWeight: 600, padding: '0.15rem 0.5rem', borderRadius: '999px', background: '#e0f2fe', color: '#0369a1' }}>
+                  Released Early
+                </span>
+              )}
+              {booking.pending_extension && (
+                <span style={{ fontSize: '0.72rem', fontWeight: 600, padding: '0.15rem 0.5rem', borderRadius: '999px', background: '#ede9fe', color: '#6d28d9' }}>
+                  Extension Pending (+{booking.pending_extension.requested_minutes}m)
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -198,7 +229,9 @@ function RequestCard({
             <strong>
               {booking.status === 'CANCELLED'
                 ? 'Cancellation Note'
-                : 'Administrator Decision'}
+                : booking.status === 'EXPIRED'
+                  ? 'Expiration Reason'
+                  : 'Administrator Decision'}
             </strong>
 
             <p>
@@ -206,7 +239,9 @@ function RequestCard({
                 (
                   booking.status === 'CANCELLED'
                     ? 'No cancellation note provided.'
-                    : 'No decision note available.'
+                    : booking.status === 'EXPIRED'
+                      ? 'Expired automatically at midnight Asia/Dhaka because the scheduled date ended without approval.'
+                      : 'No decision note available.'
                 )}
             </p>
           </div>

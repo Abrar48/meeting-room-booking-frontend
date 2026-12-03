@@ -25,6 +25,8 @@ import type {
   AdminBookingDecision,
 } from '../../types/adminBooking'
 
+import { ExtensionRequestsSection } from '../../components/admin/ExtensionRequestsSection'
+import { ReschedulePendingModal } from '../../components/admin/ReschedulePendingModal'
 import '../../styles/pending-queue.css'
 
 const dateFormatter = new Intl.DateTimeFormat(
@@ -62,18 +64,23 @@ interface SelectedDecision {
 
 interface PendingBookingCardProps {
   booking: AdminBooking
+  now: number
   isBusy: boolean
   onDecision: (
     booking: AdminBooking,
     action: AdminBookingDecision,
   ) => void
+  onReschedule: (booking: AdminBooking) => void
 }
 
 function PendingBookingCard({
   booking,
+  now,
   isBusy,
   onDecision,
+  onReschedule,
 }: PendingBookingCardProps) {
+  const isPastRequestedStart = Date.parse(booking.start_time) <= now
   const requesterName = [
     booking.requester.first_name,
     booking.requester.last_name,
@@ -202,7 +209,11 @@ function PendingBookingCard({
       </details>
 
       <div className="pending-booking-footer">
-        <span>Awaiting administrator decision</span>
+        <span>
+          {isPastRequestedStart
+            ? 'Requested time has passed (same-day reschedule required)'
+            : 'Awaiting administrator decision'}
+        </span>
 
         <div className="pending-booking-actions">
           <button
@@ -221,21 +232,33 @@ function PendingBookingCard({
             Reject
           </button>
 
-          <button
-            type="button"
-            className="pending-button is-approve"
-            disabled={isBusy}
-            onClick={() =>
-              onDecision(booking, 'approve')
-            }
-          >
-            <CheckCircle2
-              size={18}
-              aria-hidden="true"
-            />
+          {isPastRequestedStart ? (
+            <button
+              type="button"
+              className="pending-button is-approve"
+              disabled={isBusy}
+              onClick={() => onReschedule(booking)}
+            >
+              <Clock3 size={18} aria-hidden="true" />
+              Reschedule & Approve
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="pending-button is-approve"
+              disabled={isBusy}
+              onClick={() =>
+                onDecision(booking, 'approve')
+              }
+            >
+              <CheckCircle2
+                size={18}
+                aria-hidden="true"
+              />
 
-            Approve
-          </button>
+              Approve
+            </button>
+          )}
         </div>
       </div>
     </article>
@@ -456,6 +479,9 @@ export default function PendingQueuePage() {
 
   const [selected, setSelected] =
     useState<SelectedDecision | null>(null)
+  const [rescheduleTarget, setRescheduleTarget] =
+    useState<AdminBooking | null>(null)
+  const [now] = useState(() => Date.now())
 
   const [isSubmitting, setIsSubmitting] =
     useState(false)
@@ -675,6 +701,8 @@ export default function PendingQueuePage() {
         </div>
       </section>
 
+      <ExtensionRequestsSection onMutated={refreshQueue} />
+
       <div className="pending-queue-toolbar">
         <div>
           <h2>Booking Approval Queue</h2>
@@ -795,8 +823,10 @@ export default function PendingQueuePage() {
               <PendingBookingCard
                 key={booking.id}
                 booking={booking}
+                now={now}
                 isBusy={isBusy}
                 onDecision={openDecision}
+                onReschedule={setRescheduleTarget}
               />
             ))}
           </div>
@@ -813,6 +843,21 @@ export default function PendingQueuePage() {
           error={actionError}
           onClose={closeDecision}
           onSubmit={submitDecision}
+        />
+      )}
+
+      {rescheduleTarget && (
+        <ReschedulePendingModal
+          booking={rescheduleTarget}
+          onClose={() => setRescheduleTarget(null)}
+          onSuccess={(updated) => {
+            setRescheduleTarget(null)
+            setBookings((prev) => prev.filter((b) => b.id !== updated.id))
+            setSuccessMessage(
+              `Booking request #${updated.id} was rescheduled and confirmed successfully.`,
+            )
+            refreshQueue()
+          }}
         />
       )}
     </div>

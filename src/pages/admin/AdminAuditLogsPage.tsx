@@ -52,6 +52,17 @@ const actionOptions: {
   { value: 'REJECTED', label: 'Rejected' },
   { value: 'CANCELLED', label: 'Cancelled' },
   { value: 'REASSIGNED', label: 'Reassigned' },
+  { value: 'STARTED', label: 'Meeting Started' },
+  { value: 'FINISHED', label: 'Meeting Finished' },
+  { value: 'EARLY_FINISHED', label: 'Finished Early' },
+  { value: 'EXTENSION_REQUESTED', label: 'Extension Requested' },
+  { value: 'EXTENSION_AUTO_APPROVED', label: 'Extension Auto-Approved' },
+  { value: 'EXTENSION_ADMIN_APPROVED', label: 'Extension Admin-Approved' },
+  { value: 'EXTENSION_REJECTED', label: 'Extension Rejected' },
+  { value: 'EXTENSION_WITHDRAWN', label: 'Extension Withdrawn' },
+  { value: 'RESCHEDULED', label: 'Rescheduled' },
+  { value: 'EXPIRED', label: 'Expired' },
+  { value: 'PENDING_RESCHEDULED', label: 'Pending Rescheduled' },
 ]
 
 function formatBookingStatusLabel(
@@ -217,6 +228,47 @@ function AuditDetailsDialog({
           </div>
         </div>
       </div>
+
+      {(log.previous_start_time ||
+        log.updated_start_time ||
+        log.original_start_time ||
+        log.duration_delta_minutes !== null) && (
+        <section className="audit-notes-card" style={{ marginBottom: '0.85rem' }}>
+          <h3>Schedule Time-Change History (Asia/Dhaka)</h3>
+          {log.previous_start_time && log.previous_end_time && (
+            <p style={{ margin: '0.25rem 0' }}>
+              <strong>Previous Slot:</strong>{' '}
+              {formatAdminDate(log.previous_start_time)} ·{' '}
+              {formatAdminTime(log.previous_start_time)} –{' '}
+              {formatAdminTime(log.previous_end_time)}
+            </p>
+          )}
+          {log.updated_start_time && log.updated_end_time && (
+            <p style={{ margin: '0.25rem 0' }}>
+              <strong>Updated Slot:</strong>{' '}
+              {formatAdminDate(log.updated_start_time)} ·{' '}
+              {formatAdminTime(log.updated_start_time)} –{' '}
+              {formatAdminTime(log.updated_end_time)}
+            </p>
+          )}
+          {log.original_start_time && log.original_end_time && (
+            <p style={{ margin: '0.25rem 0' }}>
+              <strong>Original Slot:</strong>{' '}
+              {formatAdminDate(log.original_start_time)} ·{' '}
+              {formatAdminTime(log.original_start_time)} –{' '}
+              {formatAdminTime(log.original_end_time)}
+            </p>
+          )}
+          {log.duration_delta_minutes !== null && (
+            <p style={{ margin: '0.25rem 0' }}>
+              <strong>Delta:</strong>{' '}
+              {log.duration_delta_minutes > 0
+                ? `+${log.duration_delta_minutes}m`
+                : `${log.duration_delta_minutes}m`}
+            </p>
+          )}
+        </section>
+      )}
 
       <section className="audit-notes-card">
         <h3>Recorded Reason / Decision Note</h3>

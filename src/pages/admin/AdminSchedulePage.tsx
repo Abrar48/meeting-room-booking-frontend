@@ -74,6 +74,7 @@ const statusOptions: {
   { value: 'APPROVED', label: 'Confirmed' },
   { value: 'REJECTED', label: 'Rejected' },
   { value: 'CANCELLED', label: 'Cancelled' },
+  { value: 'EXPIRED', label: 'Expired' },
 ]
 
 const weekdayFormatter =
@@ -168,6 +169,28 @@ function BookingDetailsDialog({
           <h2 id="master-booking-title">
             {booking.purpose}
           </h2>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginTop: '0.35rem' }}>
+            {booking.cumulative_extension_minutes > 0 && (
+              <span style={{ fontSize: '0.72rem', fontWeight: 600, padding: '0.15rem 0.5rem', borderRadius: '999px', background: '#dbeafe', color: '#1d4ed8' }}>
+                +{booking.cumulative_extension_minutes}m Extended
+              </span>
+            )}
+            {booking.rescheduled_count > 0 && (
+              <span style={{ fontSize: '0.72rem', fontWeight: 600, padding: '0.15rem 0.5rem', borderRadius: '999px', background: '#fef3c7', color: '#92400e' }}>
+                Rescheduled ({booking.rescheduled_count}x)
+              </span>
+            )}
+            {booking.released_early && (
+              <span style={{ fontSize: '0.72rem', fontWeight: 600, padding: '0.15rem 0.5rem', borderRadius: '999px', background: '#e0f2fe', color: '#0369a1' }}>
+                Released Early
+              </span>
+            )}
+            {booking.pending_extension && (
+              <span style={{ fontSize: '0.72rem', fontWeight: 600, padding: '0.15rem 0.5rem', borderRadius: '999px', background: '#ede9fe', color: '#6d28d9' }}>
+                Pending +{booking.pending_extension.requested_minutes}m
+              </span>
+            )}
+          </div>
         </div>
 
         <button
@@ -986,6 +1009,11 @@ export default function AdminSchedulePage() {
           <span>
             <i className="legend-cancelled" />
             Cancelled
+          </span>
+
+          <span>
+            <i className="legend-cancelled" />
+            Expired
           </span>
 
           <span>

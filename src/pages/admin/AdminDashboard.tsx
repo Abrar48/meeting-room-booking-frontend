@@ -32,6 +32,7 @@ import type {
   AdminBookingDecision,
 } from '../../types/adminBooking'
 
+import { ReschedulePendingModal } from '../../components/admin/ReschedulePendingModal'
 import '../../styles/pending-queue.css'
 import '../../styles/admin-dashboard.css'
 
@@ -309,6 +310,7 @@ interface PriorityRequestProps {
     booking: AdminBooking,
     action: AdminBookingDecision,
   ) => void
+  onReschedule: (booking: AdminBooking) => void
 }
 
 function PriorityRequest({
@@ -317,7 +319,9 @@ function PriorityRequest({
   now,
   isBusy,
   onDecision,
+  onReschedule,
 }: PriorityRequestProps) {
+  const isPastRequestedStart = Date.parse(booking.start_time) <= now
   const startDate = formatDate(
     booking.start_time,
   )
@@ -439,7 +443,9 @@ function PriorityRequest({
 
       <div className="dashboard-priority-footer">
         <span>
-          Awaiting administrator decision
+          {isPastRequestedStart
+            ? 'Requested time has passed'
+            : 'Awaiting administrator decision'}
         </span>
 
         <div className="pending-booking-actions">
@@ -459,21 +465,33 @@ function PriorityRequest({
             Reject
           </button>
 
-          <button
-            type="button"
-            className="pending-button is-approve"
-            disabled={isBusy}
-            onClick={() =>
-              onDecision(booking, 'approve')
-            }
-          >
-            <CheckCircle2
-              size={17}
-              aria-hidden="true"
-            />
+          {isPastRequestedStart ? (
+            <button
+              type="button"
+              className="pending-button is-approve"
+              disabled={isBusy}
+              onClick={() => onReschedule(booking)}
+            >
+              <Clock3 size={17} aria-hidden="true" />
+              Reschedule & Approve
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="pending-button is-approve"
+              disabled={isBusy}
+              onClick={() =>
+                onDecision(booking, 'approve')
+              }
+            >
+              <CheckCircle2
+                size={17}
+                aria-hidden="true"
+              />
 
-            Approve
-          </button>
+              Approve
+            </button>
+          )}
         </div>
       </div>
     </article>
@@ -503,6 +521,8 @@ export default function AdminDashboard() {
 
   const [selected, setSelected] =
     useState<SelectedDecision | null>(null)
+  const [rescheduleTarget, setRescheduleTarget] =
+    useState<AdminBooking | null>(null)
 
   const [isSubmitting, setIsSubmitting] =
     useState(false)
@@ -989,6 +1009,7 @@ export default function AdminDashboard() {
                   now={now}
                   isBusy={isBusy}
                   onDecision={openDecision}
+                  onReschedule={setRescheduleTarget}
                 />
               ),
             )}
@@ -1090,6 +1111,20 @@ export default function AdminDashboard() {
           isSubmitting={isSubmitting}
           onClose={closeDecision}
           onSubmit={submitDecision}
+        />
+      )}
+
+      {rescheduleTarget && (
+        <ReschedulePendingModal
+          booking={rescheduleTarget}
+          onClose={() => setRescheduleTarget(null)}
+          onSuccess={(updated) => {
+            setRescheduleTarget(null)
+            setSuccessMessage(
+              `Booking request #${updated.id} was rescheduled and confirmed successfully.`,
+            )
+            refreshDashboard()
+          }}
         />
       )}
     </div>
