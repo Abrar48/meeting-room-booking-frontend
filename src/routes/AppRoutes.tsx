@@ -1,29 +1,13 @@
+import { Suspense } from 'react'
 import {
   Navigate,
   Route,
   Routes,
 } from 'react-router'
 
-import HomePage from '../pages/HomePage'
-import LoginPage from '../pages/LoginPage'
-import NotFoundPage from '../pages/NotFoundPage'
-import ForbiddenPage from '../pages/ForbiddenPage'
-
-import AdminDashboard from '../pages/admin/AdminDashboard'
-import AdminAuditLogsPage from '../pages/admin/AdminAuditLogsPage'
-import AdminBookingsPage from '../pages/admin/AdminBookingsPage'
-import AdminSchedulePage from '../pages/admin/AdminSchedulePage'
-import AdminUsersPage from '../pages/admin/AdminUsersPage'
-import PendingQueuePage from '../pages/admin/PendingQueuePage'
-
-import MemberDashboard from '../pages/member/MemberDashboard'
-import MyTeamRequestsPage from '../pages/member/MyTeamRequestsPage'
-import RoomSchedulePage from '../pages/member/RoomSchedulePage'
-import NewRequestPage from '../pages/member/NewRequestPage'
-import ProfilePage from '../pages/shared/ProfilePage'
-
-import AdminLayout from '../layouts/AdminLayout'
-import UserLayout from '../layouts/UserLayout'
+import { lazyWithRetry } from '../utils/lazyWithRetry'
+import { RouteErrorBoundary } from '../components/shared/RouteErrorBoundary'
+import { RouteLoadingFallback } from '../components/shared/RouteLoadingFallback'
 
 import ProtectedRoute from './ProtectedRoute'
 import GuestRoute from './GuestRoute'
@@ -35,9 +19,33 @@ import { ROUTES } from './routePaths'
 
 import '../styles/route-pages.css'
 
+const HomePage = lazyWithRetry(() => import('../pages/HomePage'), 'HomePage')
+const LoginPage = lazyWithRetry(() => import('../pages/LoginPage'), 'LoginPage')
+const NotFoundPage = lazyWithRetry(() => import('../pages/NotFoundPage'), 'NotFoundPage')
+const ForbiddenPage = lazyWithRetry(() => import('../pages/ForbiddenPage'), 'ForbiddenPage')
+
+const AdminLayout = lazyWithRetry(() => import('../layouts/AdminLayout'), 'AdminLayout')
+const UserLayout = lazyWithRetry(() => import('../layouts/UserLayout'), 'UserLayout')
+
+const AdminDashboard = lazyWithRetry(() => import('../pages/admin/AdminDashboard'), 'AdminDashboard')
+const AdminAuditLogsPage = lazyWithRetry(() => import('../pages/admin/AdminAuditLogsPage'), 'AdminAuditLogsPage')
+const AdminAnalyticsPage = lazyWithRetry(() => import('../pages/admin/AdminAnalyticsPage'), 'AdminAnalyticsPage')
+const AdminBookingsPage = lazyWithRetry(() => import('../pages/admin/AdminBookingsPage'), 'AdminBookingsPage')
+const AdminSchedulePage = lazyWithRetry(() => import('../pages/admin/AdminSchedulePage'), 'AdminSchedulePage')
+const AdminUsersPage = lazyWithRetry(() => import('../pages/admin/AdminUsersPage'), 'AdminUsersPage')
+const PendingQueuePage = lazyWithRetry(() => import('../pages/admin/PendingQueuePage'), 'PendingQueuePage')
+
+const MemberDashboard = lazyWithRetry(() => import('../pages/member/MemberDashboard'), 'MemberDashboard')
+const MyTeamRequestsPage = lazyWithRetry(() => import('../pages/member/MyTeamRequestsPage'), 'MyTeamRequestsPage')
+const RoomSchedulePage = lazyWithRetry(() => import('../pages/member/RoomSchedulePage'), 'RoomSchedulePage')
+const NewRequestPage = lazyWithRetry(() => import('../pages/member/NewRequestPage'), 'NewRequestPage')
+const ProfilePage = lazyWithRetry(() => import('../pages/shared/ProfilePage'), 'ProfilePage')
+
 export default function AppRoutes() {
   return (
-    <Routes>
+    <RouteErrorBoundary>
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <Routes>
       {/* Application entry */}
       <Route
         path={ROUTES.ROOT}
@@ -108,6 +116,11 @@ export default function AppRoutes() {
             <Route
               path="audit-logs"
               element={<AdminAuditLogsPage />}
+            />
+
+            <Route
+              path="analytics"
+              element={<AdminAnalyticsPage />}
             />
 
             <Route
@@ -234,6 +247,8 @@ export default function AppRoutes() {
         path="*"
         element={<NotFoundPage />}
       />
-    </Routes>
+        </Routes>
+      </Suspense>
+    </RouteErrorBoundary>
   )
 }

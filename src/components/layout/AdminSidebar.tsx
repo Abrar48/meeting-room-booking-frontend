@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   CalendarDays,
   ClipboardList,
   History,
@@ -47,6 +48,11 @@ const navigationItems = [
     label: 'Audit Logs',
     path: ROUTES.ADMIN_AUDIT_LOGS,
     icon: History,
+  },
+  {
+    label: 'Analytics & Reports',
+    path: ROUTES.ADMIN_ANALYTICS,
+    icon: BarChart3,
   },
   {
     label: 'Teams & Users',

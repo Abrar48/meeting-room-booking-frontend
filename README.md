@@ -174,6 +174,7 @@ Backend authentication and authorization remain authoritative.
 | `/admin/schedule` | `ADMIN` | Master Room Schedule (Day/Week/Month + conflicts + `Reschedule Meeting`) |
 | `/admin/bookings` | `ADMIN` | All Bookings table, filters, View Details, `Reschedule Meeting`, Cancel & Reassign modals |
 | `/admin/audit-logs` | `ADMIN` | Read-only Audit Logs with filters, correlation/reschedule actions, & pagination |
+| `/admin/analytics` | `ADMIN` | Lazy-loaded Analytics & Reports, Office Hours Policy, Email Outbox Status, & CSV/XLSX/PDF exports |
 | `/admin/users` | `ADMIN` | Teams & Users directory, Create/Edit/Activate/Deactivate |
 | `/admin/profile` | `ADMIN` | Personal info update & Change Password |
 | `/app/dashboard` | `TEAM_MEMBER` | Member dashboard, live Current Meeting countdown, authoritative extension decision feedback (7s pending / 30s idle poll + focus revalidation), Start/Finish Early, and Extend Meeting workflow |

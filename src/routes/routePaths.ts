@@ -10,6 +10,7 @@ export const ROUTES = {
   ADMIN_SCHEDULE: '/admin/schedule',
   ADMIN_BOOKINGS: '/admin/bookings',
   ADMIN_AUDIT_LOGS: '/admin/audit-logs',
+  ADMIN_ANALYTICS: '/admin/analytics',
   ADMIN_USERS: '/admin/users',
   ADMIN_PROFILE: '/admin/profile',
   ADMIN_TEAMS_USERS: '/admin/teams-users',
