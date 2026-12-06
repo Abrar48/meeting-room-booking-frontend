@@ -4,6 +4,8 @@ import type {
   ExtensionApprovalMode,
   ExtensionRequestStatus,
   MeetingExtensionRequest,
+  MeetingRescheduleRequest,
+  RescheduleRequestStatus,
 } from './booking'
 
 export interface AdminBookingRequester {
@@ -31,6 +33,7 @@ export interface AdminBooking {
   rescheduled_count: number
   lifecycle_state: BookingLifecycleState
   pending_extension: MeetingExtensionRequest | null
+  pending_reschedule?: MeetingRescheduleRequest | null
   expired_at?: string | null
   status: BookingStatus
   notes: string
@@ -98,4 +101,36 @@ export interface AdminPendingReschedulePayload {
   new_end_time: string
   reason: string
   decision_note?: string
+}
+
+export type ConflictResolutionAction = 'SHIFT' | 'CANCEL' | 'POSTPONE'
+
+export interface ConflictResolutionItem {
+  booking_id: number
+  action: ConflictResolutionAction
+  new_start_time?: string
+  new_end_time?: string
+  reason?: string
+}
+
+export interface AdminRescheduleRequest {
+  id: number
+  booking_id: number
+  booking: AdminBooking
+  requested_by: AdminExtensionActor
+  original_start_time: string
+  original_end_time: string
+  requested_start_time: string
+  requested_end_time: string
+  reason: string
+  priority_requested: boolean
+  version: number
+  status: RescheduleRequestStatus
+  approved_start_time: string | null
+  approved_end_time: string | null
+  decided_by: AdminExtensionActor | null
+  decision_note: string
+  decided_at: string | null
+  created_at: string
+  updated_at: string
 }

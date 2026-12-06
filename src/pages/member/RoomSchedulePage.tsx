@@ -97,6 +97,7 @@ const statusOptions: { value: BookingStatusFilter; label: string }[] = [
   { value: 'REJECTED', label: 'Rejected (My Team)' },
   { value: 'CANCELLED', label: 'Cancelled (My Team)' },
   { value: 'EXPIRED', label: 'Expired (My Team)' },
+  { value: 'AWAITING_RESCHEDULE', label: 'Awaiting Reschedule (My Team)' },
 ]
 
 const weekdayFormatter = new Intl.DateTimeFormat('en-GB', {
@@ -176,7 +177,9 @@ export default function RoomSchedulePage() {
   useEffect(() => {
     const controller = new AbortController()
     const timerId = window.setTimeout(async () => {
-      setIsLoading(true)
+      if (refreshKey === 0) {
+        setIsLoading(true)
+      }
       setErrorMessage(null)
       try {
         const data = await scheduleApi.getSchedule(
@@ -206,6 +209,22 @@ export default function RoomSchedulePage() {
       controller.abort()
     }
   }, [rangeStart, rangeEnd, refreshKey])
+
+  useEffect(() => {
+    const triggerRefresh = () => {
+      if (document.visibilityState === 'visible') {
+        setRefreshKey((current) => current + 1)
+      }
+    }
+    const intervalId = window.setInterval(triggerRefresh, 15000)
+    window.addEventListener('focus', triggerRefresh)
+    document.addEventListener('visibilitychange', triggerRefresh)
+    return () => {
+      window.clearInterval(intervalId)
+      window.removeEventListener('focus', triggerRefresh)
+      document.removeEventListener('visibilitychange', triggerRefresh)
+    }
+  }, [])
 
   const allCalendarItems = useMemo<MemberCalendarItem[]>(() => {
     const pub: MemberCalendarItem[] = confirmedBookings.map((b) => ({

@@ -54,6 +54,7 @@ import type {
   BookingConflict,
 } from '../../utils/adminScheduleUtils'
 
+import { ConflictResolutionModal } from '../../components/admin/ConflictResolutionModal'
 import '../../styles/admin-schedule.css'
 
 const viewOptions: {
@@ -75,6 +76,7 @@ const statusOptions: {
   { value: 'REJECTED', label: 'Rejected' },
   { value: 'CANCELLED', label: 'Cancelled' },
   { value: 'EXPIRED', label: 'Expired' },
+  { value: 'AWAITING_RESCHEDULE', label: 'Awaiting Reschedule' },
 ]
 
 const weekdayFormatter =
@@ -126,12 +128,14 @@ interface BookingDetailsProps {
   booking: AdminBooking
   conflicts: BookingConflict[]
   onClose: () => void
+  onReschedule: (booking: AdminBooking) => void
 }
 
 function BookingDetailsDialog({
   booking,
   conflicts,
   onClose,
+  onReschedule,
 }: BookingDetailsProps) {
   const dialogRef =
     useRef<HTMLDialogElement>(null)
@@ -397,13 +401,28 @@ function BookingDetailsDialog({
           Bangladesh time · UTC+6
         </small>
 
-        <button
-          type="button"
-          className="master-button is-primary"
-          onClick={onClose}
-        >
-          Close
-        </button>
+        <div style={{ display: 'flex', gap: '8px' }}>
+          {booking.status === 'APPROVED' &&
+            !booking.actual_start_time &&
+            !booking.actual_finish_time &&
+            !booking.released_early && (
+              <button
+                type="button"
+                className="master-button is-secondary"
+                onClick={() => onReschedule(booking)}
+              >
+                Reschedule Meeting
+              </button>
+            )}
+
+          <button
+            type="button"
+            className="master-button is-primary"
+            onClick={onClose}
+          >
+            Close
+          </button>
+        </div>
       </div>
     </dialog>
   )
@@ -547,6 +566,8 @@ export default function AdminSchedulePage() {
 
   const [selectedBookingId, setSelectedBookingId] =
     useState<number | null>(null)
+  const [directRescheduleTarget, setDirectRescheduleTarget] =
+    useState<AdminBooking | null>(null)
 
   const [isLoading, setIsLoading] =
     useState(true)
@@ -564,6 +585,22 @@ export default function AdminSchedulePage() {
 
     return () => {
       window.clearInterval(timer)
+    }
+  }, [])
+
+  useEffect(() => {
+    const triggerRefresh = () => {
+      if (document.visibilityState === 'visible') {
+        setRefreshVersion((current) => current + 1)
+      }
+    }
+    const intervalId = window.setInterval(triggerRefresh, 15000)
+    window.addEventListener('focus', triggerRefresh)
+    document.addEventListener('visibilitychange', triggerRefresh)
+    return () => {
+      window.clearInterval(intervalId)
+      window.removeEventListener('focus', triggerRefresh)
+      document.removeEventListener('visibilitychange', triggerRefresh)
     }
   }, [])
 
@@ -1226,6 +1263,22 @@ export default function AdminSchedulePage() {
           onClose={() =>
             setSelectedBookingId(null)
           }
+          onReschedule={(b) => {
+            setSelectedBookingId(null)
+            setDirectRescheduleTarget(b)
+          }}
+        />
+      )}
+
+      {directRescheduleTarget && (
+        <ConflictResolutionModal
+          mode="direct"
+          booking={directRescheduleTarget}
+          onClose={() => setDirectRescheduleTarget(null)}
+          onCompleted={() => {
+            setDirectRescheduleTarget(null)
+            refreshSchedule()
+          }}
         />
       )}
     </div>

@@ -32,6 +32,7 @@ import type {
   AdminBookingDecision,
 } from '../../types/adminBooking'
 
+import { RescheduleAndAwaitingSection } from '../../components/admin/RescheduleAndAwaitingSection'
 import { ReschedulePendingModal } from '../../components/admin/ReschedulePendingModal'
 import '../../styles/pending-queue.css'
 import '../../styles/admin-dashboard.css'
@@ -1016,6 +1017,8 @@ export default function AdminDashboard() {
           </div>
         )}
       </section>
+
+      <RescheduleAndAwaitingSection onMutated={refreshDashboard} />
 
       <section className="user-quick-actions">
         <div className="user-section-heading">

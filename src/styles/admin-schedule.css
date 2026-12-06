@@ -496,7 +496,9 @@
 }
 
 .master-calendar-booking.status-pending,
-.master-status-badge.status-pending {
+.master-status-badge.status-pending,
+.master-calendar-booking.status-awaiting_reschedule,
+.master-status-badge.status-awaiting_reschedule {
   border-color: #fcd34d;
   background: #fffbeb;
   color: #92400e;

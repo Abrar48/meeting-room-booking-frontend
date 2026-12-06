@@ -63,6 +63,19 @@ const actionOptions: {
   { value: 'RESCHEDULED', label: 'Rescheduled' },
   { value: 'EXPIRED', label: 'Expired' },
   { value: 'PENDING_RESCHEDULED', label: 'Pending Rescheduled' },
+  { value: 'RESCHEDULE_REQUESTED', label: 'Reschedule Requested' },
+  { value: 'RESCHEDULE_MODIFIED', label: 'Reschedule Modified' },
+  { value: 'RESCHEDULE_WITHDRAWN', label: 'Reschedule Withdrawn' },
+  { value: 'RESCHEDULE_APPROVED', label: 'Reschedule Approved' },
+  { value: 'RESCHEDULE_REJECTED', label: 'Reschedule Rejected' },
+  { value: 'ADMIN_DIRECT_RESCHEDULED', label: 'Admin Direct Rescheduled' },
+  { value: 'PRIORITY_OVERRIDE', label: 'Priority Override' },
+  { value: 'CONFLICT_SHIFTED', label: 'Conflict Shifted' },
+  { value: 'CONFLICT_CANCELLED', label: 'Conflict Cancelled' },
+  { value: 'CONFLICT_POSTPONED', label: 'Conflict Postponed' },
+  { value: 'AWAITING_RESCHEDULE_ASSIGNED', label: 'Awaiting Reschedule Assigned' },
+  { value: 'RESCHEDULE_SUPERSEDED', label: 'Reschedule Superseded' },
+  { value: 'RESCHEDULE_EXPIRED', label: 'Reschedule Expired' },
 ]
 
 function formatBookingStatusLabel(

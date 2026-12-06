@@ -4,6 +4,68 @@ export type BookingStatus =
   | 'REJECTED'
   | 'CANCELLED'
   | 'EXPIRED'
+  | 'AWAITING_RESCHEDULE'
+
+export type RescheduleRequestStatus =
+  | 'PENDING'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'WITHDRAWN'
+  | 'SUPERSEDED'
+  | 'EXPIRED'
+
+export interface MeetingRescheduleRequest {
+  id: number
+  booking_id: number
+  requested_by_id: number
+  requested_by_username: string
+  original_start_time: string
+  original_end_time: string
+  requested_start_time: string
+  requested_end_time: string
+  reason: string
+  priority_requested: boolean
+  version: number
+  status: RescheduleRequestStatus
+  approved_start_time: string | null
+  approved_end_time: string | null
+  decided_by_id: number | null
+  decided_by_username: string | null
+  decision_note: string
+  decided_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface RescheduleConflictItem {
+  booking_id: number
+  team_id: number
+  team_name: string
+  start_time: string
+  end_time: string
+  duration_minutes: number
+  is_protected: boolean
+  protection_reason: string
+  purpose?: string
+  requester_username?: string
+}
+
+export interface RescheduleAlternativeSlot {
+  start_time: string
+  end_time: string
+  duration_minutes: number
+}
+
+export interface RescheduleAvailabilityData {
+  is_available: boolean
+  has_protected_conflict: boolean
+  target_start_time: string
+  target_end_time: string
+  duration_minutes: number
+  conflicts: RescheduleConflictItem[]
+  alternatives: RescheduleAlternativeSlot[]
+  preview_hash: string
+}
 
 export type BookingLifecycleState =
   | 'NOT_STARTED'
@@ -79,6 +141,8 @@ export interface Booking {
   lifecycle_state: BookingLifecycleState
   pending_extension: MeetingExtensionRequest | null
   latest_extension?: MeetingExtensionRequest | null
+  pending_reschedule?: MeetingRescheduleRequest | null
+  latest_reschedule?: MeetingRescheduleRequest | null
   expired_at?: string | null
   status: BookingStatus
   notes: string

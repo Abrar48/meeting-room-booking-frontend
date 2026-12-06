@@ -170,16 +170,16 @@ Backend authentication and authorization remain authoritative.
 | `/` | Authenticated | Automatic role-based redirect |
 | `/login` | Guest only | Login form with `429` cooldown countdown |
 | `/admin/dashboard` | `ADMIN` | Admin overview & priority pending queue |
-| `/admin/pending-queue` | `ADMIN` | Pending bookings (with same-day Reschedule & Approve for past-start requests) & Extension Requests with Impact Preview / Approve & Reschedule / Reject modals |
-| `/admin/schedule` | `ADMIN` | Master Room Schedule (Day/Week/Month + conflicts) |
-| `/admin/bookings` | `ADMIN` | All Bookings table, filters, View Details, Cancel & Reassign modals |
-| `/admin/audit-logs` | `ADMIN` | Read-only Audit Logs with filters & pagination |
+| `/admin/pending-queue` | `ADMIN` | Pending bookings (same-day Reschedule & Approve), Extension Requests, Reschedule Requests queue, & Awaiting Reschedule queue (`Assign New Slot` / `Cancel`) |
+| `/admin/schedule` | `ADMIN` | Master Room Schedule (Day/Week/Month + conflicts + `Reschedule Meeting`) |
+| `/admin/bookings` | `ADMIN` | All Bookings table, filters, View Details, `Reschedule Meeting`, Cancel & Reassign modals |
+| `/admin/audit-logs` | `ADMIN` | Read-only Audit Logs with filters, correlation/reschedule actions, & pagination |
 | `/admin/users` | `ADMIN` | Teams & Users directory, Create/Edit/Activate/Deactivate |
 | `/admin/profile` | `ADMIN` | Personal info update & Change Password |
 | `/app/dashboard` | `TEAM_MEMBER` | Member dashboard, live Current Meeting countdown, authoritative extension decision feedback (7s pending / 30s idle poll + focus revalidation), Start/Finish Early, and Extend Meeting workflow |
-| `/app/schedule` | `TEAM_MEMBER` | Advanced Member Meeting Room Calendar (Day/Week/Month views in `Asia/Dhaka`, status filters incl. `EXPIRED`, Quick Book on available future slots, own-team requests + public confirmed schedule) |
+| `/app/schedule` | `TEAM_MEMBER` | Advanced Member Meeting Room Calendar (Day/Week/Month views in `Asia/Dhaka`, status filters incl. `EXPIRED` & `AWAITING_RESCHEDULE`, Quick Book on available future slots, own-team requests + public confirmed schedule) |
 | `/app/new-request` | `TEAM_MEMBER` | New booking request form |
-| `/app/my-requests` | `TEAM_MEMBER` | Team requests & own pending cancellation |
+| `/app/my-requests` | `TEAM_MEMBER` | Team requests, own pending cancellation, & Request/Modify/Withdraw Reschedule workflows |
 | `/app/profile` | `TEAM_MEMBER` | Personal info update & Change Password |
 | `/403` | Authenticated | Access Forbidden page |
 | `*` | Any | 404 Not Found page |
@@ -187,6 +187,11 @@ Backend authentication and authorization remain authoritative.
 ## Notification Polling
 
 `NotificationBell` (shared across `AdminTopbar` and `UserTopbar`) fetches `/api/notifications/` on authentication, polls every 15 seconds while authenticated, refreshes on dropdown open and `visibilitychange`, prevents overlapping requests, and clears timers/state on logout.
+
+## Smart Rescheduling & Priority Conflict Management
+
+- **Member Rescheduling (`RequestRescheduleModal`)**: Eligible upcoming confirmed meetings on `/app/my-requests` provide `Request Reschedule`, `Modify Reschedule`, and `Withdraw Reschedule` with debounced live availability checks, bounded alternative slot chips, and optional priority consideration.
+- **Admin Queues & Conflict Resolution (`RescheduleAndAwaitingSection`, `ConflictResolutionModal`)**: `/admin/pending-queue` manages pending reschedule requests and `AWAITING_RESCHEDULE` bookings (`Assign New Slot` / `Cancel Permanently`). Both queue approvals and direct reschedules (`/admin/bookings`, `/admin/schedule`) support multi-conflict resolution (choose another slot, `SHIFT`, `CANCEL`, or `POSTPONE`) with automatic `409 Conflict` stale-preview refresh.
 
 ## Code Quality
 

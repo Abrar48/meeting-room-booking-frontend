@@ -14,12 +14,16 @@ import type {
   AdminPendingReschedulePayload,
   AdminReassignData,
   AdminReassignPayload,
+  AdminRescheduleRequest,
+  ConflictResolutionItem,
 } from '../types/adminBooking'
 
 import type {
   BookingStatus,
   ExtensionImpactPreview,
   ExtensionRequestStatus,
+  RescheduleAvailabilityData,
+  RescheduleRequestStatus,
 } from '../types/booking'
 
 const dateTimeSchema = z.string().refine(
@@ -93,6 +97,39 @@ const adminBookingSchema = z.object({
     'FINISHED',
   ]),
   pending_extension: extensionRequestSchema.nullable(),
+  pending_reschedule: z
+    .object({
+      id: z.number().int().positive(),
+      booking_id: z.number().int().positive(),
+      requested_by_id: z.number().int(),
+      requested_by_username: z.string(),
+      original_start_time: dateTimeSchema,
+      original_end_time: dateTimeSchema,
+      requested_start_time: dateTimeSchema,
+      requested_end_time: dateTimeSchema,
+      reason: z.string(),
+      priority_requested: z.boolean(),
+      version: z.number().int().positive(),
+      status: z.enum([
+        'PENDING',
+        'APPROVED',
+        'REJECTED',
+        'WITHDRAWN',
+        'SUPERSEDED',
+        'EXPIRED',
+      ]),
+      approved_start_time: dateTimeSchema.nullable(),
+      approved_end_time: dateTimeSchema.nullable(),
+      decided_by_id: z.number().int().nullable(),
+      decided_by_username: z.string().nullable(),
+      decision_note: z.string(),
+      decided_at: dateTimeSchema.nullable(),
+      created_at: dateTimeSchema,
+      updated_at: dateTimeSchema,
+    })
+    .nullable()
+    .optional()
+    .default(null),
   expired_at: dateTimeSchema.nullable().optional().default(null),
   status: z.enum([
     'PENDING',
@@ -100,6 +137,7 @@ const adminBookingSchema = z.object({
     'REJECTED',
     'CANCELLED',
     'EXPIRED',
+    'AWAITING_RESCHEDULE',
   ]),
   notes: z.string(),
   decision_note: z.string(),
@@ -453,6 +491,217 @@ export const adminBookingApi = {
       result.data.data.booking.status !== 'APPROVED'
     ) {
       throw new Error('Unable to verify the rescheduled booking.')
+    }
+    return result.data.data.booking
+  },
+
+  async getRescheduleRequests(
+    statusFilter?: RescheduleRequestStatus,
+    signal?: AbortSignal,
+  ): Promise<AdminRescheduleRequest[]> {
+    const response = await apiClient.get<unknown>('/admin/reschedule-requests/', {
+      params: statusFilter ? { status: statusFilter } : undefined,
+      signal,
+    })
+    const reqSchema = z.object({
+      id: z.number().int().positive(),
+      booking_id: z.number().int().positive(),
+      booking: adminBookingSchema,
+      requested_by: adminExtensionActorSchema,
+      original_start_time: dateTimeSchema,
+      original_end_time: dateTimeSchema,
+      requested_start_time: dateTimeSchema,
+      requested_end_time: dateTimeSchema,
+      reason: z.string(),
+      priority_requested: z.boolean(),
+      version: z.number().int().positive(),
+      status: z.enum([
+        'PENDING',
+        'APPROVED',
+        'REJECTED',
+        'WITHDRAWN',
+        'SUPERSEDED',
+        'EXPIRED',
+      ]),
+      approved_start_time: dateTimeSchema.nullable(),
+      approved_end_time: dateTimeSchema.nullable(),
+      decided_by: adminExtensionActorSchema.nullable(),
+      decision_note: z.string(),
+      decided_at: dateTimeSchema.nullable(),
+      created_at: dateTimeSchema,
+      updated_at: dateTimeSchema,
+    })
+    const schema = z.object({
+      status: z.literal('success'),
+      data: z.object({
+        server_time: dateTimeSchema,
+        count: z.number().int().nonnegative(),
+        reschedule_requests: z.array(reqSchema),
+      }),
+      message: z.string(),
+    })
+    const result = schema.safeParse(response.data)
+    if (response.status !== 200 || !result.success) {
+      throw new Error('Unable to verify reschedule requests response.')
+    }
+    return result.data.data.reschedule_requests
+  },
+
+  async previewRescheduleRequest(
+    requestId: number,
+    payload?: { target_start_time?: string; target_end_time?: string },
+  ): Promise<{
+    reschedule_request: AdminRescheduleRequest
+    availability: RescheduleAvailabilityData
+  }> {
+    const response = await apiClient.post<unknown>(
+      `/admin/reschedule-requests/${requestId}/preview/`,
+      payload ?? {},
+    )
+    const body = response.data as {
+      status: string
+      data: {
+        reschedule_request: AdminRescheduleRequest
+        availability: RescheduleAvailabilityData
+      }
+    }
+    if (response.status !== 200 || body?.status !== 'success') {
+      throw new Error('Unable to verify reschedule conflict preview.')
+    }
+    return body.data
+  },
+
+  async approveRescheduleRequest(
+    requestId: number,
+    payload: {
+      target_start_time?: string
+      target_end_time?: string
+      reason?: string
+      preview_hash?: string
+      expected_version?: number
+      resolutions?: ConflictResolutionItem[]
+    },
+  ): Promise<{
+    reschedule_request: AdminRescheduleRequest
+    booking: AdminBooking
+    displaced_bookings: AdminBooking[]
+  }> {
+    const response = await apiClient.post<unknown>(
+      `/admin/reschedule-requests/${requestId}/approve/`,
+      payload,
+    )
+    const body = response.data as {
+      status: string
+      data: {
+        reschedule_request: AdminRescheduleRequest
+        booking: AdminBooking
+        displaced_bookings: AdminBooking[]
+      }
+    }
+    if (response.status !== 200 || body?.status !== 'success') {
+      throw new Error('Unable to verify reschedule approval.')
+    }
+    return body.data
+  },
+
+  async rejectRescheduleRequest(
+    requestId: number,
+    decision_note: string,
+  ): Promise<AdminRescheduleRequest> {
+    const response = await apiClient.post<unknown>(
+      `/admin/reschedule-requests/${requestId}/reject/`,
+      { decision_note },
+    )
+    const body = response.data as {
+      status: string
+      data: { reschedule_request: AdminRescheduleRequest }
+    }
+    if (response.status !== 200 || body?.status !== 'success') {
+      throw new Error('Unable to verify reschedule rejection.')
+    }
+    return body.data.reschedule_request
+  },
+
+  async previewDirectReschedule(
+    bookingId: number,
+    payload: { start_time: string; end_time: string },
+  ): Promise<{
+    booking: AdminBooking
+    availability: RescheduleAvailabilityData
+  }> {
+    const response = await apiClient.post<unknown>(
+      `/admin/bookings/${bookingId}/direct-reschedule/preview/`,
+      payload,
+    )
+    const body = response.data as {
+      status: string
+      data: {
+        booking: AdminBooking
+        availability: RescheduleAvailabilityData
+      }
+    }
+    if (response.status !== 200 || body?.status !== 'success') {
+      throw new Error('Unable to verify direct reschedule preview.')
+    }
+    return body.data
+  },
+
+  async directRescheduleBooking(
+    bookingId: number,
+    payload: {
+      target_start_time: string
+      target_end_time: string
+      reason: string
+      preview_hash?: string
+      resolutions?: ConflictResolutionItem[]
+    },
+  ): Promise<{
+    booking: AdminBooking
+    displaced_bookings: AdminBooking[]
+  }> {
+    const response = await apiClient.post<unknown>(
+      `/admin/bookings/${bookingId}/direct-reschedule/`,
+      payload,
+    )
+    const body = response.data as {
+      status: string
+      data: {
+        booking: AdminBooking
+        displaced_bookings: AdminBooking[]
+      }
+    }
+    if (response.status !== 200 || body?.status !== 'success') {
+      throw new Error('Unable to verify direct reschedule.')
+    }
+    return body.data
+  },
+
+  async assignAwaitingSlot(
+    bookingId: number,
+    payload: { new_start_time: string; new_end_time: string; reason: string },
+  ): Promise<AdminBooking> {
+    const response = await apiClient.post<unknown>(
+      `/admin/bookings/${bookingId}/assign-slot/`,
+      payload,
+    )
+    const result = decisionResponseSchema.safeParse(response.data)
+    if (response.status !== 200 || !result.success) {
+      throw new Error('Unable to verify assigned slot.')
+    }
+    return result.data.data.booking
+  },
+
+  async cancelAwaitingBooking(
+    bookingId: number,
+    reason: string,
+  ): Promise<AdminBooking> {
+    const response = await apiClient.post<unknown>(
+      `/admin/bookings/${bookingId}/cancel-awaiting/`,
+      { reason },
+    )
+    const result = decisionResponseSchema.safeParse(response.data)
+    if (response.status !== 200 || !result.success) {
+      throw new Error('Unable to verify cancellation.')
     }
     return result.data.data.booking
   },

@@ -48,6 +48,7 @@ import {
   getRequesterName,
 } from '../../utils/adminScheduleUtils'
 
+import { ConflictResolutionModal } from '../../components/admin/ConflictResolutionModal'
 import '../../styles/admin-bookings.css'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -62,6 +63,7 @@ const statusOptions: {
   { value: 'REJECTED', label: 'Rejected' },
   { value: 'CANCELLED', label: 'Cancelled' },
   { value: 'EXPIRED', label: 'Expired' },
+  { value: 'AWAITING_RESCHEDULE', label: 'Awaiting Reschedule' },
 ]
 
 interface TeamOption {
@@ -946,6 +948,11 @@ export default function AdminBookingsPage() {
     useState<AdminBooking | null>(null)
   const [reassignTarget, setReassignTarget] =
     useState<AdminBooking | null>(null)
+  const [rescheduleModal, setRescheduleModal] = useState<{
+    mode: 'direct' | 'assign'
+    booking: AdminBooking
+  } | null>(null)
+  const [nowMs] = useState(() => Date.now())
   const [isActionSubmitting, setIsActionSubmitting] =
     useState(false)
   const [modalError, setModalError] =
@@ -1740,6 +1747,28 @@ export default function AdminBookingsPage() {
                               Reassign Slot
                             </button>
 
+                            {booking.status === 'APPROVED' &&
+                              !booking.actual_start_time &&
+                              !booking.actual_finish_time &&
+                              !booking.released_early &&
+                              Date.parse(booking.start_time) > nowMs && (
+                                <button
+                                  type="button"
+                                  className="bookings-reassign-button"
+                                  onClick={() => {
+                                    setModalError(null)
+                                    setActionError(null)
+                                    setActionSuccess(null)
+                                    setRescheduleModal({
+                                      mode: 'direct',
+                                      booking,
+                                    })
+                                  }}
+                                >
+                                  Reschedule Meeting
+                                </button>
+                              )}
+
                             <button
                               type="button"
                               className="bookings-cancel-button"
@@ -1765,6 +1794,23 @@ export default function AdminBookingsPage() {
                               Cancel Booking
                             </button>
                           </>
+                        )}
+                        {booking.status === 'AWAITING_RESCHEDULE' && (
+                          <button
+                            type="button"
+                            className="bookings-reassign-button"
+                            onClick={() => {
+                              setModalError(null)
+                              setActionError(null)
+                              setActionSuccess(null)
+                              setRescheduleModal({
+                                mode: 'assign',
+                                booking,
+                              })
+                            }}
+                          >
+                            Assign New Slot
+                          </button>
                         )}
                       </div>
                     </td>
@@ -1811,6 +1857,19 @@ export default function AdminBookingsPage() {
             }
           }}
           onConfirm={handleConfirmReassign}
+        />
+      )}
+
+      {rescheduleModal && (
+        <ConflictResolutionModal
+          mode={rescheduleModal.mode}
+          booking={rescheduleModal.booking}
+          onClose={() => setRescheduleModal(null)}
+          onCompleted={(msg) => {
+            setRescheduleModal(null)
+            setActionSuccess(msg)
+            void loadBookings()
+          }}
         />
       )}
     </div>

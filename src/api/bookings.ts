@@ -11,6 +11,8 @@ import type {
   CurrentMeetingData,
   ExtensionImpactPreview,
   MeetingExtensionRequest,
+  MeetingRescheduleRequest,
+  RescheduleAvailabilityData,
   TeamRequestsData,
 } from '../types/booking'
 
@@ -47,6 +49,66 @@ const extensionRequestSchema = z.object({
   updated_at: dateTimeSchema,
 })
 
+const rescheduleRequestSchema = z.object({
+  id: z.number().int().positive(),
+  booking_id: z.number().int().positive(),
+  requested_by_id: z.number().int(),
+  requested_by_username: z.string(),
+  original_start_time: dateTimeSchema,
+  original_end_time: dateTimeSchema,
+  requested_start_time: dateTimeSchema,
+  requested_end_time: dateTimeSchema,
+  reason: z.string(),
+  priority_requested: z.boolean(),
+  version: z.number().int().positive(),
+  status: z.enum([
+    'PENDING',
+    'APPROVED',
+    'REJECTED',
+    'WITHDRAWN',
+    'SUPERSEDED',
+    'EXPIRED',
+  ]),
+  approved_start_time: dateTimeSchema.nullable(),
+  approved_end_time: dateTimeSchema.nullable(),
+  decided_by_id: z.number().int().nullable(),
+  decided_by_username: z.string().nullable(),
+  decision_note: z.string(),
+  decided_at: dateTimeSchema.nullable(),
+  created_at: dateTimeSchema,
+  updated_at: dateTimeSchema,
+})
+
+const rescheduleAvailabilitySchema = z.object({
+  is_available: z.boolean(),
+  has_protected_conflict: z.boolean(),
+  target_start_time: dateTimeSchema,
+  target_end_time: dateTimeSchema,
+  duration_minutes: z.number().int().positive(),
+  conflicts: z.array(
+    z.object({
+      booking_id: z.number().int().positive(),
+      team_id: z.number().int().positive(),
+      team_name: z.string(),
+      start_time: dateTimeSchema,
+      end_time: dateTimeSchema,
+      duration_minutes: z.number().int().positive(),
+      is_protected: z.boolean(),
+      protection_reason: z.string(),
+      purpose: z.string().optional(),
+      requester_username: z.string().optional(),
+    }),
+  ),
+  alternatives: z.array(
+    z.object({
+      start_time: dateTimeSchema,
+      end_time: dateTimeSchema,
+      duration_minutes: z.number().int().positive(),
+    }),
+  ),
+  preview_hash: z.string(),
+})
+
 export const bookingSchema = z.object({
   id: z.number().int().positive(),
   team_id: z.number().int(),
@@ -72,6 +134,8 @@ export const bookingSchema = z.object({
   ]),
   pending_extension: extensionRequestSchema.nullable(),
   latest_extension: extensionRequestSchema.nullable().optional().default(null),
+  pending_reschedule: rescheduleRequestSchema.nullable().optional().default(null),
+  latest_reschedule: rescheduleRequestSchema.nullable().optional().default(null),
   expired_at: dateTimeSchema.nullable().optional().default(null),
   status: z.enum([
     'PENDING',
@@ -79,6 +143,7 @@ export const bookingSchema = z.object({
     'REJECTED',
     'CANCELLED',
     'EXPIRED',
+    'AWAITING_RESCHEDULE',
   ]),
   notes: z.string(),
   decision_note: z.string(),
@@ -351,6 +416,122 @@ export const bookingApi = {
       throw new Error('Unable to verify extension withdrawal response.')
     }
     return result.data.data.extension
+  },
+
+  async checkRescheduleAvailability(
+    bookingId: number,
+    payload: { start_time: string; end_time: string },
+    signal?: AbortSignal,
+  ): Promise<RescheduleAvailabilityData> {
+    const response = await apiClient.post<unknown>(
+      `/bookings/${bookingId}/reschedule-availability/`,
+      payload,
+      { signal },
+    )
+    const schema = z.object({
+      status: z.literal('success'),
+      data: z.object({
+        server_time: dateTimeSchema,
+        availability: rescheduleAvailabilitySchema,
+      }),
+      message: z.string(),
+    })
+    const result = schema.safeParse(response.data)
+    if (response.status !== 200 || !result.success) {
+      throw new Error('Unable to verify reschedule availability.')
+    }
+    return result.data.data.availability
+  },
+
+  async createRescheduleRequest(
+    bookingId: number,
+    payload: {
+      requested_start_time: string
+      requested_end_time: string
+      reason: string
+      priority_requested?: boolean
+    },
+  ): Promise<{
+    reschedule_request: MeetingRescheduleRequest
+    booking: Booking
+    availability: RescheduleAvailabilityData
+  }> {
+    const response = await apiClient.post<unknown>(
+      `/bookings/${bookingId}/reschedule-requests/`,
+      payload,
+    )
+    const schema = z.object({
+      status: z.literal('success'),
+      data: z.object({
+        server_time: dateTimeSchema,
+        reschedule_request: rescheduleRequestSchema,
+        booking: bookingSchema,
+        availability: rescheduleAvailabilitySchema,
+      }),
+      message: z.string(),
+    })
+    const result = schema.safeParse(response.data)
+    if (response.status !== 201 || !result.success) {
+      throw new Error('Unable to verify reschedule request submission.')
+    }
+    return result.data.data
+  },
+
+  async modifyRescheduleRequest(
+    bookingId: number,
+    requestId: number,
+    payload: {
+      requested_start_time: string
+      requested_end_time: string
+      reason?: string
+      priority_requested?: boolean
+    },
+  ): Promise<{
+    reschedule_request: MeetingRescheduleRequest
+    booking: Booking
+    availability: RescheduleAvailabilityData
+  }> {
+    const response = await apiClient.patch<unknown>(
+      `/bookings/${bookingId}/reschedule-requests/${requestId}/`,
+      payload,
+    )
+    const schema = z.object({
+      status: z.literal('success'),
+      data: z.object({
+        server_time: dateTimeSchema,
+        reschedule_request: rescheduleRequestSchema,
+        booking: bookingSchema,
+        availability: rescheduleAvailabilitySchema,
+      }),
+      message: z.string(),
+    })
+    const result = schema.safeParse(response.data)
+    if (response.status !== 200 || !result.success) {
+      throw new Error('Unable to verify reschedule request update.')
+    }
+    return result.data.data
+  },
+
+  async withdrawRescheduleRequest(
+    bookingId: number,
+    requestId: number,
+  ): Promise<MeetingRescheduleRequest> {
+    const response = await apiClient.post<unknown>(
+      `/bookings/${bookingId}/reschedule-requests/${requestId}/withdraw/`,
+    )
+    const schema = z.object({
+      status: z.literal('success'),
+      data: z.object({
+        server_time: dateTimeSchema,
+        reschedule_request: rescheduleRequestSchema,
+      }),
+      message: z.string(),
+    })
+    const result = schema.safeParse(response.data)
+    if (response.status !== 200 || !result.success) {
+      throw new Error('Unable to verify reschedule withdrawal.')
+    }
+    return result.data.data.reschedule_request
   },
 }
 

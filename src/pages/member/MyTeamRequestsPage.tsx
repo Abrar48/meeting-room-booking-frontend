@@ -30,6 +30,7 @@ import type {
   TeamRequestsData,
 } from '../../types/booking'
 
+import { RequestRescheduleModal } from '../../components/member/RequestRescheduleModal'
 import '../../styles/team-requests.css'
 
 const filters: {
@@ -42,6 +43,7 @@ const filters: {
   { value: 'REJECTED', label: 'Rejected' },
   { value: 'CANCELLED', label: 'Cancelled' },
   { value: 'EXPIRED', label: 'Expired' },
+  { value: 'AWAITING_RESCHEDULE', label: 'Awaiting Reschedule' },
 ]
 
 const dateFormatter = new Intl.DateTimeFormat(
@@ -83,18 +85,32 @@ function getBookingStatusLabel(
 interface RequestCardProps {
   booking: Booking
   currentUserId: number
+  nowMs: number
   isBusy: boolean
   isCancelling: boolean
   onCancel: (booking: Booking) => void
+  onRequestReschedule: (booking: Booking) => void
+  onWithdrawReschedule: (booking: Booking) => void
 }
 
 function RequestCard({
   booking,
   currentUserId,
+  nowMs,
   isBusy,
   isCancelling,
   onCancel,
+  onRequestReschedule,
+  onWithdrawReschedule,
 }: RequestCardProps) {
+  const canReschedule =
+    booking.status === 'APPROVED' &&
+    !booking.actual_start_time &&
+    !booking.actual_finish_time &&
+    !booking.released_early &&
+    Date.parse(booking.start_time) > nowMs
+  const pendingResched = booking.pending_reschedule ?? null
+  const latestResched = booking.latest_reschedule ?? null
   const isOwnRequest =
     booking.requester_id === currentUserId
 
@@ -268,6 +284,51 @@ function RequestCard({
         </div>
       </details>
 
+      {booking.status === 'AWAITING_RESCHEDULE' && (
+        <div
+          style={{
+            marginTop: '0.6rem',
+            padding: '0.6rem 0.8rem',
+            borderRadius: '8px',
+            background: '#fffbeb',
+            border: '1px solid #fcd34d',
+            color: '#92400e',
+            fontSize: '0.84rem',
+          }}
+        >
+          <strong>Postponed (Awaiting Reschedule):</strong> This meeting was postponed due to a priority scheduling conflict. An administrator will assign a replacement slot.
+        </div>
+      )}
+
+      {latestResched && (
+        <div
+          style={{
+            marginTop: '0.6rem',
+            padding: '0.6rem 0.8rem',
+            borderRadius: '8px',
+            background:
+              latestResched.status === 'APPROVED'
+                ? '#dcfce7'
+                : latestResched.status === 'REJECTED'
+                  ? '#fee2e2'
+                  : latestResched.status === 'PENDING'
+                    ? '#eff6ff'
+                    : '#f1f5f9',
+            border: '1px solid #cbd5e1',
+            color: '#0f172a',
+            fontSize: '0.83rem',
+          }}
+        >
+          <strong>Reschedule {latestResched.status}:</strong>{' '}
+          {formatDate(latestResched.requested_start_time)}{' '}
+          {formatTime(latestResched.requested_start_time)} –{' '}
+          {formatTime(latestResched.requested_end_time)}
+          {latestResched.decision_note && (
+            <span> · Note: &ldquo;{latestResched.decision_note}&rdquo;</span>
+          )}
+        </div>
+      )}
+
       <div className="team-request-card-footer">
         <span>
           {booking.status === 'PENDING'
@@ -277,7 +338,40 @@ function RequestCard({
               ).toLowerCase()}`}
         </span>
 
-        {canCancel && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+          {canReschedule && !pendingResched && (
+            <button
+              type="button"
+              className="team-requests-secondary-button"
+              disabled={isBusy}
+              onClick={() => onRequestReschedule(booking)}
+            >
+              Request Reschedule
+            </button>
+          )}
+
+          {canReschedule && pendingResched && (
+            <>
+              <button
+                type="button"
+                className="team-requests-secondary-button"
+                disabled={isBusy}
+                onClick={() => onRequestReschedule(booking)}
+              >
+                Modify Reschedule
+              </button>
+              <button
+                type="button"
+                className="team-request-cancel-button"
+                disabled={isBusy}
+                onClick={() => onWithdrawReschedule(booking)}
+              >
+                Withdraw Reschedule
+              </button>
+            </>
+          )}
+
+          {canCancel && (
           <button
             type="button"
             className="team-request-cancel-button"
@@ -302,6 +396,7 @@ function RequestCard({
               : 'Cancel Request'}
           </button>
         )}
+        </div>
       </div>
     </article>
   )
@@ -337,8 +432,23 @@ function TeamRequestsContent({
 
   const [cancellingId, setCancellingId] =
     useState<number | null>(null)
+  const [rescheduleTarget, setRescheduleTarget] =
+    useState<Booking | null>(null)
+  const [nowMs] = useState(() => Date.now())
 
   const cancellationLock = useRef(false)
+
+  const hasPendingReschedule = Boolean(
+    data?.requests.some((r) => Boolean(r.pending_reschedule)),
+  )
+
+  useEffect(() => {
+    if (!hasPendingReschedule) return
+    const id = window.setInterval(() => {
+      setRefreshVersion((v) => v + 1)
+    }, 15000)
+    return () => window.clearInterval(id)
+  }, [hasPendingReschedule])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -708,16 +818,59 @@ function TeamRequestsContent({
                 key={booking.id}
                 booking={booking}
                 currentUserId={userId}
+                nowMs={nowMs}
                 isBusy={isBusy}
                 isCancelling={
                   cancellingId === booking.id
                 }
                 onCancel={handleCancel}
+                onRequestReschedule={(b) => setRescheduleTarget(b)}
+                onWithdrawReschedule={(b) => {
+                  const req = b.pending_reschedule
+                  if (!req || cancellationLock.current) return
+                  cancellationLock.current = true
+                  setActionError(null)
+                  setSuccessMessage(null)
+                  void bookingApi
+                    .withdrawRescheduleRequest(b.id, req.id)
+                    .then(() => {
+                      setSuccessMessage(
+                        `Reschedule request for "${b.purpose}" was withdrawn.`,
+                      )
+                      setRefreshVersion((v) => v + 1)
+                    })
+                    .catch((err) => {
+                      setActionError(
+                        getTeamRequestsErrorMessage(
+                          err,
+                          'Unable to withdraw reschedule request.',
+                        ),
+                      )
+                    })
+                    .finally(() => {
+                      cancellationLock.current = false
+                    })
+                }}
               />
             ))}
           </div>
         )}
       </section>
+
+      {rescheduleTarget && (
+        <RequestRescheduleModal
+          booking={rescheduleTarget}
+          existingPending={rescheduleTarget.pending_reschedule}
+          onClose={() => setRescheduleTarget(null)}
+          onSuccess={(updated) => {
+            setRescheduleTarget(null)
+            setSuccessMessage(
+              `Reschedule request for "${updated.purpose}" submitted for administrator review.`,
+            )
+            setRefreshVersion((v) => v + 1)
+          }}
+        />
+      )}
     </div>
   )
 }

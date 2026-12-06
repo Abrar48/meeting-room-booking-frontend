@@ -26,6 +26,7 @@ import type {
 } from '../../types/adminBooking'
 
 import { ExtensionRequestsSection } from '../../components/admin/ExtensionRequestsSection'
+import { RescheduleAndAwaitingSection } from '../../components/admin/RescheduleAndAwaitingSection'
 import { ReschedulePendingModal } from '../../components/admin/ReschedulePendingModal'
 import '../../styles/pending-queue.css'
 
@@ -702,6 +703,8 @@ export default function PendingQueuePage() {
       </section>
 
       <ExtensionRequestsSection onMutated={refreshQueue} />
+
+      <RescheduleAndAwaitingSection onMutated={refreshQueue} />
 
       <div className="pending-queue-toolbar">
         <div>
