@@ -194,6 +194,11 @@ Backend authentication and authorization remain authoritative.
 - **Member Rescheduling (`RequestRescheduleModal`)**: Eligible upcoming confirmed meetings on `/app/my-requests` provide `Request Reschedule`, `Modify Reschedule`, and `Withdraw Reschedule` with debounced live availability checks, bounded alternative slot chips, and optional priority consideration.
 - **Admin Queues & Conflict Resolution (`RescheduleAndAwaitingSection`, `ConflictResolutionModal`)**: `/admin/pending-queue` manages pending reschedule requests and `AWAITING_RESCHEDULE` bookings (`Assign New Slot` / `Cancel Permanently`). Both queue approvals and direct reschedules (`/admin/bookings`, `/admin/schedule`) support multi-conflict resolution (choose another slot, `SHIFT`, `CANCEL`, or `POSTPONE`) with automatic `409 Conflict` stale-preview refresh.
 
+## Performance & UX Polish
+
+- **Code Splitting (`src/routes/AppRoutes.tsx`, `src/utils/lazyWithRetry.ts`)**: All routes load lazily via `lazyWithRetry` with automatic one-time chunk-reload recovery, `RouteErrorBoundary`, and `Suspense` (`RouteLoadingFallback`), keeping entry JS at ~`18.91 kB` (`6.33 kB` gzip) and vendor chunks (`react-vendor`, `form-vendor`, `ui-vendor`) cached separately (`vite.config.ts`).
+- **Live Sync & Accessibility (`src/styles/theme.css`)**: `RoomSchedulePage` and `AdminSchedulePage` silently refresh every 15 seconds and on `focus`/`visibilitychange` without flickering; sidebar transitions, `:focus-visible` rings, and `@media (prefers-reduced-motion: reduce)` are included.
+
 ## Code Quality
 
 ```bash
@@ -202,8 +207,15 @@ npx tsc -b
 npm run build
 ```
 
-## Production
+## Render Static Site Deployment
 
-- Build static assets with `npm run build` (`dist/`).
-- Serve behind a same-origin HTTPS reverse proxy forwarding `/api` to Django/Gunicorn (or configure explicit CORS if hosted on a separate origin).
-- Configure the web server for SPA fallback (`try_files $uri /index.html;`).
+- **Staging URL**: `https://meeting-room-booking-9z6j.onrender.com` (Backend API: `https://meeting-room-booking-api-54mr.onrender.com`)
+- **Build Command**: `npm ci && npm run build`
+- **Publish Directory**: `dist`
+- **Environment Variable**: `VITE_API_URL=https://meeting-room-booking-api-54mr.onrender.com/api` (include `/api` without a trailing slash; Axios appends resource paths like `/auth/login/` cleanly).
+- **SPA Rewrite Rule** (Render **Redirects/Rewrites**): Source `/*` -> Destination `/index.html` -> Action `Rewrite` (required for nested React Router paths and browser refreshes).
+
+## Troubleshooting & Handover Notes
+
+- If API calls fail with CORS or 404 after deploying, verify `VITE_API_URL` ends with `/api` and backend `CORS_ALLOWED_ORIGINS` matches the exact frontend HTTPS origin.
+- On Render Free backend tiers, the initial request after ~15 minutes of inactivity may take extra seconds while the API service wakes up.
