@@ -12,6 +12,7 @@ import {
   EyeOff,
   LoaderCircle,
   LockKeyhole,
+  LogOut,
   Save,
   ShieldCheck,
   UserRound,
@@ -32,6 +33,7 @@ export default function ProfilePage() {
   const {
     user,
     role,
+    logout,
     logoutWithNotice,
     updateCurrentUser,
   } = useAuth()
@@ -715,6 +717,18 @@ export default function ProfilePage() {
             </div>
           </form>
         </section>
+      </div>
+
+      <div className="profile-logout-row">
+        <button
+          type="button"
+          className="user-logout-button"
+          onClick={logout}
+          aria-label="Logout"
+        >
+          <LogOut size={18} aria-hidden="true" />
+          <span>Logout</span>
+        </button>
       </div>
     </div>
   )

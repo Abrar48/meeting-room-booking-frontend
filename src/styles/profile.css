@@ -225,6 +225,12 @@
   margin-top: 4px;
 }
 
+.profile-logout-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
 .profile-primary-button {
   display: inline-flex;
   align-items: center;

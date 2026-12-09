@@ -1,5 +1,4 @@
 import {
-  LogOut,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -25,7 +24,7 @@ export default function UserTopbar({
   onToggleCollapse,
   onOpenMobile,
 }: UserTopbarProps) {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
 
   const teamName =
     user?.team_name?.trim() || 'No team assigned'
@@ -121,17 +120,6 @@ export default function UserTopbar({
             {initials}
           </div>
         </Link>
-
-        <button
-          type="button"
-          className="user-logout-button"
-          onClick={logout}
-          aria-label="Logout"
-        >
-          <LogOut size={18} aria-hidden="true" />
-
-          <span>Logout</span>
-        </button>
       </div>
     </header>
   )

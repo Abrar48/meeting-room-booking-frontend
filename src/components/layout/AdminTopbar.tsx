@@ -1,5 +1,4 @@
 import {
-  LogOut,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -25,7 +24,7 @@ export default function AdminTopbar({
   onToggleCollapse,
   onOpenMobile,
 }: AdminTopbarProps) {
-  const { user, role, logout } = useAuth()
+  const { user, role } = useAuth()
 
   const fullName =
     `${user?.first_name ?? ''} ${user?.last_name ?? ''}`.trim()
@@ -121,17 +120,6 @@ export default function AdminTopbar({
             <span>My Profile</span>
           </div>
         </Link>
-
-        <button
-          type="button"
-          className="user-logout-button"
-          onClick={logout}
-          aria-label="Logout"
-        >
-          <LogOut size={18} aria-hidden="true" />
-
-          <span>Logout</span>
-        </button>
       </div>
     </header>
   )
