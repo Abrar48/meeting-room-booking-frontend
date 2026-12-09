@@ -15,17 +15,20 @@ export interface ScheduleBooking {
   original_end_time: string | null
   actual_start_time: string | null
   actual_finish_time: string | null
+  scheduled_start_before_early_start?: string | null
   scheduled_end_before_early_finish?: string | null
   released_early: boolean
   cumulative_extension_minutes: number
   rescheduled_count: number
   lifecycle_state: BookingLifecycleState
   lifecycle_status?: LifecycleDisplayStatus
+  effective_scheduled_start_time?: string | null
   effective_scheduled_end_time?: string | null
   effective_completion_time?: string | null
   completion_time_source?: 'RECORDED' | 'SCHEDULED_END' | null
   actual_duration_minutes?: number | null
   time_saved_minutes?: number | null
+  started_early_minutes?: number | null
   has_pending_extension: boolean
   status: 'APPROVED'
 }

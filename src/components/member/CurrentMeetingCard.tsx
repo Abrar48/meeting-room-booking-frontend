@@ -13,6 +13,7 @@ import {
 import { bookingApi, getTeamRequestsErrorMessage } from '../../api/bookings'
 import type { Booking, CurrentMeetingData } from '../../types/booking'
 import {
+  formatMinutesCompact,
   getBookingDisplayStatus,
   getLifecycleStatusLabel,
 } from '../../utils/bookingLifecycle'
@@ -87,6 +88,7 @@ export function CurrentMeetingCard() {
   const [isLoading, setIsLoading] = useState(true)
   const [isBusy, setIsBusy] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
+  const [selectedUpcomingId, setSelectedUpcomingId] = useState<number | null>(null)
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error'
     text: string
@@ -180,7 +182,15 @@ export function CurrentMeetingCard() {
   }, [])
 
   const active: Booking | null = data?.active_meeting ?? null
-  const upcoming: Booking | null = data?.upcoming_meeting ?? null
+  const upcomingList = data?.upcoming_meetings?.length
+    ? data.upcoming_meetings
+    : data?.upcoming_meeting
+      ? [data.upcoming_meeting]
+      : []
+  const upcoming: Booking | null =
+    upcomingList.find((item) => item.id === selectedUpcomingId) ??
+    upcomingList[0] ??
+    null
   const policies = data?.policies
 
   const syncedNowMs = nowMs + serverOffsetMs
@@ -374,7 +384,9 @@ export function CurrentMeetingCard() {
 
   if (!active && upcoming) {
     const msUntilStart = Date.parse(upcoming.start_time) - syncedNowMs
-    const canStartEarly = msUntilStart <= 15 * 60 * 1000
+    const isBeforeScheduledStart = msUntilStart > 0
+    const canStartNow = upcoming.can_start ?? !isBeforeScheduledStart
+    const isEarlyStart = upcoming.is_early_start ?? isBeforeScheduledStart
     return (
       <section className="cm-card cm-card--green" aria-label="Upcoming Meeting">
         <div className="cm-header">
@@ -391,6 +403,25 @@ export function CurrentMeetingCard() {
                 {formatDhakaTime(upcoming.end_time)} (Asia/Dhaka)
               </span>
             </div>
+            {upcomingList.length > 1 && (
+              <div style={{ marginTop: '0.5rem' }}>
+                <label htmlFor="cm-upcoming-select" style={{ fontSize: '0.78rem', marginRight: '0.4rem' }}>
+                  Select upcoming booking:
+                </label>
+                <select
+                  id="cm-upcoming-select"
+                  value={upcoming.id}
+                  onChange={(e) => setSelectedUpcomingId(Number(e.target.value))}
+                  style={{ fontSize: '0.82rem', padding: '0.2rem 0.45rem', borderRadius: '6px' }}
+                >
+                  {upcomingList.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      #{u.id} · {u.purpose} ({formatDhakaTime(u.start_time)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
           <div className="cm-badges">
             <span className="cm-badge cm-badge--extended">
@@ -411,18 +442,29 @@ export function CurrentMeetingCard() {
               {formatCountdown(msUntilStart)}
             </span>
           </div>
-          {canStartEarly && (
-            <button
-              type="button"
-              className="cm-btn cm-btn--success"
-              disabled={isBusy}
-              onClick={() => void handleStart(upcoming.id)}
-            >
-              <Play size={16} aria-hidden="true" />
-              Start Meeting
-            </button>
-          )}
+          <button
+            type="button"
+            className="cm-btn cm-btn--success"
+            disabled={isBusy || !canStartNow}
+            onClick={() => void handleStart(upcoming.id)}
+            title={upcoming.start_blocked_reason ?? undefined}
+          >
+            <Play size={16} aria-hidden="true" />
+            {isEarlyStart ? 'Start Early' : 'Start Meeting'}
+          </button>
         </div>
+
+        {isBeforeScheduledStart && (
+          <div
+            className={`cm-feedback ${canStartNow ? 'cm-feedback--success' : 'cm-feedback--error'}`}
+            role="status"
+          >
+            {canStartNow
+              ? 'Meeting room is available. You can start your meeting early.'
+              : upcoming.start_blocked_reason ||
+                'Early start is unavailable because the room has a conflicting reservation.'}
+          </div>
+        )}
 
         {feedback && (
           <div className={`cm-feedback cm-feedback--${feedback.type}`}>
@@ -471,9 +513,26 @@ export function CurrentMeetingCard() {
           <div className="cm-meta">
             <span>{active?.team_name}</span>
             <span>
+              Occupied:{' '}
               {active ? formatDhakaTime(active.start_time) : ''} –{' '}
               {active ? formatDhakaTime(active.end_time) : ''} (Asia/Dhaka)
             </span>
+            {active?.actual_start_time && (
+              <span>
+                Actual start: {formatDhakaTime(active.actual_start_time)}
+                {typeof active.started_early_minutes === 'number' &&
+                active.started_early_minutes > 0
+                  ? ` (Started ${formatMinutesCompact(active.started_early_minutes)} early)`
+                  : ''}
+              </span>
+            )}
+            {active?.effective_scheduled_start_time &&
+              active.effective_scheduled_start_time !== active.start_time && (
+                <span>
+                  Scheduled: {formatDhakaTime(active.effective_scheduled_start_time)} –{' '}
+                  {formatDhakaTime(active.effective_scheduled_end_time || active.end_time)}
+                </span>
+              )}
             {active?.original_end_time &&
               active.original_end_time !== active.end_time && (
                 <span>

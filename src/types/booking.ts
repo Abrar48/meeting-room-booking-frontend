@@ -152,17 +152,23 @@ export interface Booking {
   original_end_time: string | null
   actual_start_time: string | null
   actual_finish_time: string | null
+  scheduled_start_before_early_start?: string | null
   scheduled_end_before_early_finish?: string | null
   released_early: boolean
   cumulative_extension_minutes: number
   rescheduled_count: number
   lifecycle_state: BookingLifecycleState
   lifecycle_status?: LifecycleDisplayStatus
+  effective_scheduled_start_time?: string | null
   effective_scheduled_end_time?: string | null
   effective_completion_time?: string | null
   completion_time_source?: 'RECORDED' | 'SCHEDULED_END' | null
   actual_duration_minutes?: number | null
   time_saved_minutes?: number | null
+  started_early_minutes?: number | null
+  can_start?: boolean
+  is_early_start?: boolean
+  start_blocked_reason?: string | null
   pending_extension: MeetingExtensionRequest | null
   latest_extension?: MeetingExtensionRequest | null
   pending_reschedule?: MeetingRescheduleRequest | null
@@ -179,6 +185,7 @@ export interface CurrentMeetingData {
   server_time: string
   active_meeting: Booking | null
   upcoming_meeting: Booking | null
+  upcoming_meetings?: Booking[]
   policies: LifecyclePolicies
 }
 

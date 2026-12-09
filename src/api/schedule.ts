@@ -26,6 +26,7 @@ const bookingSchema = z.object({
   original_end_time: dateTimeSchema.nullable(),
   actual_start_time: dateTimeSchema.nullable(),
   actual_finish_time: dateTimeSchema.nullable(),
+  scheduled_start_before_early_start: dateTimeSchema.nullable().optional().default(null),
   scheduled_end_before_early_finish: dateTimeSchema.nullable().optional().default(null),
   released_early: z.boolean(),
   cumulative_extension_minutes: z.number().int().nonnegative(),
@@ -51,11 +52,13 @@ const bookingSchema = z.object({
       'AWAITING_RESCHEDULE',
     ])
     .optional(),
+  effective_scheduled_start_time: dateTimeSchema.nullable().optional(),
   effective_scheduled_end_time: dateTimeSchema.nullable().optional(),
   effective_completion_time: dateTimeSchema.nullable().optional(),
   completion_time_source: z.enum(['RECORDED', 'SCHEDULED_END']).nullable().optional(),
   actual_duration_minutes: z.number().int().nonnegative().nullable().optional(),
   time_saved_minutes: z.number().int().nonnegative().nullable().optional(),
+  started_early_minutes: z.number().int().nonnegative().nullable().optional(),
   has_pending_extension: z.boolean(),
   status: z.literal('APPROVED'),
 }).refine(

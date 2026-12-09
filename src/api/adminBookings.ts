@@ -111,11 +111,13 @@ const adminBookingSchema = z.object({
       'AWAITING_RESCHEDULE',
     ])
     .optional(),
+  effective_scheduled_start_time: dateTimeSchema.nullable().optional(),
   effective_scheduled_end_time: dateTimeSchema.nullable().optional(),
   effective_completion_time: dateTimeSchema.nullable().optional(),
   completion_time_source: z.enum(['RECORDED', 'SCHEDULED_END']).nullable().optional(),
   actual_duration_minutes: z.number().int().nonnegative().nullable().optional(),
   time_saved_minutes: z.number().int().nonnegative().nullable().optional(),
+  started_early_minutes: z.number().int().nonnegative().nullable().optional(),
   pending_extension: extensionRequestSchema.nullable(),
   pending_reschedule: z
     .object({

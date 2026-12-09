@@ -8,14 +8,24 @@ export interface LifecycleTrackable {
   original_end_time?: string | null
   actual_start_time?: string | null
   actual_finish_time?: string | null
+  scheduled_start_before_early_start?: string | null
   scheduled_end_before_early_finish?: string | null
   released_early?: boolean
   lifecycle_status?: LifecycleDisplayStatus
+  effective_scheduled_start_time?: string | null
   effective_scheduled_end_time?: string | null
   effective_completion_time?: string | null
   completion_time_source?: 'RECORDED' | 'SCHEDULED_END' | null
   actual_duration_minutes?: number | null
   time_saved_minutes?: number | null
+  started_early_minutes?: number | null
+}
+
+export function formatMinutesCompact(minutes: number): string {
+  if (minutes < 60) return `${minutes}m`
+  const hrs = Math.floor(minutes / 60)
+  const mins = minutes % 60
+  return mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`
 }
 
 const dhakaTimeFormatter = new Intl.DateTimeFormat('en-US', {
@@ -130,9 +140,12 @@ export function formatLifecycleTimeSummary(item: LifecycleTrackable): string | n
     return 'Meeting was not started.'
   }
   if (display === 'IN_PROGRESS') {
-    return item.actual_start_time
-      ? `Started at ${formatDhakaClock(item.actual_start_time)}`
-      : null
+    if (!item.actual_start_time) return null
+    const earlyNote =
+      typeof item.started_early_minutes === 'number' && item.started_early_minutes > 0
+        ? ` (${formatMinutesCompact(item.started_early_minutes)} early)`
+        : ''
+    return `Started at ${formatDhakaClock(item.actual_start_time)}${earlyNote}`
   }
   if (display === 'EARLY_FINISHED') {
     const finishText = item.actual_finish_time
@@ -140,13 +153,17 @@ export function formatLifecycleTimeSummary(item: LifecycleTrackable): string | n
       : 'Finished early'
     const saved =
       typeof item.time_saved_minutes === 'number' && item.time_saved_minutes > 0
-        ? ` · ${item.time_saved_minutes}m saved`
+        ? ` · ${formatMinutesCompact(item.time_saved_minutes)} saved`
         : ''
     const dur =
       typeof item.actual_duration_minutes === 'number'
-        ? ` (${item.actual_duration_minutes}m actual)`
+        ? ` (${formatMinutesCompact(item.actual_duration_minutes)} actual)`
         : ''
-    return `${finishText}${saved}${dur}`
+    const earlyStart =
+      typeof item.started_early_minutes === 'number' && item.started_early_minutes > 0
+        ? ` · Started ${formatMinutesCompact(item.started_early_minutes)} early`
+        : ''
+    return `${finishText}${saved}${dur}${earlyStart}`
   }
   if (display === 'FINISHED') {
     const comp = item.effective_completion_time || item.actual_finish_time || item.end_time
@@ -156,9 +173,13 @@ export function formatLifecycleTimeSummary(item: LifecycleTrackable): string | n
         : 'Finished at'
     const dur =
       typeof item.actual_duration_minutes === 'number'
-        ? ` (${item.actual_duration_minutes}m actual)`
+        ? ` (${formatMinutesCompact(item.actual_duration_minutes)} actual)`
         : ''
-    return `${prefix} ${formatDhakaClock(comp)}${dur}`
+    const earlyStart =
+      typeof item.started_early_minutes === 'number' && item.started_early_minutes > 0
+        ? ` · Started ${formatMinutesCompact(item.started_early_minutes)} early`
+        : ''
+    return `${prefix} ${formatDhakaClock(comp)}${dur}${earlyStart}`
   }
   return null
 }
