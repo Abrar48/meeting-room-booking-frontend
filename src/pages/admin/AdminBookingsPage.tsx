@@ -42,11 +42,18 @@ import type {
 import {
   formatAdminDate,
   formatAdminTime,
-  getAdminBookingStatusLabel,
   getDhakaDate,
   getEligibleReassignTargets,
   getRequesterName,
 } from '../../utils/adminScheduleUtils'
+
+import {
+  formatLifecycleTimeSummary,
+  getBookingDisplayStatus,
+  getLifecycleCalendarClass,
+  getLifecycleStatusLabel,
+  matchesLifecycleFilter,
+} from '../../utils/bookingLifecycle'
 
 import { ConflictResolutionModal } from '../../components/admin/ConflictResolutionModal'
 import '../../styles/admin-bookings.css'
@@ -59,7 +66,11 @@ const statusOptions: {
 }[] = [
   { value: 'ALL', label: 'All Statuses' },
   { value: 'PENDING', label: 'Pending' },
-  { value: 'APPROVED', label: 'Confirmed' },
+  { value: 'CONFIRMED', label: 'Confirmed (Upcoming)' },
+  { value: 'IN_PROGRESS', label: 'In Progress' },
+  { value: 'FINISHED', label: 'Finished' },
+  { value: 'EARLY_FINISHED', label: 'Early Finished' },
+  { value: 'NOT_ATTENDED', label: 'Not Attended' },
   { value: 'REJECTED', label: 'Rejected' },
   { value: 'CANCELLED', label: 'Cancelled' },
   { value: 'EXPIRED', label: 'Expired' },
@@ -195,16 +206,27 @@ function BookingDetailsDialog({
         </button>
       </div>
 
-      <span
-        className={
-          'bookings-status-badge ' +
-          `status-${booking.status.toLowerCase()}`
-        }
-      >
-        {getAdminBookingStatusLabel(
-          booking.status,
-        )}
-      </span>
+      {(() => {
+        const displayStatus = getBookingDisplayStatus(booking)
+        const lifecycleNote = formatLifecycleTimeSummary(booking)
+        return (
+          <>
+            <span
+              className={
+                'bookings-status-badge ' +
+                getLifecycleCalendarClass(displayStatus)
+              }
+            >
+              {getLifecycleStatusLabel(displayStatus)}
+            </span>
+            {lifecycleNote && (
+              <p className="lifecycle-meta-note" style={{ marginTop: 8 }}>
+                {lifecycleNote}
+              </p>
+            )}
+          </>
+        )
+      })()}
 
       <div className="bookings-detail-grid">
         <div className="bookings-detail-item">
@@ -1116,10 +1138,7 @@ export default function AdminBookingsPage() {
       searchQuery.trim().toLowerCase()
 
     return bookings.filter((booking) => {
-      if (
-        statusFilter !== 'ALL' &&
-        booking.status !== statusFilter
-      ) {
+      if (!matchesLifecycleFilter(booking, statusFilter)) {
         return false
       }
 
@@ -1689,16 +1708,27 @@ export default function AdminBookingsPage() {
                     </td>
 
                     <td>
-                      <span
-                        className={
-                          'bookings-status-badge ' +
-                          `status-${booking.status.toLowerCase()}`
-                        }
-                      >
-                        {getAdminBookingStatusLabel(
-                          booking.status,
-                        )}
-                      </span>
+                      {(() => {
+                        const displayStatus = getBookingDisplayStatus(booking)
+                        const lifecycleNote = formatLifecycleTimeSummary(booking)
+                        return (
+                          <div>
+                            <span
+                              className={
+                                'bookings-status-badge ' +
+                                getLifecycleCalendarClass(displayStatus)
+                              }
+                            >
+                              {getLifecycleStatusLabel(displayStatus)}
+                            </span>
+                            {lifecycleNote && (
+                              <div className="lifecycle-meta-note" style={{ marginTop: 4 }}>
+                                {lifecycleNote}
+                              </div>
+                            )}
+                          </div>
+                        )
+                      })()}
                     </td>
 
                     <td>

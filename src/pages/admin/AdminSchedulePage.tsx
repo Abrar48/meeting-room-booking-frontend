@@ -42,12 +42,18 @@ import {
   buildBookingConflictMap,
   formatAdminDate,
   formatAdminTime,
-  getAdminBookingStatusLabel,
   getBookingsForDay,
   getCalendarDays,
   getDhakaDate,
   getRequesterName,
 } from '../../utils/adminScheduleUtils'
+import {
+  formatLifecycleTimeSummary,
+  getBookingDisplayStatus,
+  getLifecycleCalendarClass,
+  getLifecycleStatusLabel,
+  matchesLifecycleFilter,
+} from '../../utils/bookingLifecycle'
 
 import type {
   AdminCalendarView,
@@ -71,8 +77,12 @@ const statusOptions: {
   label: string
 }[] = [
   { value: 'ALL', label: 'All Statuses' },
+  { value: 'CONFIRMED', label: 'Confirmed' },
+  { value: 'IN_PROGRESS', label: 'In Progress' },
+  { value: 'FINISHED', label: 'Finished' },
+  { value: 'EARLY_FINISHED', label: 'Early Finished' },
+  { value: 'NOT_ATTENDED', label: 'Not Attended' },
   { value: 'PENDING', label: 'Pending' },
-  { value: 'APPROVED', label: 'Confirmed' },
   { value: 'REJECTED', label: 'Rejected' },
   { value: 'CANCELLED', label: 'Cancelled' },
   { value: 'EXPIRED', label: 'Expired' },
@@ -207,16 +217,25 @@ function BookingDetailsDialog({
         </button>
       </div>
 
-      <span
-        className={
-          'master-status-badge ' +
-          `status-${booking.status.toLowerCase()}`
-        }
-      >
-        {getAdminBookingStatusLabel(
-          booking.status,
-        )}
-      </span>
+      {(() => {
+        const displayStatus = getBookingDisplayStatus(booking)
+        const lifecycleNote = formatLifecycleTimeSummary(booking)
+        return (
+          <>
+            <span
+              className={
+                'master-status-badge ' +
+                getLifecycleCalendarClass(displayStatus)
+              }
+            >
+              {getLifecycleStatusLabel(displayStatus)}
+            </span>
+            {lifecycleNote && (
+              <p className="lifecycle-meta-note">{lifecycleNote}</p>
+            )}
+          </>
+        )
+      })()}
 
       <div className="master-detail-grid">
         <div className="master-detail-item">
@@ -380,7 +399,7 @@ function BookingDetailsDialog({
                 <span>
                   {conflict.teamName}
                   {' · '}
-                  {getAdminBookingStatusLabel(
+                  {getLifecycleStatusLabel(
                     conflict.status,
                   )}
                 </span>
@@ -450,12 +469,14 @@ function CalendarBooking({
         conflict.status === 'APPROVED',
     )
 
+  const displayStatus = getBookingDisplayStatus(booking)
+
   return (
     <button
       type="button"
       className={
         'master-calendar-booking ' +
-        `status-${booking.status.toLowerCase()}` +
+        getLifecycleCalendarClass(displayStatus) +
         (hasConflict ? ' has-conflict' : '') +
         (compact ? ' is-compact' : '')
       }
@@ -467,9 +488,7 @@ function CalendarBooking({
         </span>
 
         <span className="master-event-status">
-          {getAdminBookingStatusLabel(
-            booking.status,
-          )}
+          {getLifecycleStatusLabel(displayStatus)}
         </span>
       </div>
 
@@ -768,7 +787,7 @@ export default function AdminSchedulePage() {
   ): boolean {
     if (
       statusFilter !== 'ALL' &&
-      booking.status !== statusFilter
+      !matchesLifecycleFilter(booking, statusFilter)
     ) {
       return false
     }
@@ -1031,6 +1050,26 @@ export default function AdminSchedulePage() {
           <span>
             <i className="legend-confirmed" />
             Confirmed
+          </span>
+
+          <span>
+            <i style={{ background: '#db2777', borderColor: '#f9a8d4' }} />
+            In Progress
+          </span>
+
+          <span>
+            <i style={{ background: '#0f766e', borderColor: '#5eead4' }} />
+            Finished
+          </span>
+
+          <span>
+            <i style={{ background: '#1d4ed8', borderColor: '#93c5fd' }} />
+            Early Finished
+          </span>
+
+          <span>
+            <i style={{ background: '#475569', borderColor: '#cbd5e1' }} />
+            Not Attended
           </span>
 
           <span>

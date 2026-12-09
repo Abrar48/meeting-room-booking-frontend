@@ -64,6 +64,7 @@ export interface AnalyticsReport {
     }>
   }
   status_distribution: Array<{ status: string; count: number }>
+  lifecycle_distribution?: Array<{ status: string; count: number }>
   team_breakdown: Array<{
     team_id: number
     team_name: string

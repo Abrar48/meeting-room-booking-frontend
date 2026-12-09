@@ -86,6 +86,7 @@ const adminBookingSchema = z.object({
   original_end_time: dateTimeSchema.nullable(),
   actual_start_time: dateTimeSchema.nullable(),
   actual_finish_time: dateTimeSchema.nullable(),
+  scheduled_end_before_early_finish: dateTimeSchema.nullable().optional().default(null),
   released_early: z.boolean(),
   cumulative_extension_minutes: z.number().int().nonnegative(),
   rescheduled_count: z.number().int().nonnegative(),
@@ -96,6 +97,25 @@ const adminBookingSchema = z.object({
     'TIME_EXPIRED',
     'FINISHED',
   ]),
+  lifecycle_status: z
+    .enum([
+      'CONFIRMED',
+      'IN_PROGRESS',
+      'FINISHED',
+      'EARLY_FINISHED',
+      'NOT_ATTENDED',
+      'PENDING',
+      'REJECTED',
+      'CANCELLED',
+      'EXPIRED',
+      'AWAITING_RESCHEDULE',
+    ])
+    .optional(),
+  effective_scheduled_end_time: dateTimeSchema.nullable().optional(),
+  effective_completion_time: dateTimeSchema.nullable().optional(),
+  completion_time_source: z.enum(['RECORDED', 'SCHEDULED_END']).nullable().optional(),
+  actual_duration_minutes: z.number().int().nonnegative().nullable().optional(),
+  time_saved_minutes: z.number().int().nonnegative().nullable().optional(),
   pending_extension: extensionRequestSchema.nullable(),
   pending_reschedule: z
     .object({

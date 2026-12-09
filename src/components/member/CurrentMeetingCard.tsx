@@ -12,6 +12,10 @@ import {
 
 import { bookingApi, getTeamRequestsErrorMessage } from '../../api/bookings'
 import type { Booking, CurrentMeetingData } from '../../types/booking'
+import {
+  getBookingDisplayStatus,
+  getLifecycleStatusLabel,
+} from '../../utils/bookingLifecycle'
 import '../../styles/current-meeting.css'
 
 const DHAKA_TIME_FORMATTER = new Intl.DateTimeFormat('en-US', {
@@ -389,6 +393,9 @@ export function CurrentMeetingCard() {
             </div>
           </div>
           <div className="cm-badges">
+            <span className="cm-badge cm-badge--extended">
+              {getLifecycleStatusLabel(getBookingDisplayStatus(upcoming, syncedNowMs))}
+            </span>
             {upcoming.rescheduled_count > 0 && (
               <span className="cm-badge cm-badge--rescheduled">
                 Rescheduled
@@ -441,6 +448,10 @@ export function CurrentMeetingCard() {
     remainingAllowance > 0 &&
     !active?.pending_extension
 
+  const activeDisplayStatus = active
+    ? getBookingDisplayStatus(active, syncedNowMs)
+    : 'CONFIRMED'
+
   return (
     <section
       className={`cm-card cm-card--${started ? urgency : 'green'}`}
@@ -450,7 +461,11 @@ export function CurrentMeetingCard() {
         <div>
           <span className="cm-eyebrow">
             <Clock size={15} aria-hidden="true" />
-            {started ? 'Meeting In Progress' : 'Ready To Start'}
+            {activeDisplayStatus === 'FINISHED'
+              ? 'Meeting Time Ended'
+              : started
+                ? 'Meeting In Progress'
+                : 'Ready To Start'}
           </span>
           <h2 className="cm-title">{active?.purpose}</h2>
           <div className="cm-meta">
@@ -469,6 +484,9 @@ export function CurrentMeetingCard() {
         </div>
 
         <div className="cm-badges">
+          <span className="cm-badge cm-badge--extended">
+            {getLifecycleStatusLabel(activeDisplayStatus)}
+          </span>
           {(active?.cumulative_extension_minutes ?? 0) > 0 && (
             <span className="cm-badge cm-badge--extended">
               +{active?.cumulative_extension_minutes}m Extended

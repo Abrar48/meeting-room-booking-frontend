@@ -30,6 +30,14 @@ import type {
   TeamRequestsData,
 } from '../../types/booking'
 
+import {
+  formatLifecycleTimeSummary,
+  getBookingDisplayStatus,
+  getLifecycleCalendarClass,
+  getLifecycleStatusLabel,
+  matchesLifecycleFilter,
+} from '../../utils/bookingLifecycle'
+
 import { RequestRescheduleModal } from '../../components/member/RequestRescheduleModal'
 import '../../styles/team-requests.css'
 
@@ -39,7 +47,11 @@ const filters: {
 }[] = [
   { value: 'ALL', label: 'All Requests' },
   { value: 'PENDING', label: 'Pending' },
-  { value: 'APPROVED', label: 'Confirmed' },
+  { value: 'CONFIRMED', label: 'Confirmed' },
+  { value: 'IN_PROGRESS', label: 'In Progress' },
+  { value: 'FINISHED', label: 'Finished' },
+  { value: 'EARLY_FINISHED', label: 'Early Finished' },
+  { value: 'NOT_ATTENDED', label: 'Not Attended' },
   { value: 'REJECTED', label: 'Rejected' },
   { value: 'CANCELLED', label: 'Cancelled' },
   { value: 'EXPIRED', label: 'Expired' },
@@ -143,14 +155,19 @@ function RequestCard({
           </span>
         </div>
 
-        <span
-          className={
-            `team-request-status ` +
-            `status-${booking.status.toLowerCase()}`
-          }
-        >
-          {getBookingStatusLabel(booking.status)}
-        </span>
+        {(() => {
+          const displayStatus = getBookingDisplayStatus(booking, nowMs)
+          return (
+            <span
+              className={
+                `team-request-status ` +
+                getLifecycleCalendarClass(displayStatus)
+              }
+            >
+              {getLifecycleStatusLabel(displayStatus)}
+            </span>
+          )
+        })()}
       </div>
 
       <div className="team-request-meta">
@@ -180,6 +197,14 @@ function RequestCard({
               {' – '}
               {formatTime(booking.end_time)}
             </strong>
+            {(() => {
+              const lifecycleNote = formatLifecycleTimeSummary(booking)
+              return lifecycleNote ? (
+                <small className="lifecycle-meta-note" style={{ display: 'block', marginTop: 4 }}>
+                  {lifecycleNote}
+                </small>
+              ) : null
+            })()}
             {(booking.original_start_time &&
               booking.original_end_time &&
               (booking.original_start_time !== booking.start_time ||
@@ -510,8 +535,8 @@ function TeamRequestsContent({
   const visibleRequests =
     filter === 'ALL'
       ? requests
-      : requests.filter(
-          (booking) => booking.status === filter,
+      : requests.filter((booking) =>
+          matchesLifecycleFilter(booking, filter),
         )
 
   const isBusy =
@@ -667,9 +692,8 @@ function TeamRequestsContent({
             const count =
               item.value === 'ALL'
                 ? requests.length
-                : requests.filter(
-                    (booking) =>
-                      booking.status === item.value,
+                : requests.filter((booking) =>
+                    matchesLifecycleFilter(booking, item.value),
                   ).length
 
             return (

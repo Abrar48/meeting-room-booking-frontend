@@ -42,6 +42,14 @@ import {
 } from '../../utils/scheduleUtils'
 
 import {
+  formatLifecycleTimeSummary,
+  getBookingDisplayStatus,
+  getLifecycleCalendarClass,
+  getLifecycleStatusLabel,
+  matchesLifecycleFilter,
+} from '../../utils/bookingLifecycle'
+
+import {
   buildQuickBookUrl,
   getQuickBookSelection,
   isValidBookingDate,
@@ -66,6 +74,13 @@ type MemberCalendarItem =
       released_early: boolean
       lifecycle_state: ScheduleBooking['lifecycle_state']
       has_pending_extension: boolean
+      lifecycle_status?: ScheduleBooking['lifecycle_status']
+      actual_start_time?: string | null
+      actual_finish_time?: string | null
+      effective_completion_time?: string | null
+      completion_time_source?: ScheduleBooking['completion_time_source']
+      actual_duration_minutes?: number | null
+      time_saved_minutes?: number | null
     }
   | {
       kind: 'own_team'
@@ -82,6 +97,13 @@ type MemberCalendarItem =
       released_early: boolean
       lifecycle_state: Booking['lifecycle_state']
       has_pending_extension: boolean
+      lifecycle_status?: Booking['lifecycle_status']
+      actual_start_time?: string | null
+      actual_finish_time?: string | null
+      effective_completion_time?: string | null
+      completion_time_source?: Booking['completion_time_source']
+      actual_duration_minutes?: number | null
+      time_saved_minutes?: number | null
     }
 
 const viewOptions: { value: AdminCalendarView; label: string }[] = [
@@ -92,7 +114,11 @@ const viewOptions: { value: AdminCalendarView; label: string }[] = [
 
 const statusOptions: { value: BookingStatusFilter; label: string }[] = [
   { value: 'ALL', label: 'All Statuses' },
-  { value: 'APPROVED', label: 'Confirmed' },
+  { value: 'CONFIRMED', label: 'Confirmed (Upcoming)' },
+  { value: 'IN_PROGRESS', label: 'In Progress' },
+  { value: 'FINISHED', label: 'Finished' },
+  { value: 'EARLY_FINISHED', label: 'Early Finished' },
+  { value: 'NOT_ATTENDED', label: 'Not Attended' },
   { value: 'PENDING', label: 'Pending (My Team)' },
   { value: 'REJECTED', label: 'Rejected (My Team)' },
   { value: 'CANCELLED', label: 'Cancelled (My Team)' },
@@ -133,10 +159,6 @@ function formatPeriodHeading(
     return `${first} – ${last}`
   }
   return monthFormatter.format(new Date(`${selectedDate.slice(0, 7)}-01T00:00:00Z`))
-}
-
-function getStatusDisplay(status: string): string {
-  return status === 'APPROVED' ? 'CONFIRMED' : status
 }
 
 function getItemsForDate(
@@ -241,6 +263,13 @@ export default function RoomSchedulePage() {
       released_early: b.released_early,
       lifecycle_state: b.lifecycle_state,
       has_pending_extension: b.has_pending_extension,
+      lifecycle_status: b.lifecycle_status,
+      actual_start_time: b.actual_start_time,
+      actual_finish_time: b.actual_finish_time,
+      effective_completion_time: b.effective_completion_time,
+      completion_time_source: b.completion_time_source,
+      actual_duration_minutes: b.actual_duration_minutes,
+      time_saved_minutes: b.time_saved_minutes,
     }))
     const own: MemberCalendarItem[] = ownTeamRequests.map((b) => ({
       kind: 'own_team',
@@ -257,9 +286,16 @@ export default function RoomSchedulePage() {
       released_early: b.released_early,
       lifecycle_state: b.lifecycle_state,
       has_pending_extension: Boolean(b.pending_extension),
+      lifecycle_status: b.lifecycle_status,
+      actual_start_time: b.actual_start_time,
+      actual_finish_time: b.actual_finish_time,
+      effective_completion_time: b.effective_completion_time,
+      completion_time_source: b.completion_time_source,
+      actual_duration_minutes: b.actual_duration_minutes,
+      time_saved_minutes: b.time_saved_minutes,
     }))
-    return [...pub, ...own].filter(
-      (item) => statusFilter === 'ALL' || item.status === statusFilter,
+    return [...pub, ...own].filter((item) =>
+      matchesLifecycleFilter(item, statusFilter),
     )
   }, [confirmedBookings, ownTeamRequests, statusFilter])
 
@@ -464,6 +500,22 @@ export default function RoomSchedulePage() {
             Confirmed
           </span>
           <span>
+            <i className="legend-in-progress" />
+            In Progress
+          </span>
+          <span>
+            <i className="legend-finished" />
+            Finished
+          </span>
+          <span>
+            <i className="legend-early-finished" />
+            Early Finished
+          </span>
+          <span>
+            <i className="legend-not-attended" />
+            Not Attended
+          </span>
+          <span>
             <i className="legend-pending" />
             Pending (My Team)
           </span>
@@ -573,13 +625,14 @@ export default function RoomSchedulePage() {
                               const hasConflict =
                                 item.kind === 'own_team' &&
                                 ownPendingConflictIds.has(item.id)
+                              const displayStatus = getBookingDisplayStatus(item)
                               return (
                                 <button
                                   key={`${item.kind}-${item.id}`}
                                   type="button"
                                   className={
                                     'master-calendar-booking ' +
-                                    `status-${item.status.toLowerCase()}` +
+                                    getLifecycleCalendarClass(displayStatus) +
                                     (hasConflict ? ' has-conflict' : '') +
                                     (view === 'month' ? ' is-compact' : '')
                                   }
@@ -595,7 +648,7 @@ export default function RoomSchedulePage() {
                                   <div className="master-event-top">
                                     <span className="master-event-id">#{item.id}</span>
                                     <span className="master-event-status">
-                                      {getStatusDisplay(item.status)}
+                                      {getLifecycleStatusLabel(displayStatus)}
                                     </span>
                                   </div>
 
@@ -726,14 +779,27 @@ export default function RoomSchedulePage() {
                             </strong>
                           </div>
                           <div className="schedule-slot-details">
-                            <span className={`master-status-badge status-${item.status.toLowerCase()}`}>
-                              {getStatusDisplay(item.status)}
-                            </span>
-                            <h3>{item.purpose}</h3>
-                            <p className="schedule-booking-team">
-                              <UsersRound size={16} aria-hidden="true" />
-                              {item.team_name}
-                            </p>
+                            {(() => {
+                              const displayStatus = getBookingDisplayStatus(item)
+                              const lifecycleNote = formatLifecycleTimeSummary(item)
+                              return (
+                                <>
+                                  <span className={`master-status-badge ${getLifecycleCalendarClass(displayStatus)}`}>
+                                    {getLifecycleStatusLabel(displayStatus)}
+                                  </span>
+                                  <h3>{item.purpose}</h3>
+                                  <p className="schedule-booking-team">
+                                    <UsersRound size={16} aria-hidden="true" />
+                                    {item.team_name}
+                                  </p>
+                                  {lifecycleNote && (
+                                    <p className="lifecycle-meta-note">
+                                      {lifecycleNote}
+                                    </p>
+                                  )}
+                                </>
+                              )
+                            })()}
                           </div>
                         </div>
                       ))

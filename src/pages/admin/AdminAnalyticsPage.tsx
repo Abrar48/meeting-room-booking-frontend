@@ -376,6 +376,31 @@ export default function AdminAnalyticsPage() {
                 </div>
               </section>
 
+              {report.lifecycle_distribution && (
+                <section className="analytics-panel">
+                  <h2>Meeting Lifecycle Distribution</h2>
+                  <div className="analytics-bar-list">
+                    {report.lifecycle_distribution.map((item) => {
+                      const confirmedTotal = Math.max(1, s.confirmed_bookings)
+                      return (
+                        <div key={item.status} className="analytics-bar-row">
+                          <span>{item.status.replace('_', ' ')}</span>
+                          <div className="analytics-bar-track">
+                            <div
+                              className="analytics-bar-fill"
+                              style={{
+                                width: `${Math.round((item.count / confirmedTotal) * 100)}%`,
+                              }}
+                            />
+                          </div>
+                          <strong>{item.count}</strong>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </section>
+              )}
+
               <section className="analytics-panel">
                 <h2>Team-Wise Bookings</h2>
                 {report.team_breakdown.length === 0 ? (
