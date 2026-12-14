@@ -2,6 +2,29 @@
 
 A React and TypeScript frontend for the Meeting Room Booking System.
 
+## Live Application & Login Guide
+
+- **Live Application:** [https://meeting-room-booking-9z6j.onrender.com](https://meeting-room-booking-9z6j.onrender.com)
+- **Direct Login Page:** [https://meeting-room-booking-9z6j.onrender.com/login](https://meeting-room-booking-9z6j.onrender.com/login)
+- **Backend API:** [https://meeting-room-booking-api-54mr.onrender.com](https://meeting-room-booking-api-54mr.onrender.com)
+- **Backend Health Check:** [https://meeting-room-booking-api-54mr.onrender.com/api/health/](https://meeting-room-booking-api-54mr.onrender.com/api/health/)
+
+### Login Instructions
+
+- **Administrator:**
+  1. Open the live login page.
+  2. Enter the administrator username and password provided securely.
+  3. Click **Login** — automatically redirects to the **Admin Dashboard** (`/admin/dashboard`) to manage teams, users, bookings, schedules, analytics, and audit logs.
+- **Team Member:**
+  1. Open the same live login page.
+  2. Enter the assigned username and password.
+  3. Click **Login** — automatically redirects to the **Team Member Dashboard** (`/app/dashboard`) to access room schedules, booking requests, team requests, meeting controls, and notifications.
+
+### Employee Account Creation & Profile Logout
+
+- **Internal Provisioning Only:** This is an internal office application; public self-registration is intentionally disabled. An authorized `ADMIN` creates teams and employee accounts in **Teams & Users** (`/admin/users`), assigns the role and team, and securely shares login credentials.
+- **Profile & Logout:** Click your username or **My Profile** in the topbar to view/edit personal details or update your password (**Change Password**). The **Logout** button is located at the bottom-right corner of the **My Profile** page for both `ADMIN` and `TEAM_MEMBER` roles.
+
 ## Technology Stack
 
 - React
@@ -176,12 +199,12 @@ Backend authentication and authorization remain authoritative.
 | `/admin/audit-logs` | `ADMIN` | Read-only Audit Logs with filters, correlation/reschedule actions, & pagination |
 | `/admin/analytics` | `ADMIN` | Lazy-loaded Analytics & Reports, Office Hours Policy, Email Outbox Status, & CSV/XLSX/PDF exports |
 | `/admin/users` | `ADMIN` | Teams & Users directory, Create/Edit/Activate/Deactivate |
-| `/admin/profile` | `ADMIN` | Personal info update & Change Password |
-| `/app/dashboard` | `TEAM_MEMBER` | Member dashboard, live Current Meeting countdown, authoritative extension decision feedback (7s pending / 30s idle poll + focus revalidation), Start/Finish Early, and Extend Meeting workflow |
-| `/app/schedule` | `TEAM_MEMBER` | Advanced Member Meeting Room Calendar (Day/Week/Month views in `Asia/Dhaka`, status filters incl. `EXPIRED` & `AWAITING_RESCHEDULE`, Quick Book on available future slots, own-team requests + public confirmed schedule) |
+| `/admin/profile` | `ADMIN` | Personal info update, Change Password, & Logout (bottom-right) |
+| `/app/dashboard` | `TEAM_MEMBER` | Member dashboard, live Current Meeting countdown, authoritative extension decision feedback (7s pending / 30s idle poll + focus revalidation), unrestricted conflict-aware Start Early / Start Meeting / Finish Early, and Extend Meeting workflow |
+| `/app/schedule` | `TEAM_MEMBER` | Advanced Member Meeting Room Calendar (Day/Week/Month views in `Asia/Dhaka`, lifecycle status badges & filters `CONFIRMED`/`IN PROGRESS`/`FINISHED`/`EARLY FINISHED`/`NOT ATTENDED` plus `EXPIRED` & `AWAITING_RESCHEDULE`, Quick Book on available future slots, own-team requests + public confirmed schedule) |
 | `/app/new-request` | `TEAM_MEMBER` | New booking request form |
-| `/app/my-requests` | `TEAM_MEMBER` | Team requests, own pending cancellation, & Request/Modify/Withdraw Reschedule workflows |
-| `/app/profile` | `TEAM_MEMBER` | Personal info update & Change Password |
+| `/app/my-requests` | `TEAM_MEMBER` | Team requests, lifecycle status & actual time tracking summaries, own pending cancellation, & Request/Modify/Withdraw Reschedule workflows |
+| `/app/profile` | `TEAM_MEMBER` | Personal info update, Change Password, & Logout (bottom-right) |
 | `/403` | Authenticated | Access Forbidden page |
 | `*` | Any | 404 Not Found page |
 
@@ -215,7 +238,13 @@ npm run build
 - **Environment Variable**: `VITE_API_URL=https://meeting-room-booking-api-54mr.onrender.com/api` (include `/api` without a trailing slash; Axios appends resource paths like `/auth/login/` cleanly).
 - **SPA Rewrite Rule** (Render **Redirects/Rewrites**): Source `/*` -> Destination `/index.html` -> Action `Rewrite` (required for nested React Router paths and browser refreshes).
 
-## Troubleshooting & Handover Notes
+## Meeting Lifecycle Statuses, Actual Time Tracking & Smart Early Start
 
+- **Consistent Lifecycle Statuses:** Approved bookings display `CONFIRMED`, `IN PROGRESS`, `FINISHED`, `EARLY FINISHED`, or `NOT ATTENDED` across schedules, booking lists, details, analytics, and `CurrentMeetingCard` (via shared `src/utils/bookingLifecycle.ts`), with actual start/finish timestamps, early-start duration, and early-finish minutes saved.
+- **Unrestricted Smart Early Start:** `CurrentMeetingCard` displays **Start Early** whenever the room's full interval through scheduled end is conflict-free (with no arbitrary time limit) or shows a safe conflict explanation when disabled, immediately updating room occupancy and countdown on start.
+
+## Troubleshooting & Handover Notes & Staging Limitations
+
+- **Render Free Backend Cold-Start Delay:** On Render Free tiers, the backend wakes after ~15 minutes of inactivity, causing a brief delay on the first request.
+- **Scheduler & Email Staging Limitations:** Automatic Render Cron scheduling is pending approval; production email delivery is pending a verified Resend sender domain, and staging uses restricted recipient/sender rules.
 - If API calls fail with CORS or 404 after deploying, verify `VITE_API_URL` ends with `/api` and backend `CORS_ALLOWED_ORIGINS` matches the exact frontend HTTPS origin.
-- On Render Free backend tiers, the initial request after ~15 minutes of inactivity may take extra seconds while the API service wakes up.
