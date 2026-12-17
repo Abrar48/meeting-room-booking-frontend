@@ -34,13 +34,20 @@ apiClient.interceptors.request.use((config) => {
   }
 
   const loginPath = new URL('auth/login/', baseUrl).pathname
-  const isLoginRequest = requestUrl.pathname === loginPath
+  const publicAvailabilityPath = new URL(
+    'public/room-availability/',
+    baseUrl,
+  ).pathname
+  const isAnonymousEndpoint =
+    requestUrl.pathname === loginPath ||
+    requestUrl.pathname === publicAvailabilityPath ||
+    requestUrl.pathname === publicAvailabilityPath.replace(/\/$/, '')
 
   const token = tokenStorage.getAccessToken()
 
   config.headers.delete('Authorization')
 
-  if (token && !isLoginRequest) {
+  if (token && !isAnonymousEndpoint) {
     config.headers.set('Authorization', `Bearer ${token}`)
   }
 

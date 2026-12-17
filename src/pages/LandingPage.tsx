@@ -23,6 +23,7 @@ import {
 
 import { useAuth } from '../hooks/useAuth'
 import { getDashboardPath, ROUTES } from '../routes/routePaths'
+import { LiveRoomScheduleCard } from '../components/landing/LiveRoomScheduleCard'
 import '../styles/landing.css'
 
 const FEATURES = [
@@ -104,37 +105,6 @@ const STEPS = [
     title: 'Start, manage and complete the confirmed meeting',
     description:
       'Start early when the room is free, request extensions if needed, or finish early to release the room cleanly.',
-  },
-] as const
-
-const SAMPLE_SLOTS = [
-  {
-    title: 'Product Planning Sync',
-    meta: 'Sample Team A · 10:00 AM – 11:00 AM',
-    badge: 'IN PROGRESS',
-    badgeClass: 'is-progress',
-    active: true,
-  },
-  {
-    title: 'Client Architecture Review',
-    meta: 'Sample Team B · 08:30 AM – 09:15 AM',
-    badge: 'EARLY FINISHED · 15m saved',
-    badgeClass: 'is-early',
-    active: false,
-  },
-  {
-    title: 'Weekly Operations Standup',
-    meta: 'Sample Team C · 02:00 PM – 03:00 PM',
-    badge: 'CONFIRMED',
-    badgeClass: 'is-confirmed',
-    active: false,
-  },
-  {
-    title: '11:00 AM – 02:00 PM Open Window',
-    meta: 'Available for Quick Book or Smart Early Start',
-    badge: 'OPEN SLOT',
-    badgeClass: 'is-open',
-    active: false,
   },
 ] as const
 
@@ -348,41 +318,15 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="landing-preview-wrap" aria-hidden="true">
-              <div className="landing-preview-card">
-                <div className="landing-preview-topbar">
-                  <div className="landing-preview-heading">
-                    <strong>Illustrative Schedule Preview</strong>
-                    <span>Sample office day · Fictional data</span>
-                  </div>
-                  <span className="landing-preview-pill">
-                    <span className="landing-preview-dot" />
-                    LIVE LIFECYCLE
-                  </span>
-                </div>
-
-                <div className="landing-preview-list">
-                  {SAMPLE_SLOTS.map((slot) => (
-                    <div
-                      key={slot.title}
-                      className={`landing-slot-card ${slot.active ? 'is-active' : ''}`}
-                    >
-                      <div className="landing-slot-info">
-                        <strong>{slot.title}</strong>
-                        <span>{slot.meta}</span>
-                      </div>
-                      <span className={`landing-slot-badge ${slot.badgeClass}`}>
-                        {slot.badge}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="landing-preview-footer">
-                  <span>Active Meeting Countdown (Sample)</span>
-                  <span className="landing-preview-timer">00:42:15</span>
-                </div>
-              </div>
+            <div className="landing-preview-wrap">
+              <LiveRoomScheduleCard
+                workspacePath={workspacePath}
+                actionLabel={
+                  isAuthenticated && role
+                    ? 'Open Workspace to Book'
+                    : 'Sign In to Book'
+                }
+              />
             </div>
           </div>
         </section>
