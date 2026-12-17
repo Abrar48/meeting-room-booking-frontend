@@ -52,7 +52,6 @@
 .schedule-slot .quick-book-slot:hover:not(:disabled) {
   border-color: var(--color-available);
   background-color: #d1fae5;
-  box-shadow: 0 4px 14px rgba(22, 134, 92, 0.12);
 }
 
 .quick-book-slot-main {

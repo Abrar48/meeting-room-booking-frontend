@@ -38,22 +38,23 @@
   /* Shadows */
   --shadow-card: 0 4px 20px rgba(36, 36, 38, 0.06);
 
-  /* Shared Button Micro-Interactions (matching Landing Page) */
+  /* Shared Button Micro-Interactions */
   --btn-transition:
-    transform 0.18s ease,
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease,
-    box-shadow 0.18s ease,
-    opacity 0.18s ease;
-  --btn-hover-lift: translateY(-1px);
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+  --btn-hover-lift: translateY(-3px);
+  --btn-hover-lift-compact: translateY(-1px);
   --btn-active-press: translateY(1px);
-  --btn-hover-shadow: 0 8px 18px rgba(36, 36, 38, 0.12);
-  --btn-hover-shadow-primary: 0 10px 22px rgba(216, 27, 96, 0.28);
-  --btn-hover-shadow-blue: 0 10px 22px rgba(37, 99, 235, 0.26);
-  --btn-hover-shadow-success: 0 8px 18px rgba(22, 134, 92, 0.24);
-  --btn-hover-shadow-danger: 0 8px 18px rgba(220, 38, 38, 0.24);
-  --btn-hover-shadow-subtle: 0 4px 10px rgba(36, 36, 38, 0.08);
+  --btn-hover-shadow: 0 10px 22px rgba(36, 36, 38, 0.14), 0 4px 10px rgba(36, 36, 38, 0.08);
+  --btn-hover-shadow-primary: 0 12px 26px rgba(216, 27, 96, 0.32), 0 4px 10px rgba(216, 27, 96, 0.18);
+  --btn-hover-shadow-blue: 0 12px 26px rgba(37, 99, 235, 0.28), 0 4px 10px rgba(37, 99, 235, 0.16);
+  --btn-hover-shadow-success: 0 10px 22px rgba(22, 134, 92, 0.28), 0 4px 10px rgba(22, 134, 92, 0.16);
+  --btn-hover-shadow-danger: 0 10px 22px rgba(220, 38, 38, 0.28), 0 4px 10px rgba(220, 38, 38, 0.16);
+  --btn-hover-shadow-subtle: 0 4px 10px rgba(36, 36, 38, 0.1);
 
   /* Layout dimensions */
   --sidebar-width: 260px;
@@ -193,8 +194,8 @@ button,
     box-shadow 150ms ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  button:not(:disabled):not([aria-disabled='true']):not(.landing-btn):not(.landing-mobile-toggle):not(.notif-item-button):not(.master-calendar-booking):not(.login-password-toggle):not(.profile-eye-button):not(.user-collapse-button):not(.user-icon-button):not(.notif-bell-button):not(.bookings-icon-button):not(.audit-icon-button):not(.users-icon-button):not(.master-icon-button):hover,
+@media (any-hover: hover) {
+  button:not(:disabled):where(:not([aria-disabled='true']):not(.landing-btn):not(.landing-mobile-toggle):not(.notif-item-button):not(.master-calendar-booking):not(.login-password-toggle):not(.profile-eye-button):not(.user-collapse-button):not(.user-icon-button):not(.notif-bell-button):not(.bookings-icon-button):not(.audit-icon-button):not(.users-icon-button):not(.master-icon-button):not(.bookings-view-button):not(.bookings-reassign-button):not(.audit-view-button):not(.users-row-btn)):hover,
   .pending-button:not(:disabled):hover,
   .primary-button:not(.landing-btn):not(:disabled):hover,
   .secondary-button:not(:disabled):hover,
@@ -217,7 +218,8 @@ button,
   .audit-primary-button:not(:disabled):hover,
   .profile-primary-button:not(:disabled):hover,
   .team-requests-primary-button:hover,
-  .master-button.is-primary:not(:disabled):hover {
+  .master-button.is-primary:not(:disabled):hover,
+  .user-logout-button:not(:disabled):hover {
     box-shadow: var(--btn-hover-shadow-primary);
   }
 
@@ -238,34 +240,34 @@ button,
   .bookings-cancel-button:not(:disabled):hover,
   .bookings-danger-button:not(:disabled):hover,
   .users-danger-button:not(:disabled):hover,
-  .team-request-cancel-button:not(:disabled):hover,
-  .user-logout-button:not(:disabled):hover {
+  .team-request-cancel-button:not(:disabled):hover {
     box-shadow: var(--btn-hover-shadow-danger);
   }
 
-  /* Compact table, toolbar & icon controls */
+  /* Compact table, toolbar, segmented & icon controls (subtle 1px lift) */
   .bookings-view-button:not(:disabled):hover,
   .bookings-reassign-button:not(:disabled):hover,
   .audit-view-button:not(:disabled):hover,
   .users-row-btn:not(:disabled):hover,
+  div.master-view-switch > button:not(:disabled):hover,
   .master-icon-button:not(:disabled):hover,
   .bookings-icon-button:not(:disabled):hover,
   .audit-icon-button:not(:disabled):hover,
   .users-icon-button:not(:disabled):hover,
   .user-icon-button:not(:disabled):hover,
   .notif-bell-button:not(:disabled):hover {
-    transform: var(--btn-hover-lift);
+    transform: var(--btn-hover-lift-compact);
     box-shadow: var(--btn-hover-shadow-subtle);
   }
 
   .login-password-toggle:not(:disabled):hover,
   .profile-eye-button:not(:disabled):hover,
   .user-collapse-button:not(:disabled):hover {
-    transform: var(--btn-hover-lift);
+    transform: var(--btn-hover-lift-compact);
   }
 }
 
-button:not(:disabled):not([aria-disabled='true']):not(.landing-btn):not(.landing-mobile-toggle):not(.notif-item-button):not(.master-calendar-booking):active,
+button:not(:disabled):where(:not([aria-disabled='true']):not(.landing-btn):not(.landing-mobile-toggle):not(.notif-item-button):not(.master-calendar-booking)):active,
 .pending-button:not(:disabled):active,
 .primary-button:not(.landing-btn):not(:disabled):active,
 .secondary-button:not(:disabled):active,
