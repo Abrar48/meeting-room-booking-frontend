@@ -46,10 +46,7 @@
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+  transition: var(--btn-transition);
 }
 
 .schedule-slot .quick-book-slot:hover:not(:disabled) {

@@ -56,9 +56,7 @@
   line-height: 1.5;
   text-decoration: none;
   cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease;
+  transition: var(--btn-transition);
 }
 
 .team-requests-primary-button {

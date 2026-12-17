@@ -247,7 +247,7 @@
   font-weight: 600;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: background-color 0.15s ease, opacity 0.15s ease;
+  transition: var(--btn-transition);
 }
 
 .cm-btn:disabled {
