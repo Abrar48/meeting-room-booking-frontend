@@ -210,6 +210,15 @@ export default function LandingPage() {
           </nav>
 
           <div className="landing-header-actions">
+            {!isLoading && !isAuthenticated && (
+              <Link
+                to={ROUTES.REGISTER}
+                className="landing-btn landing-btn-secondary landing-header-cta-desktop"
+              >
+                Create Account
+              </Link>
+            )}
+
             <Link
               to={workspacePath}
               className="landing-btn landing-btn-primary landing-header-cta-desktop"
@@ -265,6 +274,15 @@ export default function LandingPage() {
             {isLoading ? 'Sign In' : primaryCtaLabel}
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
+          {!isLoading && !isAuthenticated && (
+            <Link
+              to={ROUTES.REGISTER}
+              className="landing-btn landing-btn-secondary"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Create Account
+            </Link>
+          )}
         </nav>
       </header>
 
@@ -296,6 +314,15 @@ export default function LandingPage() {
                   {isLoading ? 'Access Workspace' : heroPrimaryLabel}
                   <ArrowRight size={17} aria-hidden="true" />
                 </Link>
+
+                {!isLoading && !isAuthenticated && (
+                  <Link
+                    to={ROUTES.REGISTER}
+                    className="landing-btn landing-btn-secondary"
+                  >
+                    Create Account
+                  </Link>
+                )}
 
                 <a
                   href="#features"

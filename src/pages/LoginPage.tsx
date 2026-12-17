@@ -33,7 +33,7 @@ import {
 
 import { loginSchema } from '../schemas/loginSchema'
 import type { LoginFormValues } from '../schemas/loginSchema'
-import { getDashboardPath } from '../routes/routePaths'
+import { ROUTES, getDashboardPath } from '../routes/routePaths'
 
 import './LoginPage.css'
 
@@ -523,6 +523,13 @@ export default function LoginPage() {
 
             <span>Secure account access</span>
           </div>
+
+          <p className="login-help-text">
+            New employee?{' '}
+            <Link to={ROUTES.REGISTER} className="login-register-link">
+              Create Account
+            </Link>
+          </p>
 
           <p className="login-help-text">
             Need help accessing your account?

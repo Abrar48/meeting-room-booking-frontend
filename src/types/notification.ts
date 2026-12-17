@@ -21,6 +21,9 @@ export type NotificationType =
   | 'BOOKING_DIRECT_RESCHEDULED'
   | 'BOOKING_POSTPONED'
   | 'AWAITING_RESCHEDULE_ASSIGNED'
+  | 'REGISTRATION_SUBMITTED'
+  | 'REGISTRATION_APPROVED'
+  | 'REGISTRATION_REJECTED'
 
 export interface AppNotification {
   id: number
@@ -28,6 +31,7 @@ export interface AppNotification {
   title: string
   message: string
   booking_id: number | null
+  registration_request_id: number | null
   is_read: boolean
   created_at: string
   read_at: string | null

@@ -450,3 +450,13 @@
     transition: none;
   }
 }
+
+.login-register-link {
+  color: #d81b60;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login-register-link:hover {
+  text-decoration: underline;
+}

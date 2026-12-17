@@ -14,6 +14,9 @@ import {
   CheckCheck,
   CheckCircle2,
   LoaderCircle,
+  UserCheck,
+  UserPlus,
+  UserX,
   XCircle,
 } from 'lucide-react'
 
@@ -65,6 +68,27 @@ function NotificationTypeIcon({
             size={16}
             aria-hidden="true"
           />
+        </span>
+      )
+
+    case 'REGISTRATION_SUBMITTED':
+      return (
+        <span className="notif-item-icon is-submitted">
+          <UserPlus size={16} aria-hidden="true" />
+        </span>
+      )
+
+    case 'REGISTRATION_APPROVED':
+      return (
+        <span className="notif-item-icon is-approved">
+          <UserCheck size={16} aria-hidden="true" />
+        </span>
+      )
+
+    case 'REGISTRATION_REJECTED':
+      return (
+        <span className="notif-item-icon is-rejected">
+          <UserX size={16} aria-hidden="true" />
         </span>
       )
 
@@ -297,10 +321,18 @@ export default function NotificationBell() {
     notification: AppNotification,
   ): string {
     if (role === 'ADMIN') {
+      if (notification.notification_type === 'REGISTRATION_SUBMITTED') {
+        return notification.registration_request_id
+          ? `${ROUTES.ADMIN_REGISTRATION_REQUESTS}?request=${notification.registration_request_id}`
+          : ROUTES.ADMIN_REGISTRATION_REQUESTS
+      }
       return notification.notification_type ===
         'BOOKING_SUBMITTED'
         ? ROUTES.ADMIN_PENDING_QUEUE
         : ROUTES.ADMIN_BOOKINGS
+    }
+    if (notification.notification_type === 'REGISTRATION_APPROVED') {
+      return ROUTES.MEMBER_DASHBOARD
     }
     return ROUTES.MY_TEAM_REQUESTS
   }

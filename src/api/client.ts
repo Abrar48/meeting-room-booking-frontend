@@ -34,12 +34,18 @@ apiClient.interceptors.request.use((config) => {
   }
 
   const loginPath = new URL('auth/login/', baseUrl).pathname
+  const registerPath = new URL('auth/register/', baseUrl).pathname
+  const regTeamsPath = new URL('auth/registration-teams/', baseUrl).pathname
   const publicAvailabilityPath = new URL(
     'public/room-availability/',
     baseUrl,
   ).pathname
   const isAnonymousEndpoint =
     requestUrl.pathname === loginPath ||
+    requestUrl.pathname === registerPath ||
+    requestUrl.pathname === registerPath.replace(/\/$/, '') ||
+    requestUrl.pathname === regTeamsPath ||
+    requestUrl.pathname === regTeamsPath.replace(/\/$/, '') ||
     requestUrl.pathname === publicAvailabilityPath ||
     requestUrl.pathname === publicAvailabilityPath.replace(/\/$/, '')
 

@@ -3,10 +3,12 @@ import type { UserRole } from '../types/auth'
 export const ROUTES = {
   ROOT: '/',
   LOGIN: '/login',
+  REGISTER: '/register',
 
   ADMIN_PANEL: '/admin',
   ADMIN_DASHBOARD: '/admin/dashboard',
   ADMIN_PENDING_QUEUE: '/admin/pending-queue',
+  ADMIN_REGISTRATION_REQUESTS: '/admin/registration-requests',
   ADMIN_SCHEDULE: '/admin/schedule',
   ADMIN_BOOKINGS: '/admin/bookings',
   ADMIN_AUDIT_LOGS: '/admin/audit-logs',

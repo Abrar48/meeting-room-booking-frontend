@@ -204,8 +204,23 @@ export function getAuthErrorMessage(
     case 401:
       return 'Invalid username or password. Please try again.'
 
-    case 403:
+    case 403: {
+      const payload = error.response.data as
+        | {
+            message?: unknown
+            data?: { registration_status?: unknown }
+          }
+        | undefined
+      const regStatus = payload?.data?.registration_status
+      if (
+        (regStatus === 'PENDING' || regStatus === 'REJECTED') &&
+        typeof payload?.message === 'string' &&
+        payload.message.trim()
+      ) {
+        return payload.message.trim()
+      }
       return 'Unable to sign in. Please contact your administrator.'
+    }
 
     case 429: {
       const retryAfter = getRetryAfterSeconds(error)

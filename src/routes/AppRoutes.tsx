@@ -21,6 +21,7 @@ import '../styles/route-pages.css'
 const LandingPage = lazyWithRetry(() => import('../pages/LandingPage'), 'LandingPage')
 const HomePage = lazyWithRetry(() => import('../pages/HomePage'), 'HomePage')
 const LoginPage = lazyWithRetry(() => import('../pages/LoginPage'), 'LoginPage')
+const RegisterPage = lazyWithRetry(() => import('../pages/RegisterPage'), 'RegisterPage')
 const NotFoundPage = lazyWithRetry(() => import('../pages/NotFoundPage'), 'NotFoundPage')
 const ForbiddenPage = lazyWithRetry(() => import('../pages/ForbiddenPage'), 'ForbiddenPage')
 
@@ -33,6 +34,10 @@ const AdminAnalyticsPage = lazyWithRetry(() => import('../pages/admin/AdminAnaly
 const AdminBookingsPage = lazyWithRetry(() => import('../pages/admin/AdminBookingsPage'), 'AdminBookingsPage')
 const AdminSchedulePage = lazyWithRetry(() => import('../pages/admin/AdminSchedulePage'), 'AdminSchedulePage')
 const AdminUsersPage = lazyWithRetry(() => import('../pages/admin/AdminUsersPage'), 'AdminUsersPage')
+const AdminRegistrationRequestsPage = lazyWithRetry(
+  () => import('../pages/admin/AdminRegistrationRequestsPage'),
+  'AdminRegistrationRequestsPage',
+)
 const PendingQueuePage = lazyWithRetry(() => import('../pages/admin/PendingQueuePage'), 'PendingQueuePage')
 
 const MemberDashboard = lazyWithRetry(() => import('../pages/member/MemberDashboard'), 'MemberDashboard')
@@ -57,6 +62,10 @@ export default function AppRoutes() {
         <Route
           path={ROUTES.LOGIN}
           element={<LoginPage />}
+        />
+        <Route
+          path={ROUTES.REGISTER}
+          element={<RegisterPage />}
         />
       </Route>
 
@@ -99,6 +108,11 @@ export default function AppRoutes() {
               element={
                 <PendingQueuePage />
               }
+            />
+
+            <Route
+              path="registration-requests"
+              element={<AdminRegistrationRequestsPage />}
             />
 
             <Route

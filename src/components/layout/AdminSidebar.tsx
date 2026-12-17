@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import {
   BarChart3,
   CalendarDays,
@@ -8,12 +9,17 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ShieldCheck,
+  UserPlus,
   UsersRound,
   X,
 } from 'lucide-react'
 
 import { Link, NavLink } from 'react-router'
 
+import {
+  REGISTRATION_COUNT_UPDATED_EVENT,
+  registrationApi,
+} from '../../api/registration'
 import { ROUTES } from '../../routes/routePaths'
 
 interface AdminSidebarProps {
@@ -59,6 +65,11 @@ const navigationItems = [
     path: ROUTES.ADMIN_USERS,
     icon: UsersRound,
   },
+  {
+    label: 'Registration Requests',
+    path: ROUTES.ADMIN_REGISTRATION_REQUESTS,
+    icon: UserPlus,
+  },
 ]
 
 export default function AdminSidebar({
@@ -67,6 +78,36 @@ export default function AdminSidebar({
   onToggleCollapse,
   onCloseMobile,
 }: AdminSidebarProps) {
+  const [pendingRegCount, setPendingRegCount] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    const fetchCount = async () => {
+      try {
+        const res = await registrationApi.adminListRequests({
+          status: 'PENDING',
+          limit: 1,
+        })
+        if (active) {
+          setPendingRegCount(res.counts.pending)
+        }
+      } catch {
+        // Keep existing badge count on transient errors
+      }
+    }
+
+    void fetchCount()
+    const timer = window.setInterval(() => void fetchCount(), 30_000)
+    const onUpdated = () => void fetchCount()
+    window.addEventListener(REGISTRATION_COUNT_UPDATED_EVENT, onUpdated)
+
+    return () => {
+      active = false
+      window.clearInterval(timer)
+      window.removeEventListener(REGISTRATION_COUNT_UPDATED_EVENT, onUpdated)
+    }
+  }, [])
+
   const sidebarClassName = [
     'user-sidebar',
     'admin-sidebar',
@@ -148,6 +189,30 @@ export default function AdminSidebar({
                 <span className="user-nav-label">
                   {item.label}
                 </span>
+
+                {item.path === ROUTES.ADMIN_REGISTRATION_REQUESTS &&
+                  pendingRegCount > 0 && (
+                    <span
+                      className="reg-sidebar-badge"
+                      aria-label={`${pendingRegCount} pending registration requests`}
+                      style={{
+                        marginLeft: 'auto',
+                        minWidth: 20,
+                        height: 20,
+                        padding: '0 6px',
+                        borderRadius: 999,
+                        background: '#e11d74',
+                        color: '#ffffff',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      {pendingRegCount}
+                    </span>
+                  )}
               </NavLink>
             )
           })}

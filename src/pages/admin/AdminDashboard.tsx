@@ -13,6 +13,7 @@ import {
   LoaderCircle,
   RefreshCw,
   ShieldCheck,
+  UserPlus,
   UsersRound,
   XCircle,
 } from 'lucide-react'
@@ -65,6 +66,13 @@ const managementModules = [
       'Manage workspace teams and account access.',
     path: ROUTES.ADMIN_TEAMS_USERS,
     icon: UsersRound,
+  },
+  {
+    title: 'Registration Requests',
+    description:
+      'Review and approve pending employee self-registrations.',
+    path: ROUTES.ADMIN_REGISTRATION_REQUESTS,
+    icon: UserPlus,
   },
 ]
 
