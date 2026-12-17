@@ -9,7 +9,6 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
-  CheckCircle2,
   Clock3,
   Eye,
   EyeOff,
@@ -18,6 +17,7 @@ import {
   Mail,
   RefreshCw,
   ShieldCheck,
+  UserPlus,
   UserRound,
   UsersRound,
 } from 'lucide-react'
@@ -37,7 +37,6 @@ import type {
   RegistrationTeam,
 } from '../types/registration'
 
-import './LoginPage.css'
 import './RegisterPage.css'
 
 const registerSchema = z
@@ -61,9 +60,7 @@ const registerSchema = z
       .trim()
       .min(1, 'Email address is required.')
       .email('Please enter a valid email address.'),
-    team_id: z
-      .string()
-      .min(1, 'Please select your team.'),
+    team_id: z.string().min(1, 'Please select your team.'),
     password: z
       .string()
       .min(8, 'Password must be at least 8 characters long.'),
@@ -77,12 +74,6 @@ const registerSchema = z
   })
 
 type RegisterFormValues = z.infer<typeof registerSchema>
-
-const brandHighlights = [
-  'Administrator-reviewed account access',
-  'Team-scoped room booking requests',
-  'Real-time status & approval updates',
-]
 
 export default function RegisterPage() {
   const [teams, setTeams] = useState<RegistrationTeam[]>([])
@@ -248,66 +239,53 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="login-page">
-      <aside
-        className="login-brand-panel"
-        aria-label="Workspace information"
-      >
-        <div className="login-brand-inner">
-          <div className="login-logo-row">
-            <span className="login-logo-badge" aria-hidden="true">
-              <CalendarDays size={26} />
-            </span>
+    <div className="register-page">
+      <div className="register-bg-glow" aria-hidden="true" />
 
-            <div>
-              <p className="login-logo-kicker">MEETING ROOM</p>
-              <p className="login-logo-sub">Workspace Access</p>
-            </div>
-          </div>
+      <header className="register-header">
+        <Link to={ROUTES.ROOT} className="register-brand">
+          <span className="register-brand-icon" aria-hidden="true">
+            <CalendarDays size={22} />
+          </span>
+          <span className="register-brand-text">
+            <span className="register-brand-title">Meeting Room</span>
+            <span className="register-brand-sub">Booking System</span>
+          </span>
+        </Link>
 
-          <h1 className="login-brand-title">
-            Request your team workspace account.
-          </h1>
+        <Link to={ROUTES.ROOT} className="register-back-link">
+          <ArrowLeft size={15} aria-hidden="true" />
+          Back to Home
+        </Link>
+      </header>
 
-          <p className="login-brand-description">
-            Register with your employee details and team assignment. An
-            administrator will review and activate your account.
-          </p>
-
-          <ul className="login-feature-list">
-            {brandHighlights.map((item) => (
-              <li key={item} className="login-feature-item">
-                <CheckCircle2 size={18} aria-hidden="true" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </aside>
-
-      <section
-        className="login-form-panel"
-        aria-label="Registration form"
-      >
-        <div className="login-card">
-          <Link to={ROUTES.ROOT} className="login-home-link">
-            <ArrowLeft size={15} aria-hidden="true" />
-            Back to Home
-          </Link>
-
+      <main className="register-main">
+        <section
+          className="register-card"
+          aria-label={
+            submittedResult
+              ? 'Registration confirmation'
+              : 'Account registration form'
+          }
+        >
           {submittedResult ? (
             <div
               className="register-pending-card"
               role="status"
               aria-live="polite"
             >
-              <span className="register-pending-icon" aria-hidden="true">
-                <Clock3 size={26} />
-              </span>
+              <div className="register-pending-top">
+                <span className="register-pending-icon" aria-hidden="true">
+                  <Clock3 size={25} />
+                </span>
+                <span className="register-status-pill">
+                  PENDING APPROVAL
+                </span>
+              </div>
 
               <div>
-                <h2 className="login-title">Registration Submitted</h2>
-                <p className="login-subtitle">
+                <h1 className="register-title">Registration Submitted</h1>
+                <p className="register-subtitle">
                   Your registration request has been submitted
                   successfully. Please wait for an administrator to
                   review and approve your account.
@@ -333,42 +311,37 @@ export default function RegisterPage() {
                 </div>
                 <div className="register-summary-row">
                   <span>Status</span>
-                  <span className="register-status-pill">
-                    {submittedResult.status}
-                  </span>
+                  <strong>{submittedResult.status}</strong>
                 </div>
               </div>
 
               <div className="register-pending-actions">
-                <Link
-                  to={ROUTES.LOGIN}
-                  className="login-submit-button"
-                  style={{ textDecoration: 'none' }}
-                >
+                <Link to={ROUTES.LOGIN} className="register-submit-btn">
                   Back to Sign In
-                  <ArrowRight size={18} aria-hidden="true" />
+                  <ArrowRight size={17} aria-hidden="true" />
                 </Link>
 
-                <Link
-                  to={ROUTES.ROOT}
-                  className="register-secondary-link"
-                >
-                  Return to Landing Page
+                <Link to={ROUTES.ROOT} className="register-secondary-link">
+                  Return to Home
                 </Link>
               </div>
             </div>
           ) : (
             <>
-              <div className="login-card-header">
-                <h2 className="login-title">Create Account</h2>
-                <p className="login-subtitle">
-                  Submit your employee details for administrator approval
+              <div className="register-card-header">
+                <span className="register-card-icon" aria-hidden="true">
+                  <UserPlus size={22} />
+                </span>
+                <h1 className="register-title">Create Your Account</h1>
+                <p className="register-subtitle">
+                  Register with your employee details and select your team
+                  to request workspace access.
                 </p>
               </div>
 
               {formBannerError && (
                 <div
-                  className="login-error-banner"
+                  className="register-error-banner"
                   role="alert"
                   aria-live="polite"
                 >
@@ -378,21 +351,22 @@ export default function RegisterPage() {
               )}
 
               <form
-                className="login-form"
+                className="register-form"
                 onSubmit={handleSubmit(onSubmit)}
                 noValidate
               >
-                <div className="login-field">
-                  <label
-                    htmlFor="reg-full-name"
-                    className="login-label"
-                  >
+                <div className="register-field">
+                  <label htmlFor="reg-full-name" className="register-label">
                     Full Name
                   </label>
-                  <div className="login-input-wrapper">
+                  <div
+                    className={`register-input-wrapper ${
+                      errors.full_name ? 'has-error' : ''
+                    }`}
+                  >
                     <UserRound
                       size={18}
-                      className="login-input-icon"
+                      className="register-input-icon"
                       aria-hidden="true"
                     />
                     <input
@@ -400,29 +374,30 @@ export default function RegisterPage() {
                       type="text"
                       autoComplete="name"
                       placeholder="e.g. Ayesha Rahman"
-                      className="login-input"
+                      className="register-input"
                       aria-invalid={Boolean(errors.full_name)}
                       {...register('full_name')}
                     />
                   </div>
                   {errors.full_name && (
-                    <p className="login-field-error" role="alert">
+                    <p className="register-field-error" role="alert">
                       {errors.full_name.message}
                     </p>
                   )}
                 </div>
 
-                <div className="login-field">
-                  <label
-                    htmlFor="reg-username"
-                    className="login-label"
-                  >
+                <div className="register-field">
+                  <label htmlFor="reg-username" className="register-label">
                     Username
                   </label>
-                  <div className="login-input-wrapper">
+                  <div
+                    className={`register-input-wrapper ${
+                      errors.username ? 'has-error' : ''
+                    }`}
+                  >
                     <UserRound
                       size={18}
-                      className="login-input-icon"
+                      className="register-input-icon"
                       aria-hidden="true"
                     />
                     <input
@@ -430,26 +405,30 @@ export default function RegisterPage() {
                       type="text"
                       autoComplete="username"
                       placeholder="e.g. ayesha.rahman"
-                      className="login-input"
+                      className="register-input"
                       aria-invalid={Boolean(errors.username)}
                       {...register('username')}
                     />
                   </div>
                   {errors.username && (
-                    <p className="login-field-error" role="alert">
+                    <p className="register-field-error" role="alert">
                       {errors.username.message}
                     </p>
                   )}
                 </div>
 
-                <div className="login-field">
-                  <label htmlFor="reg-email" className="login-label">
+                <div className="register-field">
+                  <label htmlFor="reg-email" className="register-label">
                     Email Address
                   </label>
-                  <div className="login-input-wrapper">
+                  <div
+                    className={`register-input-wrapper ${
+                      errors.email ? 'has-error' : ''
+                    }`}
+                  >
                     <Mail
                       size={18}
-                      className="login-input-icon"
+                      className="register-input-icon"
                       aria-hidden="true"
                     />
                     <input
@@ -457,31 +436,35 @@ export default function RegisterPage() {
                       type="email"
                       autoComplete="email"
                       placeholder="e.g. ayesha@company.com"
-                      className="login-input"
+                      className="register-input"
                       aria-invalid={Boolean(errors.email)}
                       {...register('email')}
                     />
                   </div>
                   {errors.email && (
-                    <p className="login-field-error" role="alert">
+                    <p className="register-field-error" role="alert">
                       {errors.email.message}
                     </p>
                   )}
                 </div>
 
-                <div className="login-field">
-                  <label htmlFor="reg-team" className="login-label">
+                <div className="register-field">
+                  <label htmlFor="reg-team" className="register-label">
                     Select Your Team
                   </label>
-                  <div className="login-input-wrapper register-select-wrapper">
+                  <div
+                    className={`register-input-wrapper ${
+                      errors.team_id ? 'has-error' : ''
+                    }`}
+                  >
                     <UsersRound
                       size={18}
-                      className="login-input-icon"
+                      className="register-input-icon"
                       aria-hidden="true"
                     />
                     <select
                       id="reg-team"
-                      className="login-input"
+                      className="register-input register-select"
                       disabled={teamsLoading || teams.length === 0}
                       aria-invalid={Boolean(errors.team_id)}
                       {...register('team_id')}
@@ -525,23 +508,24 @@ export default function RegisterPage() {
                   )}
 
                   {errors.team_id && (
-                    <p className="login-field-error" role="alert">
+                    <p className="register-field-error" role="alert">
                       {errors.team_id.message}
                     </p>
                   )}
                 </div>
 
-                <div className="login-field">
-                  <label
-                    htmlFor="reg-password"
-                    className="login-label"
-                  >
+                <div className="register-field">
+                  <label htmlFor="reg-password" className="register-label">
                     Password
                   </label>
-                  <div className="login-input-wrapper">
+                  <div
+                    className={`register-input-wrapper ${
+                      errors.password ? 'has-error' : ''
+                    }`}
+                  >
                     <LockKeyhole
                       size={18}
-                      className="login-input-icon"
+                      className="register-input-icon"
                       aria-hidden="true"
                     />
                     <input
@@ -549,16 +533,14 @@ export default function RegisterPage() {
                       type={showPassword ? 'text' : 'password'}
                       autoComplete="new-password"
                       placeholder="Create a strong password"
-                      className="login-input login-input-password"
+                      className="register-input"
                       aria-invalid={Boolean(errors.password)}
                       {...register('password')}
                     />
                     <button
                       type="button"
-                      className="login-password-toggle"
-                      onClick={() =>
-                        setShowPassword((prev) => !prev)
-                      }
+                      className="register-password-toggle"
+                      onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={
                         showPassword ? 'Hide password' : 'Show password'
                       }
@@ -575,23 +557,27 @@ export default function RegisterPage() {
                     do not use only numbers.
                   </p>
                   {errors.password && (
-                    <p className="login-field-error" role="alert">
+                    <p className="register-field-error" role="alert">
                       {errors.password.message}
                     </p>
                   )}
                 </div>
 
-                <div className="login-field">
+                <div className="register-field">
                   <label
                     htmlFor="reg-confirm-password"
-                    className="login-label"
+                    className="register-label"
                   >
                     Confirm Password
                   </label>
-                  <div className="login-input-wrapper">
+                  <div
+                    className={`register-input-wrapper ${
+                      errors.confirm_password ? 'has-error' : ''
+                    }`}
+                  >
                     <LockKeyhole
                       size={18}
-                      className="login-input-icon"
+                      className="register-input-icon"
                       aria-hidden="true"
                     />
                     <input
@@ -599,13 +585,13 @@ export default function RegisterPage() {
                       type={showConfirmPassword ? 'text' : 'password'}
                       autoComplete="new-password"
                       placeholder="Re-enter your password"
-                      className="login-input login-input-password"
+                      className="register-input"
                       aria-invalid={Boolean(errors.confirm_password)}
                       {...register('confirm_password')}
                     />
                     <button
                       type="button"
-                      className="login-password-toggle"
+                      className="register-password-toggle"
                       onClick={() =>
                         setShowConfirmPassword((prev) => !prev)
                       }
@@ -623,15 +609,23 @@ export default function RegisterPage() {
                     </button>
                   </div>
                   {errors.confirm_password && (
-                    <p className="login-field-error" role="alert">
+                    <p className="register-field-error" role="alert">
                       {errors.confirm_password.message}
                     </p>
                   )}
                 </div>
 
+                <div className="register-approval-notice">
+                  <ShieldCheck size={17} aria-hidden="true" />
+                  <span>
+                    Administrator approval is required before your account
+                    can sign in.
+                  </span>
+                </div>
+
                 <button
                   type="submit"
-                  className="login-submit-button"
+                  className="register-submit-btn"
                   disabled={
                     isSubmitting ||
                     cooldownSeconds > 0 ||
@@ -642,8 +636,8 @@ export default function RegisterPage() {
                   {isSubmitting ? (
                     <>
                       <Loader2
-                        className="login-spinner"
-                        size={20}
+                        className="register-spinner"
+                        size={19}
                         aria-hidden="true"
                       />
                       Submitting Request...
@@ -651,27 +645,22 @@ export default function RegisterPage() {
                   ) : (
                     <>
                       Create Account
-                      <ArrowRight size={19} aria-hidden="true" />
+                      <ArrowRight size={18} aria-hidden="true" />
                     </>
                   )}
                 </button>
               </form>
 
-              <div className="login-security-note">
-                <ShieldCheck size={18} aria-hidden="true" />
-                <span>Admin approval required before login</span>
-              </div>
-
               <div className="register-footer-links">
                 <span>Already have an account?</span>
                 <Link to={ROUTES.LOGIN} className="register-inline-link">
-                  Sign in
+                  Sign In
                 </Link>
               </div>
             </>
           )}
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
+    </div>
   )
 }
