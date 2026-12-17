@@ -11,7 +11,6 @@ import { RouteLoadingFallback } from '../components/shared/RouteLoadingFallback'
 
 import ProtectedRoute from './ProtectedRoute'
 import GuestRoute from './GuestRoute'
-import RoleRedirect from './RoleRedirect'
 import RequireAdmin from './RequireAdmin'
 import RequireTeamMember from './RequireTeamMember'
 
@@ -19,6 +18,7 @@ import { ROUTES } from './routePaths'
 
 import '../styles/route-pages.css'
 
+const LandingPage = lazyWithRetry(() => import('../pages/LandingPage'), 'LandingPage')
 const HomePage = lazyWithRetry(() => import('../pages/HomePage'), 'HomePage')
 const LoginPage = lazyWithRetry(() => import('../pages/LoginPage'), 'LoginPage')
 const NotFoundPage = lazyWithRetry(() => import('../pages/NotFoundPage'), 'NotFoundPage')
@@ -46,10 +46,10 @@ export default function AppRoutes() {
     <RouteErrorBoundary>
       <Suspense fallback={<RouteLoadingFallback />}>
         <Routes>
-      {/* Application entry */}
+      {/* Public Landing Page */}
       <Route
         path={ROUTES.ROOT}
-        element={<RoleRedirect />}
+        element={<LandingPage />}
       />
 
       {/* Guest-only routes */}

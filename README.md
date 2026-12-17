@@ -171,8 +171,7 @@ Route guards:
 
 - `ProtectedRoute.tsx`: Authentication protection
 - `RoleRoute.tsx`: Role-based access control
-- `GuestRoute.tsx`: Guest-only access
-- `RoleRedirect.tsx`: Automatic role-based redirection
+- `GuestRoute.tsx`: Guest-only access (redirects signed-in users to their role dashboard)
 
 Centralized route paths:
 
@@ -190,8 +189,8 @@ Backend authentication and authorization remain authoritative.
 
 | Route | Access | Description |
 |---|---|---|
-| `/` | Authenticated | Automatic role-based redirect |
-| `/login` | Guest only | Login form with `429` cooldown countdown |
+| `/` | Public | Animated corporate Landing Page (links guests to `/login`, or signed-in users to their dashboard; accounts are administrator-provisioned) |
+| `/login` | Guest only | Login form with `429` cooldown countdown and role-based dashboard redirect |
 | `/admin/dashboard` | `ADMIN` | Admin overview & priority pending queue |
 | `/admin/pending-queue` | `ADMIN` | Pending bookings (same-day Reschedule & Approve), Extension Requests, Reschedule Requests queue, & Awaiting Reschedule queue (`Assign New Slot` / `Cancel`) |
 | `/admin/schedule` | `ADMIN` | Master Room Schedule (Day/Week/Month + conflicts + `Reschedule Meeting`) |

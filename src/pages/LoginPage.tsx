@@ -33,6 +33,7 @@ import {
 
 import { loginSchema } from '../schemas/loginSchema'
 import type { LoginFormValues } from '../schemas/loginSchema'
+import { getDashboardPath } from '../routes/routePaths'
 
 import './LoginPage.css'
 
@@ -47,6 +48,7 @@ export default function LoginPage() {
     login,
     logout,
     retrySession,
+    role,
     isAuthenticated,
     isLoading,
     status,
@@ -178,7 +180,7 @@ export default function LoginPage() {
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/" replace />
+    return <Navigate to={getDashboardPath(role)} replace />
   }
 
   if (status === 'error') {
