@@ -205,6 +205,17 @@ const policiesSchema = z.object({
   reschedule_same_local_day: z.boolean(),
 })
 
+const globalRoomStatusSchema = z.object({
+  status: z.enum(['IN_PROGRESS', 'RESERVED', 'AVAILABLE']),
+  is_occupied: z.boolean(),
+  team_name: z.string().nullable(),
+  is_own_team: z.boolean(),
+  start_time: dateTimeSchema.nullable(),
+  end_time: dateTimeSchema.nullable(),
+  lifecycle_status: z.enum(['IN_PROGRESS', 'RESERVED', 'AVAILABLE']),
+  remaining_seconds: z.number().int().nonnegative().nullable(),
+})
+
 const currentMeetingResponseSchema = z.object({
   status: z.literal('success'),
   data: z.object({
@@ -212,6 +223,7 @@ const currentMeetingResponseSchema = z.object({
     active_meeting: bookingSchema.nullable(),
     upcoming_meeting: bookingSchema.nullable(),
     upcoming_meetings: z.array(bookingSchema).optional(),
+    room_status: globalRoomStatusSchema.optional(),
     policies: policiesSchema,
   }),
   message: z.string(),

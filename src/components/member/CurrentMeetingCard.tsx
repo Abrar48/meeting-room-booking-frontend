@@ -11,7 +11,12 @@ import {
 } from 'lucide-react'
 
 import { bookingApi, getTeamRequestsErrorMessage } from '../../api/bookings'
-import type { Booking, CurrentMeetingData } from '../../types/booking'
+import { useAuth } from '../../hooks/useAuth'
+import type {
+  Booking,
+  CurrentMeetingData,
+  GlobalRoomStatus,
+} from '../../types/booking'
 import {
   formatMinutesCompact,
   getBookingDisplayStatus,
@@ -81,8 +86,181 @@ function playSoftChime(): void {
   }
 }
 
+function GlobalRoomStatusCard({
+  roomStatus,
+  syncedNowMs,
+  fetchError,
+  onRetry,
+}: {
+  roomStatus: GlobalRoomStatus | undefined
+  syncedNowMs: number
+  fetchError: string | null
+  onRetry: () => void
+}) {
+  if (!roomStatus) {
+    return (
+      <section className="cm-card" aria-label="Live Meeting Status">
+        <span className="cm-eyebrow">
+          <Clock size={15} aria-hidden="true" />
+          Live Meeting Status
+        </span>
+        <h2 className="cm-title">No Active or Upcoming Meeting</h2>
+        <p className="cm-room-note">
+          Your team has no confirmed meetings in progress or queued right now.
+        </p>
+        {fetchError && (
+          <div className="cm-stale-banner" role="alert" style={{ marginTop: '0.75rem' }}>
+            <span>{fetchError}</span>
+            <button type="button" className="cm-retry-btn" onClick={onRetry}>
+              Retry
+            </button>
+          </div>
+        )}
+      </section>
+    )
+  }
+
+  if (roomStatus.status === 'IN_PROGRESS') {
+    const endMs = roomStatus.end_time ? Date.parse(roomStatus.end_time) : Number.NaN
+    const remainingMs = Number.isFinite(endMs)
+      ? Math.max(0, endMs - syncedNowMs)
+      : (roomStatus.remaining_seconds ?? 0) * 1000
+    return (
+      <section
+        className="cm-card cm-card--occupied"
+        aria-label="Meeting Room Occupied"
+      >
+        <div className="cm-header">
+          <div>
+            <span className="cm-eyebrow">
+              <Clock size={15} aria-hidden="true" />
+              Live Room Status
+            </span>
+            <h2 className="cm-title">Meeting Room Occupied</h2>
+            <div className="cm-meta">
+              {roomStatus.team_name && (
+                <span>
+                  Current Team: <strong>{roomStatus.team_name}</strong>
+                </span>
+              )}
+              {roomStatus.start_time && roomStatus.end_time && (
+                <span>
+                  {formatDhakaTime(roomStatus.start_time)} –{' '}
+                  {formatDhakaTime(roomStatus.end_time)} (Asia/Dhaka)
+                </span>
+              )}
+            </div>
+            <p className="cm-room-note">
+              Another team is currently using the meeting room. Controls are
+              restricted to that team and administrators.
+            </p>
+          </div>
+          <div className="cm-badges">
+            <span className="cm-badge cm-badge--in-progress">IN PROGRESS</span>
+          </div>
+        </div>
+
+        <div className="cm-timer-row" style={{ marginBottom: fetchError ? '0.75rem' : 0 }}>
+          <div>
+            <span className="cm-timer-label">Remaining Meeting Time</span>
+            <span className="cm-timer-value">{formatCountdown(remainingMs)}</span>
+          </div>
+        </div>
+
+        {fetchError && (
+          <div className="cm-stale-banner" role="alert">
+            <span>Live room status may be outdated — {fetchError}</span>
+            <button type="button" className="cm-retry-btn" onClick={onRetry}>
+              Retry
+            </button>
+          </div>
+        )}
+      </section>
+    )
+  }
+
+  if (roomStatus.status === 'RESERVED') {
+    return (
+      <section
+        className="cm-card cm-card--amber"
+        aria-label="Meeting Room Reserved"
+      >
+        <div className="cm-header" style={{ marginBottom: fetchError ? '0.75rem' : 0 }}>
+          <div>
+            <span className="cm-eyebrow">
+              <Clock size={15} aria-hidden="true" />
+              Live Room Status
+            </span>
+            <h2 className="cm-title">Meeting Room Reserved</h2>
+            <div className="cm-meta">
+              {roomStatus.team_name && (
+                <span>
+                  Current Team: <strong>{roomStatus.team_name}</strong>
+                </span>
+              )}
+              {roomStatus.start_time && roomStatus.end_time && (
+                <span>
+                  {formatDhakaTime(roomStatus.start_time)} –{' '}
+                  {formatDhakaTime(roomStatus.end_time)} (Asia/Dhaka)
+                </span>
+              )}
+            </div>
+            <p className="cm-room-note">Meeting has not started yet.</p>
+          </div>
+          <div className="cm-badges">
+            <span className="cm-badge cm-badge--reserved">RESERVED</span>
+          </div>
+        </div>
+
+        {fetchError && (
+          <div className="cm-stale-banner" role="alert">
+            <span>Live room status may be outdated — {fetchError}</span>
+            <button type="button" className="cm-retry-btn" onClick={onRetry}>
+              Retry
+            </button>
+          </div>
+        )}
+      </section>
+    )
+  }
+
+  return (
+    <section
+      className="cm-card cm-card--green"
+      aria-label="Meeting Room Available"
+    >
+      <div className="cm-header" style={{ marginBottom: fetchError ? '0.75rem' : 0 }}>
+        <div>
+          <span className="cm-eyebrow">
+            <CheckCircle2 size={15} aria-hidden="true" />
+            Live Room Status
+          </span>
+          <h2 className="cm-title">Meeting Room Available</h2>
+          <p className="cm-room-note">
+            The shared meeting room is not currently occupied.
+          </p>
+        </div>
+        <div className="cm-badges">
+          <span className="cm-badge cm-badge--available">AVAILABLE</span>
+        </div>
+      </div>
+
+      {fetchError && (
+        <div className="cm-stale-banner" role="alert">
+          <span>Live room status may be outdated — {fetchError}</span>
+          <button type="button" className="cm-retry-btn" onClick={onRetry}>
+            Retry
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}
+
 export function CurrentMeetingCard() {
+  const { user } = useAuth()
   const [data, setData] = useState<CurrentMeetingData | null>(null)
+  const [fetchError, setFetchError] = useState<string | null>(null)
   const [serverOffsetMs, setServerOffsetMs] = useState(0)
   const [nowMs, setNowMs] = useState(() => Date.now())
   const [isLoading, setIsLoading] = useState(true)
@@ -105,6 +283,7 @@ export function CurrentMeetingCard() {
   })
   const lastExtSnapshotRef = useRef<string | null>(null)
   const inFlightRef = useRef(false)
+  const globalZeroRef = useRef<string | null>(null)
 
   const fetchCurrentMeeting = useCallback(async (signal?: AbortSignal) => {
     if (inFlightRef.current && !signal) return
@@ -126,16 +305,15 @@ export function CurrentMeetingCard() {
         setFeedback(null)
       }
       lastExtSnapshotRef.current = snapshot
+      setFetchError(null)
       setData(result)
     } catch (err) {
       if (!signal?.aborted) {
-        setFeedback({
-          type: 'error',
-          text: getTeamRequestsErrorMessage(
-            err,
-            'Unable to load current meeting status.',
-          ),
-        })
+        const msg = getTeamRequestsErrorMessage(
+          err,
+          'Unable to load current meeting status.',
+        )
+        setFetchError(msg)
       }
     } finally {
       inFlightRef.current = false
@@ -182,6 +360,12 @@ export function CurrentMeetingCard() {
   }, [])
 
   const active: Booking | null = data?.active_meeting ?? null
+  const canControlBooking = (booking: Booking | null): boolean =>
+    Boolean(
+      booking &&
+        user &&
+        (user.role === 'ADMIN' || user.id === booking.requester_id),
+    )
   const upcomingList = data?.upcoming_meetings?.length
     ? data.upcoming_meetings
     : data?.upcoming_meeting
@@ -197,10 +381,30 @@ export function CurrentMeetingCard() {
   const activeRemainingMs = active
     ? Date.parse(active.end_time) - syncedNowMs
     : 0
+  const roomStatus = data?.room_status
   const endingSoonMinutes = policies?.ending_soon_minutes ?? 10
   const urgency = active
     ? getUrgency(activeRemainingMs, endingSoonMinutes)
     : 'green'
+
+  useEffect(() => {
+    if (
+      !active &&
+      roomStatus?.status === 'IN_PROGRESS' &&
+      roomStatus.end_time
+    ) {
+      const endMs = Date.parse(roomStatus.end_time)
+      if (Number.isFinite(endMs) && endMs <= syncedNowMs) {
+        const key = `${roomStatus.start_time}:${roomStatus.end_time}`
+        if (globalZeroRef.current !== key) {
+          globalZeroRef.current = key
+          void fetchCurrentMeeting()
+        }
+      }
+    } else {
+      globalZeroRef.current = null
+    }
+  }, [active, roomStatus, syncedNowMs, fetchCurrentMeeting])
 
   useEffect(() => {
     if (!active || !active.actual_start_time) {
@@ -362,23 +566,43 @@ export function CurrentMeetingCard() {
     )
   }
 
+  if (!data && fetchError) {
+    return (
+      <section className="cm-card cm-card--red" aria-label="Live Meeting Status Error">
+        <span className="cm-eyebrow">
+          <AlertTriangle size={15} aria-hidden="true" />
+          Live Meeting Status Unavailable
+        </span>
+        <h2 className="cm-title">Unable to Load Room Status</h2>
+        <p className="cm-room-note">{fetchError}</p>
+        <div style={{ marginTop: '0.85rem' }}>
+          <button
+            type="button"
+            className="cm-btn cm-btn--secondary"
+            onClick={() => void fetchCurrentMeeting()}
+          >
+            Retry
+          </button>
+        </div>
+      </section>
+    )
+  }
+
   if (!active && !upcoming) {
     return (
-      <section className="cm-card" aria-label="Current Meeting">
-        <span className="cm-eyebrow">
-          <Clock size={15} aria-hidden="true" />
-          Live Meeting Status
-        </span>
-        <h2 className="cm-title">No Active or Upcoming Meeting</h2>
-        <p style={{ margin: '0.4rem 0 0', color: '#64748b', fontSize: '0.9rem' }}>
-          Your team has no confirmed meetings in progress or queued right now.
-        </p>
+      <div className="cm-stack">
+        <GlobalRoomStatusCard
+          roomStatus={roomStatus}
+          syncedNowMs={syncedNowMs}
+          fetchError={fetchError}
+          onRetry={() => void fetchCurrentMeeting()}
+        />
         {feedback && (
           <div className={`cm-feedback cm-feedback--${feedback.type}`}>
             {feedback.text}
           </div>
         )}
-      </section>
+      </div>
     )
   }
 
@@ -388,7 +612,16 @@ export function CurrentMeetingCard() {
     const canStartNow = upcoming.can_start ?? !isBeforeScheduledStart
     const isEarlyStart = upcoming.is_early_start ?? isBeforeScheduledStart
     return (
-      <section className="cm-card cm-card--green" aria-label="Upcoming Meeting">
+      <div className="cm-stack">
+        {roomStatus && (
+          <GlobalRoomStatusCard
+            roomStatus={roomStatus}
+            syncedNowMs={syncedNowMs}
+            fetchError={fetchError}
+            onRetry={() => void fetchCurrentMeeting()}
+          />
+        )}
+        <section className="cm-card cm-card--green" aria-label="Upcoming Meeting">
         <div className="cm-header">
           <div>
             <span className="cm-eyebrow">
@@ -442,16 +675,18 @@ export function CurrentMeetingCard() {
               {formatCountdown(msUntilStart)}
             </span>
           </div>
-          <button
-            type="button"
-            className="cm-btn cm-btn--success"
-            disabled={isBusy || !canStartNow}
-            onClick={() => void handleStart(upcoming.id)}
-            title={upcoming.start_blocked_reason ?? undefined}
-          >
-            <Play size={16} aria-hidden="true" />
-            {isEarlyStart ? 'Start Early' : 'Start Meeting'}
-          </button>
+          {canControlBooking(upcoming) && (
+            <button
+              type="button"
+              className="cm-btn cm-btn--success"
+              disabled={isBusy || !canStartNow}
+              onClick={() => void handleStart(upcoming.id)}
+              title={upcoming.start_blocked_reason ?? undefined}
+            >
+              <Play size={16} aria-hidden="true" />
+              {isEarlyStart ? 'Start Early' : 'Start Meeting'}
+            </button>
+          )}
         </div>
 
         {isBeforeScheduledStart && (
@@ -472,6 +707,7 @@ export function CurrentMeetingCard() {
           </div>
         )}
       </section>
+      </div>
     )
   }
 
@@ -585,7 +821,7 @@ export function CurrentMeetingCard() {
         </div>
 
         <div className="cm-actions">
-          {!started && active && (
+          {canControlBooking(active) && !started && active && (
             <button
               type="button"
               className="cm-btn cm-btn--success"
@@ -597,7 +833,7 @@ export function CurrentMeetingCard() {
             </button>
           )}
 
-          {started && active && (
+          {canControlBooking(active) && started && active && (
             <>
               <button
                 type="button"

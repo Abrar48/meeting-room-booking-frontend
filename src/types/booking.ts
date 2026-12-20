@@ -181,11 +181,25 @@ export interface Booking {
   updated_at: string
 }
 
+export type GlobalRoomStatusCode = 'IN_PROGRESS' | 'RESERVED' | 'AVAILABLE'
+
+export interface GlobalRoomStatus {
+  status: GlobalRoomStatusCode
+  is_occupied: boolean
+  team_name: string | null
+  is_own_team: boolean
+  start_time: string | null
+  end_time: string | null
+  lifecycle_status: GlobalRoomStatusCode
+  remaining_seconds: number | null
+}
+
 export interface CurrentMeetingData {
   server_time: string
   active_meeting: Booking | null
   upcoming_meeting: Booking | null
   upcoming_meetings?: Booking[]
+  room_status?: GlobalRoomStatus
   policies: LifecyclePolicies
 }
 
