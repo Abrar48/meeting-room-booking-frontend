@@ -364,6 +364,15 @@ function RequestCard({
         </span>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+          {booking.status === 'APPROVED' && booking.actual_start_time && (
+            <Link
+              to={`/app/bookings/${booking.id}/notes`}
+              className="team-requests-secondary-button"
+              style={{ textDecoration: 'none' }}
+            >
+              My Notes
+            </Link>
+          )}
           {canReschedule && !pendingResched && (
             <button
               type="button"

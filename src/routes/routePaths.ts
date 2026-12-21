@@ -22,6 +22,7 @@ export const ROUTES = {
   ROOM_SCHEDULE: '/app/schedule',
   NEW_REQUEST: '/app/new-request',
   MY_TEAM_REQUESTS: '/app/my-requests',
+  MEMBER_MEETING_NOTES: '/app/bookings/:bookingId/notes',
   MEMBER_PROFILE: '/app/profile',
 
   LEGACY_MEMBER_PANEL: '/member',

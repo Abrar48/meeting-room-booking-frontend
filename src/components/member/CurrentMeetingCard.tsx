@@ -12,6 +12,7 @@ import {
 
 import { bookingApi, getTeamRequestsErrorMessage } from '../../api/bookings'
 import { useAuth } from '../../hooks/useAuth'
+import { MeetingNotesEditor } from './MeetingNotesEditor'
 import type {
   Booking,
   CurrentMeetingData,
@@ -1022,6 +1023,15 @@ export function CurrentMeetingCard() {
           )}
           {feedback.text}
         </div>
+      )}
+
+      {started && active && (
+        <MeetingNotesEditor
+          key={`${user?.id ?? 'anon'}:${active.id}`}
+          bookingId={active.id}
+          meetingTitle={active.purpose}
+          compact
+        />
       )}
 
       {extendModalOpen && active && policies && (

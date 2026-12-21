@@ -41,6 +41,7 @@ const AdminRegistrationRequestsPage = lazyWithRetry(
 const PendingQueuePage = lazyWithRetry(() => import('../pages/admin/PendingQueuePage'), 'PendingQueuePage')
 
 const MemberDashboard = lazyWithRetry(() => import('../pages/member/MemberDashboard'), 'MemberDashboard')
+const MeetingNotesPage = lazyWithRetry(() => import('../pages/member/MeetingNotesPage'), 'MeetingNotesPage')
 const MyTeamRequestsPage = lazyWithRetry(() => import('../pages/member/MyTeamRequestsPage'), 'MyTeamRequestsPage')
 const RoomSchedulePage = lazyWithRetry(() => import('../pages/member/RoomSchedulePage'), 'RoomSchedulePage')
 const NewRequestPage = lazyWithRetry(() => import('../pages/member/NewRequestPage'), 'NewRequestPage')
@@ -200,6 +201,11 @@ export default function AppRoutes() {
             <Route
               path="my-requests"
               element={<MyTeamRequestsPage />}
+            />
+
+            <Route
+              path="bookings/:bookingId/notes"
+              element={<MeetingNotesPage />}
             />
 
             <Route
