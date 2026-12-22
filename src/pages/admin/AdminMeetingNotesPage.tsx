@@ -15,6 +15,7 @@ import {
 import { Link, useParams } from 'react-router'
 
 import { adminBookingApi } from '../../api/adminBookings'
+import { AdminMeetingSummary } from '../../components/admin/AdminMeetingSummary'
 import {
   ADMIN_NOTES_DEFAULT_LIMIT,
   getMeetingNoteErrorMessage,
@@ -81,9 +82,13 @@ function getEditingStatusBadge(eligibility: MeetingNoteEligibility): {
 
 interface AdminMeetingNotesContentProps {
   bookingId: number
+  userKey: string
 }
 
-function AdminMeetingNotesContent({ bookingId }: AdminMeetingNotesContentProps) {
+function AdminMeetingNotesContent({
+  bookingId,
+  userKey,
+}: AdminMeetingNotesContentProps) {
   const [booking, setBooking] = useState<AdminBooking | null>(null)
   const [eligibility, setEligibility] = useState<MeetingNoteEligibility | null>(
     null,
@@ -473,6 +478,13 @@ function AdminMeetingNotesContent({ bookingId }: AdminMeetingNotesContentProps) 
         )}
       </section>
 
+      {errorStatus !== 401 && errorStatus !== 403 && errorStatus !== 404 && (
+        <AdminMeetingSummary
+          key={`${userKey}:${bookingId}`}
+          bookingId={bookingId}
+        />
+      )}
+
       <section className="amn-card" aria-label="Submitted Member Notes">
         {isLoading ? (
           <div className="amn-state-box" role="status">
@@ -692,6 +704,7 @@ export default function AdminMeetingNotesPage() {
     <AdminMeetingNotesContent
       key={`${user?.id ?? 'anon'}:${parsedId}`}
       bookingId={parsedId}
+      userKey={String(user?.id ?? 'anon')}
     />
   )
 }
