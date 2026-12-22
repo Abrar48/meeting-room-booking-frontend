@@ -11,6 +11,7 @@ export const ROUTES = {
   ADMIN_REGISTRATION_REQUESTS: '/admin/registration-requests',
   ADMIN_SCHEDULE: '/admin/schedule',
   ADMIN_BOOKINGS: '/admin/bookings',
+  ADMIN_BOOKING_NOTES: '/admin/bookings/:bookingId/notes',
   ADMIN_AUDIT_LOGS: '/admin/audit-logs',
   ADMIN_ANALYTICS: '/admin/analytics',
   ADMIN_USERS: '/admin/users',

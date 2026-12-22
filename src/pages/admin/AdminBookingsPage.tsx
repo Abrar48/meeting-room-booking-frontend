@@ -55,6 +55,7 @@ import {
   matchesLifecycleFilter,
 } from '../../utils/bookingLifecycle'
 
+import { Link } from 'react-router'
 import { ConflictResolutionModal } from '../../components/admin/ConflictResolutionModal'
 import '../../styles/admin-bookings.css'
 
@@ -382,6 +383,18 @@ function BookingDetailsDialog({
       </section>
 
       <div className="bookings-dialog-actions">
+        {(booking.status === 'APPROVED' ||
+          booking.status === 'CANCELLED' ||
+          booking.actual_start_time !== null) && (
+          <Link
+            to={`/admin/bookings/${booking.id}/notes`}
+            className="bookings-secondary-button"
+            style={{ textDecoration: 'none' }}
+          >
+            <FileText size={15} aria-hidden="true" />
+            View Meeting Notes
+          </Link>
+        )}
         <button
           type="button"
           className="bookings-secondary-button"
@@ -1748,6 +1761,22 @@ export default function AdminBookingsPage() {
                           />
                           View Details
                         </button>
+
+                        {(booking.status === 'APPROVED' ||
+                          booking.status === 'CANCELLED' ||
+                          booking.actual_start_time !== null) && (
+                          <Link
+                            to={`/admin/bookings/${booking.id}/notes`}
+                            className="bookings-view-button"
+                            style={{ textDecoration: 'none' }}
+                          >
+                            <FileText
+                              size={15}
+                              aria-hidden="true"
+                            />
+                            View Meeting Notes
+                          </Link>
+                        )}
 
                         {booking.status ===
                           'APPROVED' && (

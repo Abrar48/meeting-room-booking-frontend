@@ -32,6 +32,7 @@ const AdminDashboard = lazyWithRetry(() => import('../pages/admin/AdminDashboard
 const AdminAuditLogsPage = lazyWithRetry(() => import('../pages/admin/AdminAuditLogsPage'), 'AdminAuditLogsPage')
 const AdminAnalyticsPage = lazyWithRetry(() => import('../pages/admin/AdminAnalyticsPage'), 'AdminAnalyticsPage')
 const AdminBookingsPage = lazyWithRetry(() => import('../pages/admin/AdminBookingsPage'), 'AdminBookingsPage')
+const AdminMeetingNotesPage = lazyWithRetry(() => import('../pages/admin/AdminMeetingNotesPage'), 'AdminMeetingNotesPage')
 const AdminSchedulePage = lazyWithRetry(() => import('../pages/admin/AdminSchedulePage'), 'AdminSchedulePage')
 const AdminUsersPage = lazyWithRetry(() => import('../pages/admin/AdminUsersPage'), 'AdminUsersPage')
 const AdminRegistrationRequestsPage = lazyWithRetry(
@@ -126,6 +127,11 @@ export default function AppRoutes() {
             <Route
               path="bookings"
               element={<AdminBookingsPage />}
+            />
+
+            <Route
+              path="bookings/:bookingId/notes"
+              element={<AdminMeetingNotesPage />}
             />
 
             <Route

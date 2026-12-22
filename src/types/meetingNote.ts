@@ -38,3 +38,27 @@ export interface MeetingNoteConflictInfo {
   currentRevision?: number
   eligibility?: MeetingNoteEligibility
 }
+
+export interface AdminMeetingNoteAuthor {
+  id: number
+  username: string
+  first_name: string
+  last_name: string
+}
+
+export interface AdminMeetingNote {
+  id: number
+  booking_id: number
+  author: AdminMeetingNoteAuthor
+  content: string
+  revision: number
+  created_at: string
+  updated_at: string
+}
+
+export interface AdminBookingNotesData {
+  booking_id: number
+  count: number
+  total_count: number
+  notes: AdminMeetingNote[]
+}
