@@ -116,6 +116,26 @@ function scrollToSection(sectionId: string) {
   el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
 }
 
+function triggerRipple(event: React.MouseEvent<HTMLElement>) {
+  if (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return
+  }
+  const el = event.currentTarget
+  const rect = el.getBoundingClientRect()
+  const size = Math.max(rect.width, rect.height)
+  const circle = document.createElement('span')
+  circle.className = 'ui-ripple-circle'
+  circle.style.width = `${size}px`
+  circle.style.height = `${size}px`
+  circle.style.left = `${event.clientX - rect.left}px`
+  circle.style.top = `${event.clientY - rect.top}px`
+  el.appendChild(circle)
+  window.setTimeout(() => circle.remove(), 600)
+}
+
 export default function LandingPage() {
   const { isAuthenticated, isLoading, role } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -271,8 +291,11 @@ export default function LandingPage() {
           </a>
           <Link
             to={workspacePath}
-            className="landing-btn landing-btn-primary ui-btn-arrow ui-btn-sheen"
-            onClick={() => setMobileMenuOpen(false)}
+            className="landing-btn landing-btn-primary ui-btn-arrow ui-btn-sheen ui-ripple"
+            onClick={(e) => {
+              triggerRipple(e)
+              setMobileMenuOpen(false)
+            }}
           >
             {isLoading ? 'Sign In' : primaryCtaLabel}
             <ArrowRight size={16} aria-hidden="true" />
@@ -315,7 +338,8 @@ export default function LandingPage() {
               <div className="landing-hero-cta landing-stagger-4">
                 <Link
                   to={workspacePath}
-                  className="landing-btn landing-btn-primary ui-btn-arrow ui-btn-sheen"
+                  className="landing-btn landing-btn-primary ui-btn-arrow ui-btn-sheen ui-ripple"
+                  onClick={triggerRipple}
                 >
                   {isLoading ? 'Access Workspace' : heroPrimaryLabel}
                   <ArrowRight size={17} aria-hidden="true" />
@@ -366,7 +390,7 @@ export default function LandingPage() {
 
         <section
           id="features"
-          className="landing-section"
+          className="landing-section landing-features-dark"
           aria-labelledby="landing-features-title"
         >
           <div className="landing-container">
@@ -389,8 +413,17 @@ export default function LandingPage() {
             >
               {FEATURES.map((item) => {
                 const Icon = item.icon
+                const isTimerCard =
+                  item.title === 'Live Meeting Countdown and Ending-Soon Warnings'
                 return (
-                  <article key={item.title} className="landing-feature-card ui-card-hover">
+                  <article
+                    key={item.title}
+                    tabIndex={0}
+                    onClick={triggerRipple}
+                    className={`landing-feature-card ui-card-hover ui-ripple ui-ripple--magenta${
+                      isTimerCard ? ' is-timer-card' : ''
+                    }`}
+                  >
                     <div className="landing-feature-icon" aria-hidden="true">
                       <Icon size={22} />
                     </div>
@@ -466,7 +499,8 @@ export default function LandingPage() {
               </p>
               <Link
                 to={workspacePath}
-                className="landing-btn landing-btn-primary ui-btn-arrow ui-btn-sheen"
+                className="landing-btn landing-btn-primary ui-btn-arrow ui-btn-sheen ui-ripple"
+                onClick={triggerRipple}
               >
                 {isLoading ? 'Sign In' : primaryCtaLabel}
                 <ArrowRight size={17} aria-hidden="true" />

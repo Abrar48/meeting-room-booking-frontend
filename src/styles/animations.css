@@ -51,6 +51,42 @@
   }
 }
 
+@keyframes rippleExpand {
+  0% {
+    opacity: 0.65;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.8);
+  }
+}
+
+@keyframes timerHaloPulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0;
+    transform: scale(1.48);
+  }
+}
+
+@keyframes timerIconTick {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-10deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+}
+
 /* Pulsing live status dot */
 .ui-live-dot {
   display: inline-block;
@@ -123,6 +159,48 @@
   transform: translateX(120%);
 }
 
+/* Tactile click/press feedback */
+.ui-btn-sheen:active,
+.ui-btn-arrow:active {
+  transform: scale(0.97) !important;
+  transition-duration: 90ms !important;
+}
+
+.ui-card-hover:active {
+  transform: scale(0.985) translateY(-1px);
+  transition-duration: 100ms;
+}
+
+/* Pure-CSS + minimal-span click ripple */
+.ui-ripple {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.ui-ripple-circle {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.18) 60%,
+    transparent 100%
+  );
+  animation: rippleExpand 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  z-index: 2;
+}
+
+.ui-ripple--magenta .ui-ripple-circle {
+  background: radial-gradient(
+    circle,
+    rgba(225, 29, 116, 0.34) 0%,
+    rgba(225, 29, 116, 0.12) 60%,
+    transparent 100%
+  );
+}
+
 /* Fast, crisp entry animation for workspace cards */
 .fade-up-in {
   animation: fadeUpIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -186,7 +264,8 @@
     transition: none !important;
   }
 
-  .ui-btn-sheen::after {
-    display: none;
+  .ui-btn-sheen::after,
+  .ui-ripple-circle {
+    display: none !important;
   }
 }

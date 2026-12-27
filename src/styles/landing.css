@@ -817,6 +817,31 @@
   transform: translateY(0);
 }
 
+/* Features Section — Dark Charcoal with Ambient Magenta Glow */
+
+.landing-features-dark {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(225, 29, 116, 0.16), transparent 46%),
+    radial-gradient(circle at 84% 78%, rgba(216, 27, 96, 0.14), transparent 48%),
+    linear-gradient(180deg, #1a1a1d 0%, #222226 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.landing-features-dark .landing-section-eyebrow {
+  color: #f472b6;
+}
+
+.landing-features-dark .landing-section-header h2 {
+  color: #f8fafc;
+}
+
+.landing-features-dark .landing-section-header p {
+  color: #cbd5e1;
+}
+
 /* Features Grid */
 
 .landing-features-grid {
@@ -830,19 +855,35 @@
   flex-direction: column;
   padding: 24px 22px;
   border-radius: var(--radius-lg);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-card);
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  background-color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+  cursor: pointer;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.landing-feature-card:hover {
+.landing-feature-card:hover,
+.landing-feature-card:focus-visible,
+.landing-feature-card:active {
   transform: translateY(-4px);
-  border-color: var(--color-primary-focus);
-  box-shadow: 0 14px 30px rgba(36, 36, 38, 0.1);
+  border-color: #e11d74;
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.34),
+    0 0 0 1px rgba(225, 29, 116, 0.35),
+    0 0 24px rgba(225, 29, 116, 0.28);
+  outline: none;
+}
+
+.landing-feature-card:active {
+  transform: scale(0.975) translateY(-1px);
+  transition-duration: 95ms;
 }
 
 .landing-feature-icon {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -852,13 +893,60 @@
   background-color: var(--color-primary-light);
   color: var(--color-primary);
   margin-bottom: 16px;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    background-color 220ms ease,
+    color 220ms ease;
+}
+
+.landing-feature-card:hover .landing-feature-icon,
+.landing-feature-card:focus-visible .landing-feature-icon,
+.landing-feature-card:active .landing-feature-icon {
+  transform: scale(1.1);
+  background-color: #e11d74;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(225, 29, 116, 0.4);
+}
+
+/* Special timer card halo + subtle ticking icon on hover/active/focus */
+.landing-feature-card.is-timer-card .landing-feature-icon::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: calc(var(--radius-md) + 4px);
+  border: 2px solid rgba(225, 29, 116, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.landing-feature-card.is-timer-card:hover .landing-feature-icon::after,
+.landing-feature-card.is-timer-card:focus-visible .landing-feature-icon::after,
+.landing-feature-card.is-timer-card:active .landing-feature-icon::after {
+  animation: timerHaloPulse 1.4s ease-out infinite;
+}
+
+.landing-feature-card.is-timer-card:hover .landing-feature-icon svg,
+.landing-feature-card.is-timer-card:focus-visible .landing-feature-icon svg,
+.landing-feature-card.is-timer-card:active .landing-feature-icon svg {
+  animation: timerIconTick 0.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-feature-card.is-timer-card .landing-feature-icon::after,
+  .landing-feature-card.is-timer-card .landing-feature-icon svg {
+    animation: none !important;
+  }
+  .landing-feature-card.is-timer-card .landing-feature-icon::after {
+    display: none;
+  }
 }
 
 .landing-feature-card h3 {
   margin: 0 0 8px;
   font-size: 16px;
   font-weight: 700;
-  color: var(--color-text);
+  color: #18181b;
   line-height: 1.35;
 }
 
@@ -866,7 +954,7 @@
   margin: 0;
   font-size: 13.8px;
   line-height: 1.6;
-  color: var(--color-text-muted);
+  color: #52525b;
 }
 
 /* How It Works */
