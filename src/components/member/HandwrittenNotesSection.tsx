@@ -8,8 +8,10 @@ import {
   LoaderCircle,
   Lock,
   RefreshCw,
+  Replace,
   ScanText,
   Sparkles,
+  Trash2,
   Upload,
 } from 'lucide-react'
 
@@ -52,9 +54,13 @@ interface PageCardState {
   isDirty: boolean
   isSaving: boolean
   isRunningOcr: boolean
+  isReplacing: boolean
+  isDeleting: boolean
+  confirmingDelete: boolean
   saveError: string | null
   saveSuccess: string | null
   ocrError: string | null
+  actionError: string | null
   conflictMessage: string | null
   conflictCurrentRevision: number | null
 }
@@ -65,9 +71,13 @@ function makeInitialCardState(note: HandwrittenNote): PageCardState {
     isDirty: false,
     isSaving: false,
     isRunningOcr: false,
+    isReplacing: false,
+    isDeleting: false,
+    confirmingDelete: false,
     saveError: null,
     saveSuccess: null,
     ocrError: null,
+    actionError: null,
     conflictMessage: null,
     conflictCurrentRevision: null,
   }
@@ -97,6 +107,7 @@ export function HandwrittenNotesSection({
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null)
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const replaceInputRefs = useRef<Record<number, HTMLInputElement | null>>({})
   const activeAbortRef = useRef<AbortController | null>(null)
   const requestSeqRef = useRef(0)
   const isMountedRef = useRef(true)
@@ -244,9 +255,13 @@ export function HandwrittenNotesSection({
                 isDirty: false,
                 isSaving: false,
                 isRunningOcr: false,
+                isReplacing: false,
+                isDeleting: false,
+                confirmingDelete: false,
                 saveError: null,
                 saveSuccess: null,
                 ocrError: null,
+                actionError: null,
                 conflictMessage: null,
                 conflictCurrentRevision: null,
               })
@@ -507,6 +522,143 @@ export function HandwrittenNotesSection({
     }
   }
 
+  const handleReplaceFileChange = async (
+    note: HandwrittenNote,
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file || !canEdit || note.ocr_status === 'PROCESSING') return
+
+    const validMime = ALLOWED_MIME_TYPES.has(file.type)
+    const validExt = ALLOWED_EXTENSIONS.test(file.name)
+    if ((!validMime && !validExt) || (file.type && !validMime)) {
+      patchCard(
+        note.id,
+        {
+          actionError:
+            'Unsupported file type. Please choose a JPEG or PNG photo to replace this page.',
+        },
+        note,
+      )
+      return
+    }
+    if (file.size <= 0) {
+      patchCard(note.id, { actionError: 'The selected file is empty.' }, note)
+      return
+    }
+    if (file.size > maxUploadBytes) {
+      const maxMb = (maxUploadBytes / (1024 * 1024)).toFixed(0)
+      patchCard(
+        note.id,
+        {
+          actionError: `File exceeds the maximum upload size of ${maxMb} MB. Please choose a smaller image.`,
+        },
+        note,
+      )
+      return
+    }
+
+    const current = cardStates[note.id] ?? makeInitialCardState(note)
+    if (note.ocr_draft_text || note.reviewed_text || current.draftText.trim()) {
+      const ok = window.confirm(
+        'Replacing this photo will permanently clear its AI OCR draft and reset the reviewed text and confirmation status to UNVERIFIED. Continue?',
+      )
+      if (!ok) return
+    }
+
+    patchCard(
+      note.id,
+      {
+        isReplacing: true,
+        actionError: null,
+        saveError: null,
+        saveSuccess: null,
+        ocrError: null,
+        confirmingDelete: false,
+      },
+      note,
+    )
+    try {
+      const res = await handwrittenNotesApi.replaceHandwrittenNoteImage(
+        bookingId,
+        note.id,
+        file,
+        note.revision,
+      )
+      if (!isMountedRef.current) return
+      setNotes((prev) => prev.map((item) => (item.id === res.note.id ? res.note : item)))
+      setEligibility(res.eligibility)
+      patchCard(
+        res.note.id,
+        {
+          ...makeInitialCardState(res.note),
+          saveSuccess:
+            'Photo replaced. Previous OCR draft and review status were reset to UNVERIFIED.',
+        },
+        res.note,
+      )
+    } catch (err) {
+      if (!isMountedRef.current) return
+      const info = parseHandwrittenError(err, 'Unable to replace handwritten note photo.')
+      if (info.status === 401 || info.status === 403) {
+        handleAccessDenied()
+        return
+      }
+      if (info.eligibility) {
+        setEligibility(info.eligibility)
+      }
+      if (info.status === 409 && info.currentRevision !== undefined) {
+        patchCard(
+          note.id,
+          {
+            isReplacing: false,
+            conflictMessage: info.message,
+            conflictCurrentRevision: info.currentRevision,
+          },
+          note,
+        )
+        return
+      }
+      patchCard(note.id, { isReplacing: false, actionError: info.message }, note)
+    }
+  }
+
+  const handleConfirmDelete = async (note: HandwrittenNote) => {
+    if (!canEdit || note.ocr_status === 'PROCESSING') return
+    patchCard(
+      note.id,
+      { isDeleting: true, actionError: null, saveError: null, saveSuccess: null },
+      note,
+    )
+    try {
+      await handwrittenNotesApi.deleteHandwrittenNote(bookingId, note.id)
+      if (!isMountedRef.current) return
+      setNotes((prev) => prev.filter((item) => item.id !== note.id))
+      setCardStates((prev) => {
+        const next = { ...prev }
+        delete next[note.id]
+        return next
+      })
+      setUploadSuccess(`Page ${note.page_number} deleted. That page slot is now free.`)
+    } catch (err) {
+      if (!isMountedRef.current) return
+      const info = parseHandwrittenError(err, 'Unable to delete handwritten note page.')
+      if (info.status === 401 || info.status === 403) {
+        handleAccessDenied()
+        return
+      }
+      if (info.eligibility) {
+        setEligibility(info.eligibility)
+      }
+      patchCard(
+        note.id,
+        { isDeleting: false, confirmingDelete: false, actionError: info.message },
+        note,
+      )
+    }
+  }
+
   if (accessDenied) {
     return (
       <section className="hw-section" aria-label="Handwritten Meeting Notes">
@@ -660,7 +812,10 @@ export function HandwrittenNotesSection({
                   state.isRunningOcr ? 'PROCESSING' : note.ocr_status,
                 )
                 const isConfirmed = note.review_status === 'CONFIRMED'
+                const isBusy = state.isReplacing || state.isDeleting
                 const canTriggerOcr =
+                  canEdit && !state.isRunningOcr && !isBusy && note.ocr_status !== 'PROCESSING'
+                const canMutatePhoto =
                   canEdit && !state.isRunningOcr && note.ocr_status !== 'PROCESSING'
 
                 return (
@@ -694,6 +849,54 @@ export function HandwrittenNotesSection({
                       </div>
                     </div>
 
+                    {state.actionError && (
+                      <div className="hw-banner is-error" role="alert">
+                        <span className="hw-banner-msg">
+                          <AlertCircle size={14} aria-hidden="true" />
+                          {state.actionError}
+                        </span>
+                      </div>
+                    )}
+
+                    {state.confirmingDelete && canMutatePhoto && (
+                      <div className="hw-banner is-error" role="alert">
+                        <span className="hw-banner-msg">
+                          <AlertTriangle size={14} aria-hidden="true" />
+                          Permanently delete Page {note.page_number}, its photo, OCR
+                          draft, and any reviewed text? This cannot be undone.
+                        </span>
+                        <div className="hw-actions-group">
+                          <button
+                            type="button"
+                            className="hw-btn hw-btn--secondary"
+                            disabled={state.isDeleting}
+                            onClick={() =>
+                              patchCard(note.id, { confirmingDelete: false }, note)
+                            }
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            className="hw-btn hw-btn--danger"
+                            disabled={state.isDeleting}
+                            onClick={() => void handleConfirmDelete(note)}
+                          >
+                            {state.isDeleting ? (
+                              <LoaderCircle
+                                size={13}
+                                className="hw-spin"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <Trash2 size={13} aria-hidden="true" />
+                            )}
+                            {state.isDeleting ? 'Deleting...' : 'Confirm Delete'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
                     <div className="hw-grid">
                       <HandwrittenPrivateImage
                         mode="member"
@@ -703,6 +906,7 @@ export function HandwrittenNotesSection({
                         width={note.width}
                         height={note.height}
                         sizeBytes={note.size_bytes}
+                        cacheKey={`${note.revision}:${note.size_bytes}:${note.original_filename}`}
                         onAccessDenied={handleAccessDenied}
                       />
 
@@ -905,6 +1109,54 @@ export function HandwrittenNotesSection({
                         </div>
                       </div>
                     </div>
+
+                    {canMutatePhoto && (
+                      <div className="hw-page-footer">
+                        <input
+                          ref={(el) => {
+                            replaceInputRefs.current[note.id] = el
+                          }}
+                          type="file"
+                          accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                          className="hw-file-input"
+                          id={`hw-replace-input-${note.id}`}
+                          disabled={isBusy}
+                          onChange={(e) => void handleReplaceFileChange(note, e)}
+                        />
+                        <button
+                          type="button"
+                          className="hw-btn hw-btn--secondary"
+                          disabled={isBusy}
+                          onClick={() => replaceInputRefs.current[note.id]?.click()}
+                        >
+                          {state.isReplacing ? (
+                            <LoaderCircle
+                              size={13}
+                              className="hw-spin"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Replace size={13} aria-hidden="true" />
+                          )}
+                          {state.isReplacing ? 'Replacing...' : 'Replace Photo'}
+                        </button>
+                        <button
+                          type="button"
+                          className="hw-btn hw-btn--danger-outline"
+                          disabled={isBusy}
+                          onClick={() =>
+                            patchCard(
+                              note.id,
+                              { confirmingDelete: true, actionError: null },
+                              note,
+                            )
+                          }
+                        >
+                          <Trash2 size={13} aria-hidden="true" />
+                          Delete
+                        </button>
+                      </div>
+                    )}
                   </article>
                 )
               })}

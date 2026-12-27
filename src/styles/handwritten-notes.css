@@ -182,6 +182,40 @@
   box-shadow: 0 4px 12px rgba(36, 36, 38, 0.24);
 }
 
+.hw-btn--danger {
+  background: #b91c1c;
+  color: #ffffff;
+}
+
+.hw-btn--danger:hover:not(:disabled) {
+  background: #991b1b;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.28);
+}
+
+.hw-btn--danger-outline {
+  background: #ffffff;
+  color: #b91c1c;
+  border-color: #fca5a5;
+}
+
+.hw-btn--danger-outline:hover:not(:disabled) {
+  background: #fef2f2;
+  border-color: #b91c1c;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(185, 28, 28, 0.12);
+}
+
+.hw-page-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  padding-top: 0.7rem;
+  border-top: 1px solid #f4f4f5;
+}
+
 .hw-banner {
   display: flex;
   align-items: flex-start;

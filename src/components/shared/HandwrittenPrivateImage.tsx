@@ -11,6 +11,7 @@ interface HandwrittenPrivateImageProps {
   width: number
   height: number
   sizeBytes: number
+  cacheKey?: string | number
   onAccessDenied?: () => void
 }
 
@@ -28,6 +29,7 @@ export function HandwrittenPrivateImage({
   width,
   height,
   sizeBytes,
+  cacheKey,
   onAccessDenied,
 }: HandwrittenPrivateImageProps) {
   const [blobUrl, setBlobUrl] = useState<string | null>(null)
@@ -87,7 +89,7 @@ export function HandwrittenPrivateImage({
         URL.revokeObjectURL(activeUrl)
       }
     }
-  }, [mode, bookingId, noteId, reloadTick, onAccessDenied])
+  }, [mode, bookingId, noteId, reloadTick, cacheKey, onAccessDenied])
 
   useEffect(() => {
     if (!isExpanded) return

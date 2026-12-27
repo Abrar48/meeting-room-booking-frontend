@@ -106,6 +106,16 @@ const memberMutationResponseSchema = z.object({
   message: z.string(),
 })
 
+const memberDeleteResponseSchema = z.object({
+  status: z.literal('success'),
+  data: z.object({
+    booking_id: z.number().int().positive(),
+    deleted_note_id: z.number().int().positive(),
+    page_number: z.number().int().positive(),
+  }),
+  message: z.string(),
+})
+
 const adminListResponseSchema = z.object({
   status: z.literal('success'),
   data: z.object({
@@ -288,6 +298,49 @@ export const handwrittenNotesApi = {
     const parsed = memberMutationResponseSchema.safeParse(response.data)
     if (response.status !== 200 || !parsed.success) {
       throw new Error('Unable to verify reviewed handwritten note response.')
+    }
+    return parsed.data.data
+  },
+
+  async deleteHandwrittenNote(
+    bookingId: number,
+    noteId: number,
+    signal?: AbortSignal,
+  ): Promise<{ booking_id: number; deleted_note_id: number; page_number: number }> {
+    const response = await apiClient.delete<unknown>(
+      `/bookings/${bookingId}/handwritten-notes/${noteId}/`,
+      { signal },
+    )
+    const parsed = memberDeleteResponseSchema.safeParse(response.data)
+    if (response.status !== 200 || !parsed.success) {
+      throw new Error('Unable to verify handwritten note deletion response.')
+    }
+    return parsed.data.data
+  },
+
+  async replaceHandwrittenNoteImage(
+    bookingId: number,
+    noteId: number,
+    file: File,
+    expectedRevision?: number,
+    signal?: AbortSignal,
+  ): Promise<MemberHandwrittenNoteMutationData> {
+    const formData = new FormData()
+    formData.append('image', file)
+    if (expectedRevision !== undefined) {
+      formData.append('expected_revision', String(expectedRevision))
+    }
+    const response = await apiClient.put<unknown>(
+      `/bookings/${bookingId}/handwritten-notes/${noteId}/image/`,
+      formData,
+      {
+        signal,
+        headers: { 'Content-Type': 'multipart/form-data' },
+      },
+    )
+    const parsed = memberMutationResponseSchema.safeParse(response.data)
+    if (response.status !== 200 || !parsed.success) {
+      throw new Error('Unable to verify replaced handwritten note response.')
     }
     return parsed.data.data
   },
