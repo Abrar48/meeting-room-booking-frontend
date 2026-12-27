@@ -15,6 +15,7 @@ import {
 import { Link, useParams } from 'react-router'
 
 import { adminBookingApi } from '../../api/adminBookings'
+import { AdminHandwrittenNotesSection } from '../../components/admin/AdminHandwrittenNotesSection'
 import { AdminMeetingSummary } from '../../components/admin/AdminMeetingSummary'
 import {
   ADMIN_NOTES_DEFAULT_LIMIT,
@@ -669,6 +670,11 @@ function AdminMeetingNotesContent({
           </>
         )}
       </section>
+
+      <AdminHandwrittenNotesSection
+        key={`hw-admin:${userKey}:${bookingId}`}
+        bookingId={bookingId}
+      />
     </div>
   )
 }

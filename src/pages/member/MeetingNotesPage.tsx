@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 
+import { HandwrittenNotesSection } from '../../components/member/HandwrittenNotesSection'
 import { MeetingNotesEditor } from '../../components/member/MeetingNotesEditor'
 import { useAuth } from '../../hooks/useAuth'
 import { ROUTES } from '../../routes/routePaths'
@@ -21,10 +22,16 @@ export default function MeetingNotesPage() {
       </Link>
 
       {isValidId ? (
-        <MeetingNotesEditor
-          key={`${user?.id ?? 'anon'}:${parsedId}`}
-          bookingId={parsedId}
-        />
+        <>
+          <MeetingNotesEditor
+            key={`typed:${user?.id ?? 'anon'}:${parsedId}`}
+            bookingId={parsedId}
+          />
+          <HandwrittenNotesSection
+            key={`hw:${user?.id ?? 'anon'}:${parsedId}`}
+            bookingId={parsedId}
+          />
+        </>
       ) : (
         <section className="mn-card" role="alert">
           <h1 className="mn-title">Invalid Booking</h1>
