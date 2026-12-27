@@ -30,7 +30,7 @@ import '../../styles/handwritten-notes.css'
 
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png'])
 const ALLOWED_EXTENSIONS = /\.(jpe?g|png)$/i
-const DEFAULT_MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+const DEFAULT_MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 const DEFAULT_MAX_PAGES = 3
 
 function formatOcrBadge(status: HandwrittenNote['ocr_status']): {
