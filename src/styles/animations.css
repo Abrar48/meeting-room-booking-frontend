@@ -1,0 +1,192 @@
+/* Reusable GPU-composited SaaS micro-interactions (Charcoal + Magenta theme) */
+
+@keyframes livePulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes livePulseMagenta {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(216, 27, 96, 0.55);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 6px rgba(216, 27, 96, 0);
+  }
+}
+
+@keyframes ambientGlow {
+  0%,
+  100% {
+    box-shadow:
+      0 20px 50px rgba(0, 0, 0, 0.34),
+      0 0 0 1px rgba(255, 255, 255, 0.08),
+      0 0 28px rgba(216, 27, 96, 0.14);
+  }
+  50% {
+    box-shadow:
+      0 24px 56px rgba(0, 0, 0, 0.38),
+      0 0 0 1px rgba(216, 27, 96, 0.32),
+      0 0 42px rgba(216, 27, 96, 0.24);
+  }
+}
+
+@keyframes fadeUpIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Pulsing live status dot */
+.ui-live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: #10b981;
+  animation: livePulse 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.ui-live-dot--magenta {
+  background-color: var(--color-primary, #d81b60);
+  animation-name: livePulseMagenta;
+}
+
+/* Ambient glow for hero / primary status cards */
+.ui-ambient-card {
+  animation: ambientGlow 5.5s ease-in-out infinite;
+}
+
+/* Smooth GPU-composited card hover lift with magenta-tinted border glow */
+.ui-card-hover {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.ui-card-hover:hover {
+  transform: translateY(-3px);
+  border-color: rgba(216, 27, 96, 0.38);
+  box-shadow:
+    0 12px 28px rgba(36, 36, 38, 0.08),
+    0 0 0 1px rgba(216, 27, 96, 0.12);
+}
+
+/* Primary button subtle sheen & arrow slide-right on hover */
+.ui-btn-arrow svg:last-child {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ui-btn-arrow:hover svg:last-child,
+.ui-btn-arrow:focus-visible svg:last-child {
+  transform: translateX(4px);
+}
+
+.ui-btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.ui-btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.ui-btn-sheen:hover::after,
+.ui-btn-sheen:focus-visible::after {
+  transform: translateX(120%);
+}
+
+/* Fast, crisp entry animation for workspace cards */
+.fade-up-in {
+  animation: fadeUpIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fade-up-delay-1 {
+  animation-delay: 50ms;
+}
+
+.fade-up-delay-2 {
+  animation-delay: 100ms;
+}
+
+.fade-up-delay-3 {
+  animation-delay: 150ms;
+}
+
+.fade-up-delay-4 {
+  animation-delay: 200ms;
+}
+
+/* Reusable IntersectionObserver scroll-reveal */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Subtle workspace card entry (Member & Admin pages) */
+.mn-card,
+.amn-card,
+.hw-section {
+  animation: fadeUpIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .ui-live-dot,
+  .ui-live-dot--magenta,
+  .ui-ambient-card,
+  .fade-up-in,
+  .mn-card,
+  .amn-card,
+  .hw-section {
+    animation: none !important;
+  }
+
+  .scroll-reveal,
+  .ui-card-hover,
+  .ui-btn-arrow svg:last-child,
+  .ui-btn-sheen::after {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .ui-btn-sheen::after {
+    display: none;
+  }
+}

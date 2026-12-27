@@ -228,7 +228,7 @@ export function LiveRoomScheduleCard({
     : 0
 
   return (
-    <div className="landing-preview-card">
+    <div className="landing-preview-card ui-ambient-card">
       <div className="landing-preview-topbar">
         <div className="landing-preview-heading">
           <strong>Today&apos;s Room Schedule</strong>
@@ -242,7 +242,7 @@ export function LiveRoomScheduleCard({
         <div className="landing-preview-status-group">
           {isFresh && (
             <span className="landing-preview-pill" title="Live data synchronized">
-              <span className="landing-preview-dot" />
+              <span className="landing-preview-dot ui-live-dot" />
               LIVE
             </span>
           )}

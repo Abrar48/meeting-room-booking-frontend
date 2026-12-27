@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 
 import { useAuth } from '../hooks/useAuth'
+import { useScrollReveal } from '../hooks/useScrollReveal'
 import { getDashboardPath, ROUTES } from '../routes/routePaths'
 import { LiveRoomScheduleCard } from '../components/landing/LiveRoomScheduleCard'
 import '../styles/landing.css'
@@ -128,6 +129,8 @@ export default function LandingPage() {
       : { features: false, howItWorks: false }
   })
   const observerRef = useRef<IntersectionObserver | null>(null)
+  const { ref: ctaRevealRef, isVisible: ctaRevealVisible } =
+    useScrollReveal<HTMLDivElement>({ threshold: 0.1 })
 
   const workspacePath = isAuthenticated && role ? getDashboardPath(role) : ROUTES.LOGIN
   const primaryCtaLabel = isAuthenticated && role ? 'Go to Dashboard' : 'Sign In'
@@ -268,7 +271,7 @@ export default function LandingPage() {
           </a>
           <Link
             to={workspacePath}
-            className="landing-btn landing-btn-primary"
+            className="landing-btn landing-btn-primary ui-btn-arrow ui-btn-sheen"
             onClick={() => setMobileMenuOpen(false)}
           >
             {isLoading ? 'Sign In' : primaryCtaLabel}
@@ -310,7 +313,10 @@ export default function LandingPage() {
               </p>
 
               <div className="landing-hero-cta landing-stagger-4">
-                <Link to={workspacePath} className="landing-btn landing-btn-primary">
+                <Link
+                  to={workspacePath}
+                  className="landing-btn landing-btn-primary ui-btn-arrow ui-btn-sheen"
+                >
                   {isLoading ? 'Access Workspace' : heroPrimaryLabel}
                   <ArrowRight size={17} aria-hidden="true" />
                 </Link>
@@ -384,7 +390,7 @@ export default function LandingPage() {
               {FEATURES.map((item) => {
                 const Icon = item.icon
                 return (
-                  <article key={item.title} className="landing-feature-card">
+                  <article key={item.title} className="landing-feature-card ui-card-hover">
                     <div className="landing-feature-icon" aria-hidden="true">
                       <Icon size={22} />
                     </div>
@@ -423,7 +429,7 @@ export default function LandingPage() {
               {STEPS.map((item) => {
                 const Icon = item.icon
                 return (
-                  <article key={item.step} className="landing-step-card">
+                  <article key={item.step} className="landing-step-card ui-card-hover">
                     <div className="landing-step-top">
                       <span className="landing-step-num" aria-hidden="true">
                         {item.step}
@@ -445,7 +451,12 @@ export default function LandingPage() {
 
         <section className="landing-cta-section" aria-labelledby="landing-cta-title">
           <div className="landing-container">
-            <div className="landing-cta-box">
+            <div
+              ref={ctaRevealRef}
+              className={`landing-cta-box scroll-reveal ${
+                ctaRevealVisible ? 'is-visible' : ''
+              }`}
+            >
               <h2 id="landing-cta-title">
                 Ready to manage your team&apos;s schedule?
               </h2>
@@ -453,7 +464,10 @@ export default function LandingPage() {
                 Sign in to view live room availability, submit booking requests,
                 and run meetings smoothly from start to finish.
               </p>
-              <Link to={workspacePath} className="landing-btn landing-btn-primary">
+              <Link
+                to={workspacePath}
+                className="landing-btn landing-btn-primary ui-btn-arrow ui-btn-sheen"
+              >
                 {isLoading ? 'Sign In' : primaryCtaLabel}
                 <ArrowRight size={17} aria-hidden="true" />
               </Link>
