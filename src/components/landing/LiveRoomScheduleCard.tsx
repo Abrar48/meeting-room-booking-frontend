@@ -442,7 +442,7 @@ export function LiveRoomScheduleCard({
             <span className="landing-updated-at">
               Updated {formatDhakaClock(data.last_updated_at)}
             </span>
-            <Link to={workspacePath} className="landing-book-link">
+            <Link to={workspacePath} className="landing-book-link ui-btn-arrow">
               {actionLabel}
               <ArrowRight size={14} aria-hidden="true" />
             </Link>

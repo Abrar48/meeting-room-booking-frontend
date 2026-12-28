@@ -116,6 +116,13 @@ function scrollToSection(sectionId: string) {
   el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
 }
 
+function handleSpotlightMove(event: React.MouseEvent<HTMLElement>) {
+  const el = event.currentTarget
+  const rect = el.getBoundingClientRect()
+  el.style.setProperty('--mx', `${event.clientX - rect.left}px`)
+  el.style.setProperty('--my', `${event.clientY - rect.top}px`)
+}
+
 function triggerRipple(event: React.MouseEvent<HTMLElement>) {
   if (
     typeof window !== 'undefined' &&
@@ -361,6 +368,10 @@ export default function LandingPage() {
 
       <main>
         <section className="landing-hero">
+          <div className="ui-wave-layer" aria-hidden="true">
+            <span className="ui-wave-ribbon ui-wave-ribbon--a" />
+            <span className="ui-wave-ribbon ui-wave-ribbon--b" />
+          </div>
           <div className="landing-hero-glow landing-hero-glow-one" aria-hidden="true" />
           <div className="landing-hero-glow landing-hero-glow-two" aria-hidden="true" />
 
@@ -440,6 +451,10 @@ export default function LandingPage() {
           className="landing-section landing-features-dark"
           aria-labelledby="landing-features-title"
         >
+          <div className="ui-wave-layer" aria-hidden="true">
+            <span className="ui-wave-ribbon ui-wave-ribbon--a" />
+            <span className="ui-wave-ribbon ui-wave-ribbon--b" />
+          </div>
           <div className="ui-bokeh-layer" aria-hidden="true">
             <span className="ui-bokeh-orb ui-bokeh-orb--1" />
             <span className="ui-bokeh-orb ui-bokeh-orb--2" />
@@ -485,7 +500,8 @@ export default function LandingPage() {
                     key={item.title}
                     tabIndex={0}
                     onClick={triggerRipple}
-                    className={`landing-feature-card ui-card-hover ui-ripple ui-ripple--magenta${
+                    onMouseMove={handleSpotlightMove}
+                    className={`landing-feature-card ui-card-hover ui-spotlight-card ui-ripple ui-ripple--magenta${
                       isTimerCard ? ' is-timer-card' : ''
                     }`}
                   >
@@ -503,9 +519,13 @@ export default function LandingPage() {
 
         <section
           id="how-it-works"
-          className="landing-section landing-section-white"
+          className="landing-section landing-steps-dark"
           aria-labelledby="landing-steps-title"
         >
+          <div className="ui-wave-layer" aria-hidden="true">
+            <span className="ui-wave-ribbon ui-wave-ribbon--a" />
+            <span className="ui-wave-ribbon ui-wave-ribbon--b" />
+          </div>
           <div className="landing-container">
             <header className="landing-section-header">
               <span className="landing-section-eyebrow">HOW IT WORKS</span>
@@ -555,7 +575,11 @@ export default function LandingPage() {
                 ctaRevealVisible ? 'is-visible' : ''
               }`}
             >
-              <div className="ui-bokeh-layer" aria-hidden="true">
+              <div className="ui-wave-layer" aria-hidden="true">
+            <span className="ui-wave-ribbon ui-wave-ribbon--a" />
+            <span className="ui-wave-ribbon ui-wave-ribbon--b" />
+          </div>
+          <div className="ui-bokeh-layer" aria-hidden="true">
                 <span className="ui-bokeh-orb ui-cta-orb--1" />
                 <span className="ui-bokeh-orb ui-cta-orb--2" />
                 <span className="ui-bokeh-orb ui-cta-orb--3" />
