@@ -830,6 +830,11 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+.landing-features-dark > .landing-container {
+  position: relative;
+  z-index: 1;
+}
+
 .landing-features-dark .landing-section-eyebrow {
   color: #f472b6;
 }
@@ -1029,14 +1034,28 @@
 }
 
 .landing-cta-box {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   padding: 44px 28px;
   border-radius: var(--radius-lg);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: linear-gradient(145deg, rgba(216, 27, 96, 0.16), rgba(36, 36, 38, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(145deg, rgba(216, 27, 96, 0.2), rgba(28, 28, 32, 0.94));
+  animation: ctaAmbientPulse 6s ease-in-out infinite;
+}
+
+.landing-cta-box > *:not(.ui-bokeh-layer) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-cta-box {
+    animation: none !important;
+  }
 }
 
 .landing-cta-box h2 {

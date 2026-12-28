@@ -87,6 +87,212 @@
   }
 }
 
+@keyframes bokehDriftA {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate3d(42px, -32px, 0) scale(1.18);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(-24px, 28px, 0) scale(0.94);
+    opacity: 0.48;
+  }
+}
+
+@keyframes bokehDriftB {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.36;
+  }
+  50% {
+    transform: translate3d(-38px, 30px, 0) scale(1.22);
+    opacity: 0.68;
+  }
+  100% {
+    transform: translate3d(28px, -22px, 0) scale(0.9);
+    opacity: 0.4;
+  }
+}
+
+@keyframes bokehDriftC {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.95);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translate3d(26px, 36px, 0) scale(1.26);
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate3d(-30px, -28px, 0) scale(1);
+    opacity: 0.34;
+  }
+}
+
+@keyframes ctaAmbientPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 18px 46px rgba(0, 0, 0, 0.36),
+      0 0 0 1px rgba(255, 255, 255, 0.12),
+      0 0 26px rgba(216, 27, 96, 0.16);
+  }
+  50% {
+    box-shadow:
+      0 22px 54px rgba(0, 0, 0, 0.42),
+      0 0 0 1px rgba(244, 114, 182, 0.38),
+      0 0 48px rgba(225, 29, 116, 0.32);
+  }
+}
+
+/* Non-interactive floating bokeh & light-particle layer */
+.ui-bokeh-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ui-bokeh-orb {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: blur(42px);
+}
+
+.ui-bokeh-orb--1 {
+  width: 320px;
+  height: 320px;
+  top: -70px;
+  left: -60px;
+  background: radial-gradient(circle, rgba(225, 29, 116, 0.55) 0%, transparent 72%);
+  animation: bokehDriftA 13s ease-in-out infinite alternate;
+}
+
+.ui-bokeh-orb--2 {
+  width: 280px;
+  height: 280px;
+  top: 12%;
+  right: -50px;
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.48) 0%, transparent 72%);
+  animation: bokehDriftB 15s ease-in-out infinite alternate;
+}
+
+.ui-bokeh-orb--3 {
+  width: 240px;
+  height: 240px;
+  bottom: 6%;
+  left: 14%;
+  background: radial-gradient(circle, rgba(251, 113, 133, 0.42) 0%, transparent 72%);
+  animation: bokehDriftC 14s ease-in-out infinite alternate;
+}
+
+.ui-bokeh-orb--4 {
+  width: 340px;
+  height: 340px;
+  bottom: -90px;
+  right: 8%;
+  background: radial-gradient(circle, rgba(216, 27, 96, 0.5) 0%, transparent 72%);
+  animation: bokehDriftA 17s ease-in-out infinite alternate-reverse;
+}
+
+.ui-bokeh-orb--5 {
+  width: 190px;
+  height: 190px;
+  top: 38%;
+  left: 44%;
+  background: radial-gradient(circle, rgba(249, 168, 212, 0.36) 0%, transparent 72%);
+  animation: bokehDriftB 12s ease-in-out infinite alternate;
+}
+
+/* Smaller soft luminous floating particles */
+.ui-bokeh-orb--6,
+.ui-bokeh-orb--7,
+.ui-bokeh-orb--8,
+.ui-bokeh-orb--9,
+.ui-bokeh-orb--10 {
+  filter: blur(18px);
+}
+
+.ui-bokeh-orb--6 {
+  width: 96px;
+  height: 96px;
+  top: 18%;
+  left: 24%;
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.55) 0%, transparent 70%);
+  animation: bokehDriftC 11s ease-in-out infinite alternate;
+}
+
+.ui-bokeh-orb--7 {
+  width: 74px;
+  height: 74px;
+  top: 56%;
+  left: 7%;
+  background: radial-gradient(circle, rgba(251, 113, 133, 0.52) 0%, transparent 70%);
+  animation: bokehDriftA 10s ease-in-out infinite alternate;
+}
+
+.ui-bokeh-orb--8 {
+  width: 110px;
+  height: 110px;
+  top: 46%;
+  right: 18%;
+  background: radial-gradient(circle, rgba(225, 29, 116, 0.5) 0%, transparent 70%);
+  animation: bokehDriftB 13.5s ease-in-out infinite alternate-reverse;
+}
+
+.ui-bokeh-orb--9 {
+  width: 68px;
+  height: 68px;
+  bottom: 22%;
+  left: 58%;
+  background: radial-gradient(circle, rgba(249, 168, 212, 0.58) 0%, transparent 70%);
+  animation: bokehDriftC 9.5s ease-in-out infinite alternate-reverse;
+}
+
+.ui-bokeh-orb--10 {
+  width: 84px;
+  height: 84px;
+  top: 8%;
+  left: 62%;
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.45) 0%, transparent 70%);
+  animation: bokehDriftA 12.5s ease-in-out infinite alternate;
+}
+
+/* CTA box drifting ambient orbs */
+.ui-cta-orb--1 {
+  width: 260px;
+  height: 260px;
+  top: -80px;
+  left: -40px;
+  background: radial-gradient(circle, rgba(225, 29, 116, 0.52) 0%, transparent 72%);
+  animation: bokehDriftA 12s ease-in-out infinite alternate;
+}
+
+.ui-cta-orb--2 {
+  width: 240px;
+  height: 240px;
+  bottom: -85px;
+  right: -30px;
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.48) 0%, transparent 72%);
+  animation: bokehDriftB 14s ease-in-out infinite alternate;
+}
+
+.ui-cta-orb--3 {
+  width: 140px;
+  height: 140px;
+  top: 22%;
+  right: 26%;
+  filter: blur(26px);
+  background: radial-gradient(circle, rgba(251, 113, 133, 0.4) 0%, transparent 72%);
+  animation: bokehDriftC 10.5s ease-in-out infinite alternate;
+}
+
 /* Pulsing live status dot */
 .ui-live-dot {
   display: inline-block;
@@ -248,11 +454,17 @@
   .ui-live-dot,
   .ui-live-dot--magenta,
   .ui-ambient-card,
+  .ui-bokeh-orb,
   .fade-up-in,
   .mn-card,
   .amn-card,
   .hw-section {
     animation: none !important;
+  }
+
+  .ui-bokeh-orb {
+    opacity: 0.35 !important;
+    transform: none !important;
   }
 
   .scroll-reveal,

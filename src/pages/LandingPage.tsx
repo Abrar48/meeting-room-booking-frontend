@@ -393,6 +393,19 @@ export default function LandingPage() {
           className="landing-section landing-features-dark"
           aria-labelledby="landing-features-title"
         >
+          <div className="ui-bokeh-layer" aria-hidden="true">
+            <span className="ui-bokeh-orb ui-bokeh-orb--1" />
+            <span className="ui-bokeh-orb ui-bokeh-orb--2" />
+            <span className="ui-bokeh-orb ui-bokeh-orb--3" />
+            <span className="ui-bokeh-orb ui-bokeh-orb--4" />
+            <span className="ui-bokeh-orb ui-bokeh-orb--5" />
+            <span className="ui-bokeh-orb ui-bokeh-orb--6" />
+            <span className="ui-bokeh-orb ui-bokeh-orb--7" />
+            <span className="ui-bokeh-orb ui-bokeh-orb--8" />
+            <span className="ui-bokeh-orb ui-bokeh-orb--9" />
+            <span className="ui-bokeh-orb ui-bokeh-orb--10" />
+          </div>
+
           <div className="landing-container">
             <header className="landing-section-header">
               <span className="landing-section-eyebrow">SYSTEM CAPABILITIES</span>
@@ -490,6 +503,12 @@ export default function LandingPage() {
                 ctaRevealVisible ? 'is-visible' : ''
               }`}
             >
+              <div className="ui-bokeh-layer" aria-hidden="true">
+                <span className="ui-bokeh-orb ui-cta-orb--1" />
+                <span className="ui-bokeh-orb ui-cta-orb--2" />
+                <span className="ui-bokeh-orb ui-cta-orb--3" />
+              </div>
+
               <h2 id="landing-cta-title">
                 Ready to manage your team&apos;s schedule?
               </h2>
