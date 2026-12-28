@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 
+import { AudioTranscriptsSection } from '../../components/member/AudioTranscriptsSection'
 import { HandwrittenNotesSection } from '../../components/member/HandwrittenNotesSection'
 import { MeetingNotesEditor } from '../../components/member/MeetingNotesEditor'
 import { useAuth } from '../../hooks/useAuth'
@@ -29,6 +30,10 @@ export default function MeetingNotesPage() {
           />
           <HandwrittenNotesSection
             key={`hw:${user?.id ?? 'anon'}:${parsedId}`}
+            bookingId={parsedId}
+          />
+          <AudioTranscriptsSection
+            key={`aud:${user?.id ?? 'anon'}:${parsedId}`}
             bookingId={parsedId}
           />
         </>

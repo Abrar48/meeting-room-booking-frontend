@@ -15,6 +15,7 @@ import {
 import { Link, useParams } from 'react-router'
 
 import { adminBookingApi } from '../../api/adminBookings'
+import { AdminAudioTranscriptsSection } from '../../components/admin/AdminAudioTranscriptsSection'
 import { AdminHandwrittenNotesSection } from '../../components/admin/AdminHandwrittenNotesSection'
 import { AdminMeetingSummary } from '../../components/admin/AdminMeetingSummary'
 import {
@@ -673,6 +674,11 @@ function AdminMeetingNotesContent({
 
       <AdminHandwrittenNotesSection
         key={`hw-admin:${userKey}:${bookingId}`}
+        bookingId={bookingId}
+      />
+
+      <AdminAudioTranscriptsSection
+        key={`aud-admin:${userKey}:${bookingId}`}
         bookingId={bookingId}
       />
     </div>
