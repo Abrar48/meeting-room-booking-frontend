@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import {
   ArrowRight,
   BarChart3,
@@ -137,6 +137,7 @@ function triggerRipple(event: React.MouseEvent<HTMLElement>) {
 }
 
 export default function LandingPage() {
+  const navigate = useNavigate()
   const { isAuthenticated, isLoading, role } = useAuth()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [visibleSections, setVisibleSections] = useState<Record<string, boolean>>(() => {
@@ -149,8 +150,53 @@ export default function LandingPage() {
       : { features: false, howItWorks: false }
   })
   const observerRef = useRef<IntersectionObserver | null>(null)
+  const navTimerRef = useRef<number | null>(null)
+  const { ref: featuresHeaderRef, isVisible: featuresHeaderVisible } =
+    useScrollReveal<HTMLElement>({ threshold: 0.1 })
   const { ref: ctaRevealRef, isVisible: ctaRevealVisible } =
     useScrollReveal<HTMLDivElement>({ threshold: 0.1 })
+
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current !== null) {
+        window.clearTimeout(navTimerRef.current)
+      }
+    }
+  }, [])
+
+  function handleDelayedNavigate(
+    event: React.MouseEvent<HTMLAnchorElement>,
+    to: string,
+    afterClick?: () => void,
+  ) {
+    triggerRipple(event)
+    const isModified =
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    const reduceMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (isModified || reduceMotion) {
+      afterClick?.()
+      return
+    }
+
+    event.preventDefault()
+    const el = event.currentTarget
+    el.classList.add('is-clicking')
+    window.setTimeout(() => el.classList.remove('is-clicking'), 240)
+    if (navTimerRef.current !== null) {
+      window.clearTimeout(navTimerRef.current)
+    }
+    navTimerRef.current = window.setTimeout(() => {
+      afterClick?.()
+      navigate(to)
+    }, 240)
+  }
 
   const workspacePath = isAuthenticated && role ? getDashboardPath(role) : ROUTES.LOGIN
   const primaryCtaLabel = isAuthenticated && role ? 'Go to Dashboard' : 'Sign In'
@@ -292,10 +338,11 @@ export default function LandingPage() {
           <Link
             to={workspacePath}
             className="landing-btn landing-btn-primary ui-btn-arrow ui-btn-sheen ui-ripple"
-            onClick={(e) => {
-              triggerRipple(e)
-              setMobileMenuOpen(false)
-            }}
+            onClick={(e) =>
+              handleDelayedNavigate(e, workspacePath, () =>
+                setMobileMenuOpen(false),
+              )
+            }
           >
             {isLoading ? 'Sign In' : primaryCtaLabel}
             <ArrowRight size={16} aria-hidden="true" />
@@ -338,8 +385,8 @@ export default function LandingPage() {
               <div className="landing-hero-cta landing-stagger-4">
                 <Link
                   to={workspacePath}
-                  className="landing-btn landing-btn-primary ui-btn-arrow ui-btn-sheen ui-ripple"
-                  onClick={triggerRipple}
+                  className="landing-btn landing-btn-primary ui-btn-arrow ui-btn-sheen ui-ripple ui-cta-idle-glow"
+                  onClick={(e) => handleDelayedNavigate(e, workspacePath)}
                 >
                   {isLoading ? 'Access Workspace' : heroPrimaryLabel}
                   <ArrowRight size={17} aria-hidden="true" />
@@ -407,9 +454,14 @@ export default function LandingPage() {
           </div>
 
           <div className="landing-container">
-            <header className="landing-section-header">
+            <header
+              ref={featuresHeaderRef}
+              className={`landing-section-header features-header-reveal ${
+                featuresHeaderVisible ? 'is-visible' : ''
+              }`}
+            >
               <span className="landing-section-eyebrow">SYSTEM CAPABILITIES</span>
-              <h2 id="landing-features-title">
+              <h2 id="landing-features-title" className="ui-heading-shimmer">
                 Designed for clarity from booking request to meeting finish
               </h2>
               <p>
@@ -420,7 +472,7 @@ export default function LandingPage() {
 
             <div
               data-reveal-id="features"
-              className={`landing-features-grid landing-reveal ${
+              className={`landing-features-grid features-cards-stagger landing-reveal ${
                 visibleSections.features ? 'is-visible' : ''
               }`}
             >
@@ -518,8 +570,8 @@ export default function LandingPage() {
               </p>
               <Link
                 to={workspacePath}
-                className="landing-btn landing-btn-primary ui-btn-arrow ui-btn-sheen ui-ripple"
-                onClick={triggerRipple}
+                className="landing-btn landing-btn-primary ui-btn-arrow ui-btn-sheen ui-ripple ui-cta-idle-glow"
+                onClick={(e) => handleDelayedNavigate(e, workspacePath)}
               >
                 {isLoading ? 'Sign In' : primaryCtaLabel}
                 <ArrowRight size={17} aria-hidden="true" />

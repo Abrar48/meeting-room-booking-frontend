@@ -148,6 +148,154 @@
   }
 }
 
+@keyframes headingShimmer {
+  0% {
+    background-position: 200% 50%;
+  }
+  100% {
+    background-position: -40% 50%;
+  }
+}
+
+@keyframes ctaBtnIdleGlow {
+  0%,
+  100% {
+    box-shadow:
+      0 8px 22px rgba(216, 27, 96, 0.38),
+      0 0 0 0 rgba(225, 29, 116, 0.4);
+  }
+  50% {
+    box-shadow:
+      0 12px 28px rgba(225, 29, 116, 0.52),
+      0 0 0 7px rgba(225, 29, 116, 0);
+  }
+}
+
+@keyframes timerCardBorderGlow {
+  0%,
+  100% {
+    border-color: rgba(225, 29, 116, 0.45);
+    box-shadow:
+      0 12px 28px rgba(0, 0, 0, 0.24),
+      0 0 16px rgba(225, 29, 116, 0.16);
+  }
+  50% {
+    border-color: rgba(244, 114, 182, 0.9);
+    box-shadow:
+      0 14px 32px rgba(0, 0, 0, 0.3),
+      0 0 26px rgba(225, 29, 116, 0.34);
+  }
+}
+
+/* Subtle continuous magenta/white shimmer across dark-section heading */
+.ui-heading-shimmer {
+  background: linear-gradient(
+    110deg,
+    #f8fafc 28%,
+    #f9a8d4 48%,
+    #f472b6 54%,
+    #f8fafc 72%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: headingShimmer 6.5s ease-in-out infinite;
+}
+
+/* Staggered #features header entrance */
+.features-header-reveal > * {
+  opacity: 0;
+  transform: translateY(20px) scale(0.98);
+  transition:
+    opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.features-header-reveal.is-visible > * {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.features-header-reveal.is-visible > *:nth-child(1) {
+  transition-delay: 0ms;
+}
+
+.features-header-reveal.is-visible > *:nth-child(2) {
+  transition-delay: 90ms;
+}
+
+.features-header-reveal.is-visible > *:nth-child(3) {
+  transition-delay: 180ms;
+}
+
+/* Staggered 8-card pop-in for #features */
+.features-cards-stagger .landing-feature-card {
+  opacity: 0;
+  transform: translateY(24px) scale(0.96);
+  transition:
+    opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.features-cards-stagger.is-visible .landing-feature-card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.features-cards-stagger.is-visible .landing-feature-card:nth-child(1) {
+  transition-delay: 0ms;
+}
+.features-cards-stagger.is-visible .landing-feature-card:nth-child(2) {
+  transition-delay: 60ms;
+}
+.features-cards-stagger.is-visible .landing-feature-card:nth-child(3) {
+  transition-delay: 120ms;
+}
+.features-cards-stagger.is-visible .landing-feature-card:nth-child(4) {
+  transition-delay: 180ms;
+}
+.features-cards-stagger.is-visible .landing-feature-card:nth-child(5) {
+  transition-delay: 240ms;
+}
+.features-cards-stagger.is-visible .landing-feature-card:nth-child(6) {
+  transition-delay: 300ms;
+}
+.features-cards-stagger.is-visible .landing-feature-card:nth-child(7) {
+  transition-delay: 360ms;
+}
+.features-cards-stagger.is-visible .landing-feature-card:nth-child(8) {
+  transition-delay: 420ms;
+}
+
+/* Hover/active immediately responds without waiting for stagger delay */
+.features-cards-stagger.is-visible .landing-feature-card:hover,
+.features-cards-stagger.is-visible .landing-feature-card:focus-visible,
+.features-cards-stagger.is-visible .landing-feature-card:active {
+  transition-delay: 0ms;
+}
+
+/* Always-visible subtle breathing border glow on the live timer feature card */
+.landing-feature-card.is-timer-card {
+  animation: timerCardBorderGlow 3.6s ease-in-out infinite;
+}
+
+/* Idle magenta glow pulse & visible click burst for primary CTA buttons */
+.ui-cta-idle-glow {
+  animation: ctaBtnIdleGlow 2.8s ease-in-out infinite;
+}
+
+.ui-cta-idle-glow.is-clicking,
+.ui-btn-sheen.is-clicking {
+  transform: scale(0.94) !important;
+  box-shadow:
+    0 0 0 4px rgba(244, 114, 182, 0.48),
+    0 0 32px rgba(225, 29, 116, 0.72) !important;
+  transition-duration: 110ms !important;
+}
+
 /* Non-interactive floating bokeh & light-particle layer */
 .ui-bokeh-layer {
   position: absolute;
@@ -455,11 +603,26 @@
   .ui-live-dot--magenta,
   .ui-ambient-card,
   .ui-bokeh-orb,
+  .ui-heading-shimmer,
+  .ui-cta-idle-glow,
+  .landing-feature-card.is-timer-card,
   .fade-up-in,
   .mn-card,
   .amn-card,
   .hw-section {
     animation: none !important;
+  }
+
+  .ui-heading-shimmer {
+    background: none !important;
+    color: #f8fafc !important;
+  }
+
+  .features-header-reveal > *,
+  .features-cards-stagger .landing-feature-card {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 
   .ui-bokeh-orb {
