@@ -1,0 +1,251 @@
+/* Theme Toggle Button (Light & Dark) */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border, #e4e4e7);
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text, #25252b);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 150ms ease;
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--color-primary, #d81b60);
+  color: var(--color-primary, #d81b60);
+  transform: translateY(-1px);
+}
+
+.theme-toggle-btn:focus-visible {
+  outline: 2px solid var(--color-primary, #d81b60);
+  outline-offset: 2px;
+}
+
+/* Global Dark Mode Tokens (html.dark) */
+html.dark {
+  color-scheme: dark;
+  --color-background: #121215;
+  --color-surface: #1c1c21;
+  --color-border: #2e2e36;
+  --color-text: #f4f4f5;
+  --color-text-muted: #a1a1aa;
+  --color-sidebar: #16161a;
+  --color-sidebar-hover: #27272d;
+  --color-primary-light: rgba(216, 27, 96, 0.2);
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+html.dark body,
+html.dark .user-layout,
+html.dark .user-layout-main,
+html.dark .user-layout-content {
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+
+/* Topbar & Header */
+html.dark .user-topbar,
+html.dark .admin-topbar {
+  background-color: #18181c;
+  border-bottom-color: #2e2e36;
+  color: #f4f4f5;
+}
+
+html.dark .user-topbar-title strong {
+  color: #f8fafc;
+}
+
+html.dark .user-topbar-title span,
+html.dark .user-team-text span {
+  color: #a1a1aa;
+}
+
+html.dark .user-icon-button,
+html.dark .theme-toggle-btn {
+  background-color: #232329;
+  border-color: #34343e;
+  color: #e4e4e7;
+}
+
+html.dark .user-icon-button:hover,
+html.dark .theme-toggle-btn:hover {
+  border-color: #e11d74;
+  color: #f472b6;
+}
+
+/* Cards, Panels & Sections */
+html.dark .mn-card,
+html.dark .amn-card,
+html.dark .hw-section,
+html.dark .hw-page-card,
+html.dark .users-card,
+html.dark .users-section-card,
+html.dark .users-stat-card,
+html.dark .users-toolbar,
+html.dark .users-table-wrapper,
+html.dark .dashboard-card,
+html.dark .metric-card,
+html.dark .profile-card,
+html.dark .booking-card,
+html.dark .schedule-card,
+html.dark .notification-dropdown,
+html.dark .notif-panel {
+  background-color: #1c1c21;
+  border-color: #2e2e36;
+  color: #f4f4f5;
+}
+
+html.dark .hw-subpanel,
+html.dark .hw-upload-box,
+html.dark .hw-state-box,
+html.dark .aud-controls-box {
+  background-color: #232329;
+  border-color: #34343e;
+  color: #e4e4e7;
+}
+
+html.dark .hw-subpanel.is-ocr,
+html.dark .aud-preview-panel {
+  background-color: rgba(107, 33, 168, 0.16);
+  border-color: rgba(192, 132, 252, 0.35);
+}
+
+html.dark .hw-subpanel.is-confirmed {
+  background-color: rgba(22, 101, 52, 0.18);
+  border-color: rgba(74, 222, 128, 0.35);
+}
+
+html.dark .hw-readonly-pre,
+html.dark .amn-note-content {
+  background-color: #16161a;
+  border-color: #34343e;
+  color: #f4f4f5;
+}
+
+html.dark .hw-title,
+html.dark .mn-title,
+html.dark .amn-title,
+html.dark .hw-page-num,
+html.dark .hw-admin-author-name,
+html.dark .hw-upload-title,
+html.dark .users-section-header h2,
+html.dark .users-header h1,
+html.dark h1,
+html.dark h2,
+html.dark h3 {
+  color: #f8fafc;
+}
+
+html.dark .hw-subtitle,
+html.dark .hw-page-meta,
+html.dark .hw-upload-meta,
+html.dark .hw-char-count,
+html.dark .hw-empty-text,
+html.dark .hw-pagination-info {
+  color: #a1a1aa;
+}
+
+/* Tables */
+html.dark table,
+html.dark .users-table {
+  color: #e4e4e7;
+  border-color: #2e2e36;
+}
+
+html.dark thead th,
+html.dark .users-table th {
+  background-color: #232329;
+  color: #cbd5e1;
+  border-bottom-color: #34343e;
+}
+
+html.dark tbody td,
+html.dark .users-table td {
+  border-bottom-color: #2a2a32;
+  color: #e4e4e7;
+}
+
+html.dark tbody tr:hover,
+html.dark .users-table tbody tr:hover {
+  background-color: #25252c;
+}
+
+/* Inputs, Selects & Textareas */
+html.dark input:not([type='checkbox']):not([type='radio']):not([type='file']),
+html.dark select,
+html.dark textarea,
+html.dark .hw-textarea,
+html.dark .aud-title-input {
+  background-color: #16161a;
+  border-color: #3a3a45;
+  color: #f4f4f5;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #71717a;
+}
+
+/* Modals / Dialogs (including Delete User Confirmation Modal) */
+html.dark dialog,
+html.dark .users-modal-dialog {
+  background-color: #1c1c21;
+  border: 1px solid #34343e;
+  color: #f4f4f5;
+}
+
+html.dark dialog::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+html.dark .users-dialog-header,
+html.dark .users-dialog-actions {
+  border-color: #2e2e36;
+}
+
+html.dark .users-confirm-copy {
+  color: #e4e4e7;
+}
+
+html.dark .users-secondary-button,
+html.dark .users-row-btn:not(.is-danger):not(.is-activate),
+html.dark .hw-btn--secondary {
+  background-color: #26262d;
+  border-color: #3a3a45;
+  color: #f4f4f5;
+}
+
+html.dark .users-secondary-button:hover:not(:disabled),
+html.dark .hw-btn--secondary:hover:not(:disabled) {
+  border-color: #e11d74;
+  color: #f472b6;
+}
+
+html.dark .hw-btn--danger-outline {
+  background-color: #26262d;
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+}
+
+/* Auth Cards (Login & Register) */
+html.dark .login-card,
+html.dark .register-card {
+  background-color: #1c1c21;
+  border-color: #2e2e36;
+  color: #f4f4f5;
+}
+
+/* Keep badges readable in dark mode */
+html.dark .hw-count-badge,
+html.dark .hw-pill.is-ocr-not-requested {
+  background-color: #2a2a32;
+  color: #d4d4d8;
+}

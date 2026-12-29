@@ -10,6 +10,7 @@ import { Link } from 'react-router'
 import { useAuth } from '../../hooks/useAuth'
 import { ROUTES } from '../../routes/routePaths'
 import NotificationBell from './NotificationBell'
+import { ThemeToggle } from '../shared/ThemeToggle'
 
 interface AdminTopbarProps {
   collapsed: boolean
@@ -85,6 +86,7 @@ export default function AdminTopbar({
       </div>
 
       <div className="user-topbar-right">
+        <ThemeToggle />
         <NotificationBell />
 
         {role === 'ADMIN' && (

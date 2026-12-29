@@ -10,6 +10,7 @@ import { Link } from 'react-router'
 import { useAuth } from '../../hooks/useAuth'
 import { ROUTES } from '../../routes/routePaths'
 import NotificationBell from './NotificationBell'
+import { ThemeToggle } from '../shared/ThemeToggle'
 
 interface UserTopbarProps {
   collapsed: boolean
@@ -88,6 +89,7 @@ export default function UserTopbar({
       </div>
 
       <div className="user-topbar-right">
+        <ThemeToggle />
         <NotificationBell />
 
         <div className="user-team-info">
