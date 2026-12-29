@@ -15,6 +15,7 @@ import {
   Plus,
   RefreshCw,
   ShieldCheck,
+  Trash2,
   UserCheck,
   UserPlus,
   UserX,
@@ -1324,6 +1325,143 @@ function ToggleUserStatusDialog({
   )
 }
 
+interface DeleteUserDialogProps {
+  user: AdminUserRecord
+  onClose: () => void
+  onDeleted: (deletedUserId: number, message: string) => void
+}
+
+function DeleteUserDialog({
+  user,
+  onClose,
+  onDeleted,
+}: DeleteUserDialogProps) {
+  const dialogRef = useRef<HTMLDialogElement | null>(null)
+  const submitLock = useRef(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  const displayName =
+    `${user.first_name} ${user.last_name}`.trim() || user.username
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (dialog && !dialog.open) {
+      dialog.showModal()
+    }
+    return () => {
+      if (dialog?.open) {
+        dialog.close()
+      }
+    }
+  }, [])
+
+  function handleDismiss() {
+    if (isSubmitting) return
+    onClose()
+  }
+
+  async function handleConfirmDelete() {
+    if (submitLock.current) return
+    submitLock.current = true
+    setIsSubmitting(true)
+    setErrorMessage(null)
+
+    try {
+      const result = await adminUsersApi.deleteUser(user.id)
+      onDeleted(result.deleted_user_id, result.message)
+    } catch (error) {
+      const parsed = getAdminUserApiError(
+        error,
+        'Unable to permanently delete this user account.',
+      )
+      setErrorMessage(parsed.message)
+    } finally {
+      submitLock.current = false
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="users-modal-dialog"
+      aria-labelledby="delete-user-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        handleDismiss()
+      }}
+      onClick={(event) => {
+        if (event.target === dialogRef.current) {
+          handleDismiss()
+        }
+      }}
+    >
+      <div className="users-dialog-header">
+        <div>
+          <span className="users-dialog-eyebrow">
+            PERMANENT DELETE #{user.id}
+          </span>
+          <h2 id="delete-user-title">Delete User Account</h2>
+        </div>
+
+        <button
+          type="button"
+          className="users-icon-button"
+          aria-label="Close delete confirmation modal"
+          disabled={isSubmitting}
+          onClick={handleDismiss}
+        >
+          <X size={20} />
+        </button>
+      </div>
+
+      <div className="users-dialog-body">
+        {errorMessage && (
+          <div className="users-inline-alert is-error" role="alert">
+            <AlertCircle size={18} aria-hidden="true" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
+
+        <p className="users-confirm-copy">
+          Are you sure you want to permanently delete{' '}
+          <strong>{displayName}</strong>? Their account will be removed, but
+          their past booking history will be preserved as &apos;Deleted
+          User&apos;.
+        </p>
+      </div>
+
+      <div className="users-dialog-actions">
+        <button
+          type="button"
+          className="users-secondary-button"
+          disabled={isSubmitting}
+          onClick={handleDismiss}
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          className="users-danger-button"
+          disabled={isSubmitting}
+          onClick={() => void handleConfirmDelete()}
+        >
+          {isSubmitting && (
+            <LoaderCircle
+              size={16}
+              className="users-spin"
+              aria-hidden="true"
+            />
+          )}
+          {isSubmitting ? 'Deleting...' : 'Permanently Delete'}
+        </button>
+      </div>
+    </dialog>
+  )
+}
+
 export default function AdminUsersPage() {
   const { user: currentUser } = useAuth()
 
@@ -1351,6 +1489,8 @@ export default function AdminUsersPage() {
   const [editTarget, setEditTarget] =
     useState<AdminUserRecord | null>(null)
   const [statusTarget, setStatusTarget] =
+    useState<AdminUserRecord | null>(null)
+  const [deleteTarget, setDeleteTarget] =
     useState<AdminUserRecord | null>(null)
 
   const loadDirectoryData = useCallback(
@@ -1864,6 +2004,24 @@ export default function AdminUsersPage() {
                               Activate
                             </button>
                           )}
+
+                          <button
+                            type="button"
+                            className="users-row-btn is-danger"
+                            disabled={isSelf}
+                            title={
+                              isSelf
+                                ? 'You cannot delete your own account'
+                                : 'Permanently delete user'
+                            }
+                            onClick={() => {
+                              setSuccessMessage(null)
+                              setDeleteTarget(record)
+                            }}
+                          >
+                            <Trash2 size={14} aria-hidden="true" />
+                            Delete
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -1905,6 +2063,18 @@ export default function AdminUsersPage() {
           user={statusTarget}
           onClose={() => setStatusTarget(null)}
           onUpdated={handleUserUpdated}
+        />
+      )}
+
+      {deleteTarget && (
+        <DeleteUserDialog
+          user={deleteTarget}
+          onClose={() => setDeleteTarget(null)}
+          onDeleted={(deletedId, msg) => {
+            setUsers((prev) => prev.filter((item) => item.id !== deletedId))
+            setDeleteTarget(null)
+            setSuccessMessage(msg)
+          }}
         />
       )}
     </div>

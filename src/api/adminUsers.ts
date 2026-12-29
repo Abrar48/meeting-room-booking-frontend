@@ -66,6 +66,15 @@ const usersListResponseSchema = z.object({
   message: z.string(),
 })
 
+const userDeleteResponseSchema = z.object({
+  status: z.literal('success'),
+  data: z.object({
+    deleted_user_id: z.number().int().positive(),
+    deleted_username: z.string(),
+  }),
+  message: z.string(),
+})
+
 const errorResponseSchema = z.object({
   status: z.literal('error'),
   message: z.string(),
@@ -208,6 +217,29 @@ export const adminUsersApi = {
     }
 
     return result.data.data.user
+  },
+
+  async deleteUser(
+    userId: number,
+  ): Promise<{ deleted_user_id: number; deleted_username: string; message: string }> {
+    const response = await apiClient.delete<unknown>(
+      `/admin/users/${userId}/`,
+    )
+
+    const result = userDeleteResponseSchema.safeParse(response.data)
+
+    if (
+      response.status !== 200 ||
+      !result.success ||
+      result.data.data.deleted_user_id !== userId
+    ) {
+      throw new Error('Unable to verify the deleted user response.')
+    }
+
+    return {
+      ...result.data.data,
+      message: result.data.message,
+    }
   },
 }
 
