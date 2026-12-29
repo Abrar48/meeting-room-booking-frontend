@@ -25,22 +25,42 @@
 }
 
 .theme-toggle-btn:focus-visible {
-  outline: 2px solid var(--color-primary, #d81b60);
+  outline: 2px solid var(--color-primary-focus, #f48fb1);
   outline-offset: 2px;
 }
 
-/* Global Dark Mode Tokens (html.dark) */
+/* ============================================================================
+ * Dark Mode — Derived directly from Light Mode Charcoal (#242426) +
+ * Magenta (#d81b60 / #f48fb1) + Neutral Zinc/Slate tokens in theme.css.
+ * Light Mode styles are completely untouched.
+ * ============================================================================ */
+
 html.dark {
   color-scheme: dark;
-  --color-background: #121215;
-  --color-surface: #1c1c21;
-  --color-border: #2e2e36;
-  --color-text: #f4f4f5;
-  --color-text-muted: #a1a1aa;
-  --color-sidebar: #16161a;
-  --color-sidebar-hover: #27272d;
+
+  /* Same neutral charcoal-zinc family as #242426 / #25252b / #e4e4e7 */
+  --color-background: #17171a;
+  --color-surface: #202024;
+  --color-border: #32323a;
+  --color-text: #f4f4f6;
+  --color-text-muted: #b4b4be;
+  --color-sidebar: #1b1b1f;
+  --color-sidebar-hover: #2c2c33;
+
+  /* Same magenta brand family (#d81b60 / #f48fb1), softened for dark surfaces */
+  --color-primary: #d81b60;
+  --color-primary-dark: #c2185b;
   --color-primary-light: rgba(216, 27, 96, 0.2);
-  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --color-primary-focus: #f48fb1;
+
+  /* Semantic status accents (high contrast on dark surfaces) */
+  --color-available: #34d399;
+  --color-pending: #fbbf24;
+  --color-rejected: #f87171;
+  --color-cancelled: #cbd5e1;
+  --color-info: #60a5fa;
+
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.36);
 }
 
 html.dark body,
@@ -54,34 +74,37 @@ html.dark .user-layout-content {
 /* Topbar & Header */
 html.dark .user-topbar,
 html.dark .admin-topbar {
-  background-color: #18181c;
-  border-bottom-color: #2e2e36;
-  color: #f4f4f5;
+  background-color: #1c1c20;
+  border-bottom-color: var(--color-border);
+  color: var(--color-text);
 }
 
-html.dark .user-topbar-title strong {
-  color: #f8fafc;
+html.dark .user-topbar-title strong,
+html.dark .user-profile-name,
+html.dark .user-team-text strong {
+  color: #f4f4f6;
 }
 
 html.dark .user-topbar-title span,
+html.dark .user-profile-role,
 html.dark .user-team-text span {
-  color: #a1a1aa;
+  color: #b4b4be;
 }
 
 html.dark .user-icon-button,
 html.dark .theme-toggle-btn {
-  background-color: #232329;
-  border-color: #34343e;
-  color: #e4e4e7;
+  background-color: #26262c;
+  border-color: #3a3a44;
+  color: #f4f4f6;
 }
 
 html.dark .user-icon-button:hover,
 html.dark .theme-toggle-btn:hover {
-  border-color: #e11d74;
-  color: #f472b6;
+  border-color: #f48fb1;
+  color: #f48fb1;
 }
 
-/* Cards, Panels & Sections */
+/* Shared Cards, Panels, Toolbars & Containers */
 html.dark .mn-card,
 html.dark .amn-card,
 html.dark .hw-section,
@@ -91,45 +114,78 @@ html.dark .users-section-card,
 html.dark .users-stat-card,
 html.dark .users-toolbar,
 html.dark .users-table-wrapper,
+html.dark .bookings-panel,
+html.dark .bookings-toolbar,
+html.dark .bookings-summary-card,
+html.dark .bookings-table-wrapper,
+html.dark .bookings-notes-card,
+html.dark .bookings-state-box,
+html.dark .audit-panel,
+html.dark .audit-toolbar,
+html.dark .audit-table-wrapper,
+html.dark .audit-notes-card,
+html.dark .audit-state-box,
+html.dark .analytics-panel,
+html.dark .analytics-filter-card,
+html.dark .analytics-kpi-card,
 html.dark .dashboard-card,
 html.dark .metric-card,
 html.dark .profile-card,
 html.dark .booking-card,
 html.dark .schedule-card,
+html.dark .calendar-card,
+html.dark .queue-card,
+html.dark .reg-card,
+html.dark .reg-panel,
+html.dark .reg-stat-card,
 html.dark .notification-dropdown,
-html.dark .notif-panel {
-  background-color: #1c1c21;
-  border-color: #2e2e36;
-  color: #f4f4f5;
+html.dark .notif-panel,
+html.dark .welcome-card,
+html.dark .login-card,
+html.dark .register-card {
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text);
 }
 
+/* Nested / Elevated Sub-panels */
 html.dark .hw-subpanel,
 html.dark .hw-upload-box,
 html.dark .hw-state-box,
-html.dark .aud-controls-box {
-  background-color: #232329;
-  border-color: #34343e;
-  color: #e4e4e7;
+html.dark .aud-controls-box,
+html.dark .analytics-day-chip {
+  background-color: #26262c;
+  border-color: #3a3a44;
+  color: #e4e4ec;
 }
 
 html.dark .hw-subpanel.is-ocr,
 html.dark .aud-preview-panel {
-  background-color: rgba(107, 33, 168, 0.16);
-  border-color: rgba(192, 132, 252, 0.35);
+  background-color: rgba(147, 51, 234, 0.16);
+  border-color: rgba(192, 132, 252, 0.36);
+  color: #f3e8ff;
 }
 
 html.dark .hw-subpanel.is-confirmed {
-  background-color: rgba(22, 101, 52, 0.18);
-  border-color: rgba(74, 222, 128, 0.35);
+  background-color: rgba(22, 134, 92, 0.2);
+  border-color: rgba(52, 211, 153, 0.42);
+  color: #ecfdf5;
 }
 
 html.dark .hw-readonly-pre,
-html.dark .amn-note-content {
-  background-color: #16161a;
-  border-color: #34343e;
-  color: #f4f4f5;
+html.dark .amn-note-content,
+html.dark .mn-textarea {
+  background-color: #17171a;
+  border-color: #3a3a44;
+  color: #f4f4f6;
 }
 
+/* Headings & High-Contrast Readable Text (>= 4.5:1 on #17171a / #202024) */
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark h4,
+html.dark strong,
 html.dark .hw-title,
 html.dark .mn-title,
 html.dark .amn-title,
@@ -138,68 +194,148 @@ html.dark .hw-admin-author-name,
 html.dark .hw-upload-title,
 html.dark .users-section-header h2,
 html.dark .users-header h1,
-html.dark h1,
-html.dark h2,
-html.dark h3 {
-  color: #f8fafc;
+html.dark .bookings-summary-card strong,
+html.dark .analytics-header h1,
+html.dark .analytics-panel h2,
+html.dark .audit-notes-card h3,
+html.dark .bookings-notes-card h3 {
+  color: #f4f4f6;
 }
 
+html.dark p,
+html.dark label,
 html.dark .hw-subtitle,
 html.dark .hw-page-meta,
 html.dark .hw-upload-meta,
 html.dark .hw-char-count,
 html.dark .hw-empty-text,
-html.dark .hw-pagination-info {
-  color: #a1a1aa;
+html.dark .hw-pagination-info,
+html.dark .bookings-summary-card span,
+html.dark .analytics-header p,
+html.dark .audit-notes-card p,
+html.dark .bookings-notes-card p,
+html.dark .users-header p,
+html.dark .users-meta,
+html.dark .amn-note-timestamps,
+html.dark .amn-author-handle {
+  color: #b4b4be;
+}
+
+/* Prevent hardcoded light-mode dark ink inside cards/lists from vanishing */
+html.dark .users-table td,
+html.dark .bookings-table td,
+html.dark .audit-table td,
+html.dark tbody td,
+html.dark .mn-disclosure,
+html.dark .amn-back-link,
+html.dark .mn-page-back {
+  color: #e4e4ec;
+}
+
+html.dark .amn-back-link:hover,
+html.dark .mn-page-back:hover {
+  color: #f48fb1;
 }
 
 /* Tables */
 html.dark table,
-html.dark .users-table {
-  color: #e4e4e7;
-  border-color: #2e2e36;
+html.dark .users-table,
+html.dark .bookings-table,
+html.dark .audit-table {
+  color: #e4e4ec;
+  border-color: var(--color-border);
 }
 
 html.dark thead th,
-html.dark .users-table th {
-  background-color: #232329;
-  color: #cbd5e1;
-  border-bottom-color: #34343e;
+html.dark .users-table th,
+html.dark .bookings-table thead th,
+html.dark .audit-table thead th {
+  background-color: #26262c;
+  color: #d4d4dc;
+  border-bottom-color: #3a3a44;
 }
 
 html.dark tbody td,
-html.dark .users-table td {
+html.dark .users-table td,
+html.dark .bookings-table tbody td,
+html.dark .audit-table tbody td {
   border-bottom-color: #2a2a32;
-  color: #e4e4e7;
 }
 
 html.dark tbody tr:hover,
-html.dark .users-table tbody tr:hover {
-  background-color: #25252c;
+html.dark .users-table tbody tr:hover,
+html.dark .bookings-table tbody tr:hover,
+html.dark .audit-table tbody tr:hover {
+  background-color: #28282f;
 }
 
-/* Inputs, Selects & Textareas */
+/* Form Controls */
 html.dark input:not([type='checkbox']):not([type='radio']):not([type='file']),
 html.dark select,
 html.dark textarea,
 html.dark .hw-textarea,
-html.dark .aud-title-input {
-  background-color: #16161a;
-  border-color: #3a3a45;
-  color: #f4f4f5;
+html.dark .aud-title-input,
+html.dark .bookings-modal-textarea,
+html.dark .bookings-search-input-wrap input,
+html.dark .audit-search-input-wrap input {
+  background-color: #17171a;
+  border-color: #3f3f4a;
+  color: #f4f4f6;
+}
+
+html.dark input:focus,
+html.dark select:focus,
+html.dark textarea:focus {
+  border-color: #f48fb1;
 }
 
 html.dark input::placeholder,
 html.dark textarea::placeholder {
-  color: #71717a;
+  color: #9898a6;
+}
+
+/* Secondary / Neutral Buttons */
+html.dark .users-secondary-button,
+html.dark .users-row-btn:not(.is-danger):not(.is-activate),
+html.dark .hw-btn--secondary {
+  background-color: #28282f;
+  border-color: #3f3f4a;
+  color: #f4f4f6;
+}
+
+html.dark .users-secondary-button:hover:not(:disabled),
+html.dark .users-row-btn:not(.is-danger):not(.is-activate):hover:not(:disabled),
+html.dark .hw-btn--secondary:hover:not(:disabled) {
+  border-color: #f48fb1;
+  color: #f48fb1;
+}
+
+/* Preserve readable magenta accent & destructive buttons */
+html.dark .users-primary-button,
+html.dark .hw-btn--primary {
+  background-color: #d81b60;
+  color: #ffffff;
+}
+
+html.dark .users-row-btn.is-danger,
+html.dark .hw-btn--danger-outline {
+  background-color: rgba(220, 38, 38, 0.16);
+  border-color: rgba(248, 113, 113, 0.5);
+  color: #fecaca;
+}
+
+html.dark .users-row-btn.is-activate {
+  background-color: rgba(22, 134, 92, 0.18);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #a7f3d0;
 }
 
 /* Modals / Dialogs (including Delete User Confirmation Modal) */
 html.dark dialog,
 html.dark .users-modal-dialog {
-  background-color: #1c1c21;
-  border: 1px solid #34343e;
-  color: #f4f4f5;
+  background-color: #202024;
+  border: 1px solid #3a3a44;
+  color: #f4f4f6;
 }
 
 html.dark dialog::backdrop {
@@ -207,45 +343,103 @@ html.dark dialog::backdrop {
 }
 
 html.dark .users-dialog-header,
-html.dark .users-dialog-actions {
-  border-color: #2e2e36;
+html.dark .users-dialog-actions,
+html.dark .bookings-dialog-header,
+html.dark .audit-dialog-header {
+  border-color: var(--color-border);
 }
 
 html.dark .users-confirm-copy {
-  color: #e4e4e7;
+  color: #e4e4ec;
 }
 
-html.dark .users-secondary-button,
-html.dark .users-row-btn:not(.is-danger):not(.is-activate),
-html.dark .hw-btn--secondary {
-  background-color: #26262d;
-  border-color: #3a3a45;
-  color: #f4f4f5;
+/* Status Badges — keep original semantic hue with dark translucent bg + crisp text */
+html.dark .bookings-status-badge.status-approved,
+html.dark .bookings-status-badge.status-confirmed,
+html.dark .audit-action-badge.is-approved,
+html.dark .hw-pill.is-confirmed,
+html.dark .mn-status-pill.is-saved,
+html.dark .amn-edit-pill.is-open {
+  background-color: rgba(22, 134, 92, 0.22);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.35);
 }
 
-html.dark .users-secondary-button:hover:not(:disabled),
-html.dark .hw-btn--secondary:hover:not(:disabled) {
-  border-color: #e11d74;
-  color: #f472b6;
+html.dark .bookings-status-badge.status-pending,
+html.dark .bookings-status-badge.status-awaiting_reschedule,
+html.dark .hw-pill.is-unverified,
+html.dark .mn-status-pill.is-unsaved,
+html.dark .amn-edit-pill.is-grace {
+  background-color: rgba(217, 119, 6, 0.22);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.35);
 }
 
-html.dark .hw-btn--danger-outline {
-  background-color: #26262d;
-  border-color: rgba(248, 113, 113, 0.45);
+html.dark .bookings-status-badge.status-rejected,
+html.dark .audit-action-badge.is-rejected,
+html.dark .hw-pill.is-ocr-failed,
+html.dark .mn-status-pill.is-error,
+html.dark .mn-status-pill.is-conflict {
+  background-color: rgba(220, 38, 38, 0.22);
   color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.38);
 }
 
-/* Auth Cards (Login & Register) */
-html.dark .login-card,
-html.dark .register-card {
-  background-color: #1c1c21;
-  border-color: #2e2e36;
-  color: #f4f4f5;
-}
-
-/* Keep badges readable in dark mode */
+html.dark .bookings-status-badge.status-cancelled,
+html.dark .bookings-status-badge.status-expired,
+html.dark .bookings-status-badge.status-finished,
+html.dark .bookings-status-badge.status-not_attended,
+html.dark .audit-action-badge.is-cancelled,
 html.dark .hw-count-badge,
-html.dark .hw-pill.is-ocr-not-requested {
-  background-color: #2a2a32;
-  color: #d4d4d8;
+html.dark .hw-pill.is-ocr-not-requested,
+html.dark .amn-edit-pill.is-closed,
+html.dark .amn-readonly-badge {
+  background-color: #2c2c34;
+  color: #d4d4dc;
+  border-color: #3f3f4a;
+}
+
+html.dark .bookings-status-badge.status-in_progress,
+html.dark .bookings-status-badge.status-early_finished,
+html.dark .hw-pill.is-ocr-processing,
+html.dark .mn-status-pill.is-saving,
+html.dark .aud-source-pill {
+  background-color: rgba(37, 99, 235, 0.22);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.38);
+}
+
+html.dark .hw-pill.is-ocr-completed,
+html.dark .audit-action-badge.is-reassigned {
+  background-color: rgba(216, 27, 96, 0.22);
+  color: #f9a8d4;
+  border-color: rgba(244, 143, 177, 0.38);
+}
+
+/* Alerts & Banners */
+html.dark .hw-banner.is-info,
+html.dark .mn-disclosure {
+  background-color: #26262c;
+  border-color: #3a3a44;
+  color: #e4e4ec;
+}
+
+html.dark .hw-banner.is-error,
+html.dark .users-inline-alert.is-error {
+  background-color: rgba(220, 38, 38, 0.16);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fecaca;
+}
+
+html.dark .hw-banner.is-success,
+html.dark .bookings-feedback-banner.is-success {
+  background-color: rgba(22, 134, 92, 0.18);
+  border-color: rgba(52, 211, 153, 0.4);
+  color: #a7f3d0;
+}
+
+html.dark .hw-banner.is-warning {
+  background-color: rgba(217, 119, 6, 0.18);
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fde68a;
 }
