@@ -369,6 +369,13 @@ export function CurrentMeetingCard() {
         user &&
         (user.role === 'ADMIN' || user.id === booking.requester_id),
     )
+  const canStartBooking = (booking: Booking | null): boolean =>
+    Boolean(
+      booking &&
+        user &&
+        (user.role === 'ADMIN' ||
+          (user.team_id !== null && user.team_id === booking.team_id)),
+    )
   const upcomingList = data?.upcoming_meetings?.length
     ? data.upcoming_meetings
     : data?.upcoming_meeting
@@ -705,7 +712,7 @@ export function CurrentMeetingCard() {
               {formatCountdown(msUntilStart)}
             </span>
           </div>
-          {canControlBooking(upcoming) && (
+          {canStartBooking(upcoming) && (
             <button
               type="button"
               className="cm-btn cm-btn--success"
@@ -871,7 +878,7 @@ export function CurrentMeetingCard() {
               </button>
             ))}
 
-          {canControlBooking(active) && !started && active && (
+          {canStartBooking(active) && !started && active && (
             <button
               type="button"
               className="cm-btn cm-btn--success"
