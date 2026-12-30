@@ -110,6 +110,12 @@ const rescheduleAvailabilitySchema = z.object({
   preview_hash: z.string(),
 })
 
+const lifecycleActorSchema = z.object({
+  id: z.number().int().positive().nullable(),
+  username: z.string(),
+  full_name: z.string(),
+})
+
 export const bookingSchema = z.object({
   id: z.number().int().positive(),
   team_id: z.number().int(),
@@ -160,6 +166,9 @@ export const bookingSchema = z.object({
   is_early_start: z.boolean().optional(),
   start_blocked_reason: z.string().nullable().optional(),
   my_attendance_status: z.enum(['PRESENT', 'ABSENT']).nullable().optional(),
+  started_by: lifecycleActorSchema.nullable().optional(),
+  finished_by: lifecycleActorSchema.nullable().optional(),
+  latest_extension_requested_by: lifecycleActorSchema.nullable().optional(),
   pending_extension: extensionRequestSchema.nullable(),
   latest_extension: extensionRequestSchema.nullable().optional().default(null),
   pending_reschedule: rescheduleRequestSchema.nullable().optional().default(null),

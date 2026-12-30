@@ -329,6 +329,46 @@ function RequestCard({
               {formatTime(booking.updated_at)}
             </p>
           </div>
+
+          {booking.actual_start_time && (
+            <div>
+              <strong>Started by</strong>
+              <p>
+                {booking.started_by
+                  ? booking.started_by.full_name || booking.started_by.username
+                  : '—'}
+              </p>
+            </div>
+          )}
+
+          {(booking.latest_extension_requested_by || booking.latest_extension) && (
+            <div>
+              <strong>Extension requested by</strong>
+              <p>
+                {booking.latest_extension_requested_by
+                  ? booking.latest_extension_requested_by.full_name ||
+                    booking.latest_extension_requested_by.username
+                  : booking.latest_extension?.requested_by_username || 'Deleted User'}
+              </p>
+            </div>
+          )}
+
+          {(() => {
+            const ds = getBookingDisplayStatus(booking, nowMs)
+            if (ds === 'FINISHED' || ds === 'EARLY_FINISHED') {
+              return (
+                <div>
+                  <strong>Finished by</strong>
+                  <p>
+                    {booking.finished_by
+                      ? booking.finished_by.full_name || booking.finished_by.username
+                      : '—'}
+                  </p>
+                </div>
+              )
+            }
+            return null
+          })()}
         </div>
       </details>
 

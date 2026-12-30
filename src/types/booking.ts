@@ -170,6 +170,9 @@ export interface Booking {
   is_early_start?: boolean
   start_blocked_reason?: string | null
   my_attendance_status?: AttendanceStatus | null
+  started_by?: LifecycleActor | null
+  finished_by?: LifecycleActor | null
+  latest_extension_requested_by?: LifecycleActor | null
   pending_extension: MeetingExtensionRequest | null
   latest_extension?: MeetingExtensionRequest | null
   pending_reschedule?: MeetingRescheduleRequest | null
@@ -244,6 +247,12 @@ export type AttendanceStatus = 'PRESENT' | 'ABSENT'
 
 export interface AttendanceActor {
   id: number
+  username: string
+  full_name: string
+}
+
+export interface LifecycleActor {
+  id: number | null
   username: string
   full_name: string
 }
