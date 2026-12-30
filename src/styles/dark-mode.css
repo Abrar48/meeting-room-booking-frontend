@@ -783,3 +783,253 @@ html.dark .admin-header-badge {
   border-color: rgba(244, 143, 177, 0.35);
   color: #f9a8d4;
 }
+
+/* ============================================================================
+ * Landing Page — Feature Cards ("SYSTEM CAPABILITIES")
+ * ============================================================================ */
+
+html.dark .landing-feature-card {
+  background-color: #202024;
+  border-color: #32323a;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+}
+
+html.dark .landing-feature-card:hover,
+html.dark .landing-feature-card:focus-visible,
+html.dark .landing-feature-card:active {
+  border-color: #e11d74;
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.48),
+    0 0 0 1px rgba(225, 29, 116, 0.4),
+    0 0 28px rgba(225, 29, 116, 0.28);
+}
+
+html.dark .landing-feature-card h3 {
+  color: #f4f4f6;
+}
+
+html.dark .landing-feature-card p {
+  color: #b4b4be;
+}
+
+html.dark .landing-feature-icon {
+  background-color: rgba(216, 27, 96, 0.16);
+  color: #f48fb1;
+}
+
+html.dark .landing-feature-card:hover .landing-feature-icon,
+html.dark .landing-feature-card:focus-visible .landing-feature-icon,
+html.dark .landing-feature-card:active .landing-feature-icon {
+  background-color: #e11d74;
+  color: #ffffff;
+}
+
+/* ============================================================================
+ * Login Page (/login)
+ * ============================================================================ */
+
+html.dark .login-layout,
+html.dark .login-main-panel {
+  background-color: #17171a;
+  color: #f4f4f6;
+}
+
+html.dark .login-back-link {
+  color: #b4b4be;
+}
+
+html.dark .login-back-link:hover {
+  color: #f48fb1;
+}
+
+html.dark .login-heading h1 {
+  color: #f4f4f6;
+}
+
+html.dark .login-heading p,
+html.dark .login-form-group label,
+html.dark .login-security-note,
+html.dark .login-help-text {
+  color: #b4b4be;
+}
+
+html.dark .login-help-text {
+  border-top-color: #32323a;
+}
+
+html.dark .login-security-note svg {
+  color: #34d399;
+}
+
+html.dark .login-input-wrapper {
+  background-color: #202024;
+  border-color: #32323a;
+}
+
+html.dark .login-input-wrapper:focus-within {
+  border-color: #f48fb1;
+  box-shadow: 0 0 0 3px rgba(244, 143, 177, 0.16);
+}
+
+html.dark .login-input-wrapper.has-error {
+  border-color: #f87171;
+}
+
+html.dark .login-input-wrapper.has-error:focus-within {
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.16);
+}
+
+html.dark .login-input-wrapper input,
+html.dark .login-input-wrapper input:not([type='checkbox']):not([type='radio']):not([type='file']) {
+  background-color: transparent;
+  border: none;
+  color: #f4f4f6;
+}
+
+html.dark .login-input-wrapper input::placeholder {
+  color: #9898a6;
+}
+
+html.dark .login-input-icon,
+html.dark .login-password-toggle {
+  color: #9898a6;
+}
+
+html.dark .login-password-toggle:hover {
+  color: #f48fb1;
+}
+
+html.dark .login-error-banner {
+  background-color: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #fecaca;
+}
+
+html.dark .login-field-error {
+  color: #fca5a5;
+}
+
+html.dark .login-register-link {
+  color: #f48fb1;
+}
+
+/* ============================================================================
+ * Register Page (/register)
+ * ============================================================================ */
+
+html.dark .register-page {
+  background-color: #17171a;
+  color: #f4f4f6;
+}
+
+html.dark .register-card {
+  background-color: #202024;
+  border-color: #32323a;
+  color: #f4f4f6;
+}
+
+html.dark .register-card-icon {
+  background-color: rgba(216, 27, 96, 0.16);
+  color: #f48fb1;
+}
+
+html.dark .register-title {
+  color: #f4f4f6;
+}
+
+html.dark .register-subtitle,
+html.dark .register-label,
+html.dark .register-password-hint,
+html.dark .register-footer-links,
+html.dark .register-summary-row span {
+  color: #b4b4be;
+}
+
+html.dark .register-footer-links {
+  border-top-color: #32323a;
+}
+
+html.dark .register-input-wrapper {
+  background-color: #202024;
+  border-color: #32323a;
+}
+
+html.dark .register-input-wrapper:focus-within {
+  border-color: #f48fb1;
+  box-shadow: 0 0 0 3px rgba(244, 143, 177, 0.16);
+}
+
+html.dark .register-input-wrapper.has-error {
+  border-color: #f87171;
+}
+
+html.dark .register-input-wrapper .register-input,
+html.dark .register-input-wrapper input:not([type='checkbox']):not([type='radio']):not([type='file']),
+html.dark .register-input-wrapper select {
+  background-color: transparent;
+  border: none;
+  color: #f4f4f6;
+}
+
+html.dark .register-input-wrapper select option {
+  background-color: #202024;
+  color: #f4f4f6;
+}
+
+html.dark .register-input-wrapper .register-input::placeholder {
+  color: #9898a6;
+}
+
+html.dark .register-input-icon,
+html.dark .register-password-toggle {
+  color: #9898a6;
+}
+
+html.dark .register-password-toggle:hover {
+  color: #f48fb1;
+}
+
+html.dark .register-approval-notice,
+html.dark .register-pending-summary {
+  background-color: #26262c;
+  border-color: #32323a;
+  color: #e4e4ec;
+}
+
+html.dark .register-summary-row strong {
+  color: #f4f4f6;
+}
+
+html.dark .register-error-banner,
+html.dark .register-team-status {
+  background-color: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #fecaca;
+}
+
+html.dark .register-team-status.is-empty,
+html.dark .register-pending-icon,
+html.dark .register-status-pill {
+  background-color: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.38);
+  color: #fcd34d;
+}
+
+html.dark .register-field-error {
+  color: #fca5a5;
+}
+
+html.dark .register-retry-btn,
+html.dark .register-secondary-link {
+  background-color: #28282f;
+  border-color: #3f3f4a;
+  color: #f4f4f6;
+}
+
+html.dark .register-secondary-link:hover {
+  background-color: #32323a;
+}
+
+html.dark .register-inline-link {
+  color: #f48fb1;
+}
