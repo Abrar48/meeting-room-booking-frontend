@@ -1628,3 +1628,204 @@ html.dark .cm-timer-value--red,
 html.dark .cm-timer-value--expired {
   color: #fca5a5;
 }
+
+/* ============================================================================
+ * Admin Meeting Notes Page & AI Summary (admin-meeting-notes.css / summary.css)
+ * ============================================================================ */
+
+html.dark .amn-btn--secondary {
+  background-color: #2a2a32;
+  border-color: #3c3c46;
+  color: #f4f4f6;
+}
+
+html.dark .amn-btn--secondary:hover:not(:disabled) {
+  background-color: #34343e;
+  border-color: #f48fb1;
+  color: #f4f4f6;
+}
+
+html.dark .amn-grace-banner {
+  background-color: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.3);
+  color: #fcd34d;
+}
+
+html.dark .amn-grace-banner strong {
+  color: #fde68a;
+}
+
+html.dark .amn-internal-note {
+  background-color: rgba(216, 27, 96, 0.14);
+  border-color: rgba(244, 143, 177, 0.3);
+  color: #f9a8d4;
+}
+
+html.dark .amn-meta-item,
+html.dark .amn-summary-stat,
+html.dark .amn-state-box {
+  background-color: #17171a;
+  border-color: #32323a;
+  color: #b4b4be;
+}
+
+html.dark .amn-meta-item svg {
+  color: #f48fb1;
+}
+
+html.dark .amn-meta-item span,
+html.dark .amn-summary-stat span {
+  color: #b4b4be;
+}
+
+html.dark .amn-meta-item strong,
+html.dark .amn-summary-stat strong,
+html.dark .amn-state-box h2 {
+  color: #f4f4f6;
+}
+
+html.dark .amn-meta-item small,
+html.dark .amn-summary-stat small,
+html.dark .amn-state-box p,
+html.dark .amn-disclaimer {
+  color: #9898a6;
+}
+
+html.dark .amn-note-card {
+  background-color: #202024;
+  border-color: #32323a;
+}
+
+html.dark .amn-note-card.is-cleared {
+  background-color: #17171a;
+  border-color: #3c3c46;
+}
+
+html.dark .amn-author-name {
+  color: #f4f4f6;
+}
+
+html.dark .amn-rev-badge {
+  background-color: #2a2a32;
+  color: #d4d4dc;
+}
+
+html.dark .amn-cleared-badge {
+  background-color: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}
+
+html.dark .amn-state-box.is-error,
+html.dark .amn-error-banner {
+  background-color: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #fecaca;
+}
+
+html.dark .amn-state-box.is-error h2 {
+  color: #fca5a5;
+}
+
+/* AI Meeting Summary (.ams-*) */
+html.dark .ams-card {
+  background-color: #202024;
+  border-color: #32323a;
+  border-top-color: #d81b60;
+  color: #f4f4f6;
+}
+
+html.dark .ams-title {
+  color: #f4f4f6;
+}
+
+html.dark .ams-badge.is-neutral {
+  background-color: #2a2a32;
+  border: 1px solid #3c3c46;
+  color: #d4d4dc;
+}
+
+html.dark .ams-badge.is-ai {
+  background-color: rgba(216, 27, 96, 0.18);
+  border-color: rgba(244, 143, 177, 0.35);
+  color: #f9a8d4;
+}
+
+html.dark .ams-badge.is-current {
+  background-color: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
+
+html.dark .ams-badge.is-stale {
+  background-color: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}
+
+html.dark .ams-badge.is-generating {
+  background-color: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+}
+
+html.dark .ams-badge.is-failed {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
+html.dark .ams-disclosure,
+html.dark .ams-banner.is-info,
+html.dark .ams-meta-strip {
+  background-color: #17171a;
+  border-color: #32323a;
+  color: #b4b4be;
+}
+
+html.dark .ams-disclosure svg {
+  color: #f48fb1;
+}
+
+html.dark .ams-banner.is-warning {
+  background-color: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.3);
+  color: #fcd34d;
+}
+
+html.dark .ams-banner.is-error {
+  background-color: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #fecaca;
+}
+
+html.dark .ams-banner.is-generating {
+  background-color: rgba(59, 130, 246, 0.16);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: #93c5fd;
+}
+
+html.dark .ams-meta-strip strong,
+html.dark .ams-section h3,
+html.dark .ams-text,
+html.dark .ams-list {
+  color: #f4f4f6;
+}
+
+html.dark .ams-section {
+  background-color: #17171a;
+  border-color: #32323a;
+}
+
+html.dark .ams-empty-text {
+  color: #9898a6;
+}
+
+html.dark .ams-lang-switch {
+  background-color: #17171a;
+  border-color: #32323a;
+}
+
+html.dark .ams-lang-btn {
+  color: #b4b4be;
+}
+
+html.dark .ams-lang-btn.is-active {
+  background-color: #d81b60;
+  color: #ffffff;
+}
