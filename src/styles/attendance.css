@@ -1,0 +1,225 @@
+/* ========================================
+   PER-MEMBER MEETING ATTENDANCE (LIGHT)
+======================================== */
+
+.cm-attendance-badge,
+.team-attendance-badge,
+.attendance-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cm-attendance-badge.is-present,
+.team-attendance-badge.is-present,
+.attendance-status-badge.is-present {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.team-attendance-badge.is-absent,
+.attendance-status-badge.is-absent {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.team-attendance-badge.is-none {
+  background: #f4f4f5;
+  color: #71717a;
+  border: 1px solid #e4e4e7;
+}
+
+.cm-btn--checkin {
+  background: #16a34a;
+  color: #ffffff;
+  border: 1px solid #16a34a;
+}
+
+.cm-btn--checkin:hover:not(:disabled) {
+  background: #15803d;
+  border-color: #15803d;
+}
+
+.cm-btn--checkin:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Admin Attendance Dialog */
+
+.attendance-dialog {
+  width: min(680px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 24px;
+  border: 1px solid var(--color-border, #e4e4e7);
+  border-radius: 16px;
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text, #25252b);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.24);
+  overflow: auto;
+}
+
+.attendance-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.attendance-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border, #e4e4e7);
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.attendance-summary-bar strong {
+  display: block;
+  font-size: 14px;
+  color: var(--color-text, #18181b);
+}
+
+.attendance-summary-bar span {
+  font-size: 12.5px;
+  color: var(--color-text-muted, #71717a);
+}
+
+.attendance-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--color-primary-light, #fce4ec);
+  color: var(--color-primary-dark, #ad1457);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.attendance-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border, #e4e4e7);
+  border-radius: 10px;
+}
+
+.attendance-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.attendance-table th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #52525b;
+  background: #f4f4f5;
+  border-bottom: 1px solid var(--color-border, #e4e4e7);
+  white-space: nowrap;
+}
+
+.attendance-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--color-border, #e4e4e7);
+  vertical-align: middle;
+}
+
+.attendance-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.attendance-member-name {
+  display: block;
+  font-weight: 600;
+  color: #18181b;
+}
+
+.attendance-member-handle {
+  display: block;
+  font-size: 12px;
+  color: #71717a;
+}
+
+.attendance-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #d4d4d8;
+  background: #ffffff;
+  color: #27272a;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.attendance-toggle-btn.is-mark-present:hover:not(:disabled) {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.attendance-toggle-btn.is-mark-absent:hover:not(:disabled) {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+.attendance-toggle-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.attendance-state-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--color-text-muted, #71717a);
+  font-size: 13.5px;
+}
+
+.attendance-feedback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.attendance-feedback.is-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.attendance-feedback.is-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}

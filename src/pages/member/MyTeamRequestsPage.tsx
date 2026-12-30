@@ -40,6 +40,7 @@ import {
 
 import { RequestRescheduleModal } from '../../components/member/RequestRescheduleModal'
 import '../../styles/team-requests.css'
+import '../../styles/attendance.css'
 
 const filters: {
   value: BookingStatusFilter
@@ -250,6 +251,28 @@ function RequestCard({
             <strong>
               {booking.requester_username}
             </strong>
+          </div>
+        </div>
+
+        <div className="team-request-meta-item">
+          <CheckCircle2
+            size={18}
+            aria-hidden="true"
+          />
+
+          <div>
+            <span>My Attendance</span>
+            {booking.my_attendance_status === 'PRESENT' ? (
+              <span className="team-attendance-badge is-present">
+                Present
+              </span>
+            ) : booking.my_attendance_status === 'ABSENT' ? (
+              <span className="team-attendance-badge is-absent">
+                Not Attended
+              </span>
+            ) : (
+              <span className="team-attendance-badge is-none">—</span>
+            )}
           </div>
         </div>
       </div>

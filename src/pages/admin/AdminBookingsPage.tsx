@@ -30,6 +30,7 @@ import {
   adminBookingApi,
   getAdminBookingErrorMessage,
 } from '../../api/adminBookings'
+import { AdminAttendanceDialog } from '../../components/admin/AdminAttendanceDialog'
 
 import type {
   AdminBooking,
@@ -983,6 +984,8 @@ export default function AdminBookingsPage() {
     useState<AdminBooking | null>(null)
   const [reassignTarget, setReassignTarget] =
     useState<AdminBooking | null>(null)
+  const [attendanceTarget, setAttendanceTarget] =
+    useState<AdminBooking | null>(null)
   const [rescheduleModal, setRescheduleModal] = useState<{
     mode: 'direct' | 'assign'
     booking: AdminBooking
@@ -1778,6 +1781,27 @@ export default function AdminBookingsPage() {
                           </Link>
                         )}
 
+                        {(() => {
+                          const displayStatus = getBookingDisplayStatus(booking)
+                          if (
+                            displayStatus === 'IN_PROGRESS' ||
+                            displayStatus === 'FINISHED' ||
+                            displayStatus === 'EARLY_FINISHED'
+                          ) {
+                            return (
+                              <button
+                                type="button"
+                                className="bookings-view-button"
+                                onClick={() => setAttendanceTarget(booking)}
+                              >
+                                <UsersRound size={15} aria-hidden="true" />
+                                Attendance
+                              </button>
+                            )
+                          }
+                          return null
+                        })()}
+
                         {booking.status ===
                           'APPROVED' && (
                           <>
@@ -1929,6 +1953,13 @@ export default function AdminBookingsPage() {
             setActionSuccess(msg)
             void loadBookings()
           }}
+        />
+      )}
+
+      {attendanceTarget && (
+        <AdminAttendanceDialog
+          booking={attendanceTarget}
+          onClose={() => setAttendanceTarget(null)}
         />
       )}
     </div>

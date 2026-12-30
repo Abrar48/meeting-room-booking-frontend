@@ -169,6 +169,7 @@ export interface Booking {
   can_start?: boolean
   is_early_start?: boolean
   start_blocked_reason?: string | null
+  my_attendance_status?: AttendanceStatus | null
   pending_extension: MeetingExtensionRequest | null
   latest_extension?: MeetingExtensionRequest | null
   pending_reschedule?: MeetingRescheduleRequest | null
@@ -237,4 +238,32 @@ export interface TeamRequestsData {
   team_name: string
   count: number
   requests: Booking[]
+}
+
+export type AttendanceStatus = 'PRESENT' | 'ABSENT'
+
+export interface AttendanceActor {
+  id: number
+  username: string
+  full_name: string
+}
+
+export interface AttendanceRecord {
+  id: number
+  booking_id: number
+  user_id: number | null
+  username: string
+  full_name: string
+  status: AttendanceStatus
+  checked_in_at: string | null
+  marked_by: AttendanceActor | null
+  updated_at: string | null
+}
+
+export interface AdminBookingAttendanceData {
+  booking_id: number
+  team_id: number
+  team_name: string
+  count: number
+  attendances: AttendanceRecord[]
 }

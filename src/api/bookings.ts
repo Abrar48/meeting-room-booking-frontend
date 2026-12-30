@@ -5,6 +5,7 @@ import { z } from 'zod'
 import apiClient from './client'
 
 import type {
+  AttendanceRecord,
   Booking,
   BookingStatus,
   CreateBookingPayload,
@@ -158,6 +159,7 @@ export const bookingSchema = z.object({
   can_start: z.boolean().optional(),
   is_early_start: z.boolean().optional(),
   start_blocked_reason: z.string().nullable().optional(),
+  my_attendance_status: z.enum(['PRESENT', 'ABSENT']).nullable().optional(),
   pending_extension: extensionRequestSchema.nullable(),
   latest_extension: extensionRequestSchema.nullable().optional().default(null),
   pending_reschedule: rescheduleRequestSchema.nullable().optional().default(null),
@@ -692,4 +694,43 @@ export function getTeamRequestsErrorMessage(
   }
 
   return fallback
+}
+
+const attendanceActorSchema = z.object({
+  id: z.number().int().positive(),
+  username: z.string(),
+  full_name: z.string(),
+})
+
+const attendanceRecordSchema = z.object({
+  id: z.number().int().positive(),
+  booking_id: z.number().int().positive(),
+  user_id: z.number().int().positive().nullable(),
+  username: z.string(),
+  full_name: z.string(),
+  status: z.enum(['PRESENT', 'ABSENT']),
+  checked_in_at: dateTimeSchema.nullable(),
+  marked_by: attendanceActorSchema.nullable(),
+  updated_at: dateTimeSchema.nullable(),
+})
+
+const checkInResponseSchema = z.object({
+  status: z.literal('success'),
+  data: z.object({
+    attendance: attendanceRecordSchema,
+  }),
+  message: z.string(),
+})
+
+export async function checkInBooking(
+  bookingId: number,
+): Promise<AttendanceRecord> {
+  const response = await apiClient.post<unknown>(
+    `/bookings/${bookingId}/check-in/`,
+  )
+  const result = checkInResponseSchema.safeParse(response.data)
+  if (response.status !== 200 || !result.success) {
+    throw new Error('Unable to verify check-in response.')
+  }
+  return result.data.data.attendance
 }

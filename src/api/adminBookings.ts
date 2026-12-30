@@ -19,6 +19,9 @@ import type {
 } from '../types/adminBooking'
 
 import type {
+  AdminBookingAttendanceData,
+  AttendanceRecord,
+  AttendanceStatus,
   BookingStatus,
   ExtensionImpactPreview,
   ExtensionRequestStatus,
@@ -774,4 +777,73 @@ export function getAdminBookingErrorMessage(
   }
 
   return fallback
+}
+
+const adminAttendanceActorSchema = z.object({
+  id: z.number().int().positive(),
+  username: z.string(),
+  full_name: z.string(),
+})
+
+const adminAttendanceRecordSchema = z.object({
+  id: z.number().int().positive(),
+  booking_id: z.number().int().positive(),
+  user_id: z.number().int().positive().nullable(),
+  username: z.string(),
+  full_name: z.string(),
+  status: z.enum(['PRESENT', 'ABSENT']),
+  checked_in_at: dateTimeSchema.nullable(),
+  marked_by: adminAttendanceActorSchema.nullable(),
+  updated_at: dateTimeSchema.nullable(),
+})
+
+const adminAttendanceListResponseSchema = z.object({
+  status: z.literal('success'),
+  data: z.object({
+    booking_id: z.number().int().positive(),
+    team_id: z.number().int().positive(),
+    team_name: z.string(),
+    count: z.number().int().nonnegative(),
+    attendances: z.array(adminAttendanceRecordSchema),
+  }),
+  message: z.string(),
+})
+
+const adminAttendanceUpdateResponseSchema = z.object({
+  status: z.literal('success'),
+  data: z.object({
+    attendance: adminAttendanceRecordSchema,
+  }),
+  message: z.string(),
+})
+
+export async function getAdminBookingAttendance(
+  bookingId: number,
+  signal?: AbortSignal,
+): Promise<AdminBookingAttendanceData> {
+  const response = await apiClient.get<unknown>(
+    `/admin/bookings/${bookingId}/attendance/`,
+    { signal },
+  )
+  const result = adminAttendanceListResponseSchema.safeParse(response.data)
+  if (response.status !== 200 || !result.success) {
+    throw new Error('Unable to verify attendance list response.')
+  }
+  return result.data.data
+}
+
+export async function updateAdminBookingAttendance(
+  bookingId: number,
+  userId: number,
+  status: AttendanceStatus,
+): Promise<AttendanceRecord> {
+  const response = await apiClient.patch<unknown>(
+    `/admin/bookings/${bookingId}/attendance/${userId}/`,
+    { status },
+  )
+  const result = adminAttendanceUpdateResponseSchema.safeParse(response.data)
+  if (response.status !== 200 || !result.success) {
+    throw new Error('Unable to verify attendance update response.')
+  }
+  return result.data.data.attendance
 }

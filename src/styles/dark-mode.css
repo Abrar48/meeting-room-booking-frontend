@@ -1095,3 +1095,119 @@ html.dark .profile-field-error {
 html.dark .profile-eye-button:hover {
   color: #f48fb1;
 }
+
+/* ============================================================================
+ * Per-Member Meeting Attendance (src/styles/attendance.css)
+ * ============================================================================ */
+
+html.dark .cm-attendance-badge.is-present,
+html.dark .team-attendance-badge.is-present,
+html.dark .attendance-status-badge.is-present {
+  background-color: rgba(34, 197, 94, 0.16);
+  border-color: rgba(134, 239, 172, 0.3);
+  color: #86efac;
+}
+
+html.dark .team-attendance-badge.is-absent,
+html.dark .attendance-status-badge.is-absent {
+  background-color: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fcd34d;
+}
+
+html.dark .team-attendance-badge.is-none {
+  background-color: #26262c;
+  border-color: #32323a;
+  color: #b4b4be;
+}
+
+html.dark .attendance-dialog {
+  background-color: #202024;
+  border-color: #32323a;
+  color: #f4f4f6;
+}
+
+html.dark .attendance-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+html.dark .attendance-summary-bar {
+  background-color: #17171a;
+  border-color: #32323a;
+}
+
+html.dark .attendance-summary-bar strong {
+  color: #f4f4f6;
+}
+
+html.dark .attendance-summary-bar span {
+  color: #b4b4be;
+}
+
+html.dark .attendance-count-pill {
+  background-color: rgba(216, 27, 96, 0.2);
+  border: 1px solid rgba(244, 143, 177, 0.35);
+  color: #f48fb1;
+}
+
+html.dark .attendance-table-wrap {
+  border-color: #32323a;
+}
+
+html.dark .attendance-table th {
+  background-color: #26262c;
+  color: #d4d4dc;
+  border-bottom-color: #32323a;
+}
+
+html.dark .attendance-table td {
+  background-color: #202024;
+  color: #b4b4be;
+  border-bottom-color: #32323a;
+}
+
+html.dark .attendance-table tbody tr:hover td {
+  background-color: #2a2a30;
+}
+
+html.dark .attendance-member-name {
+  color: #f4f4f6;
+}
+
+html.dark .attendance-member-handle {
+  color: #b4b4be;
+}
+
+html.dark .attendance-toggle-btn {
+  background-color: #26262c;
+  border-color: #3f3f4a;
+  color: #f4f4f6;
+}
+
+html.dark .attendance-toggle-btn.is-mark-present:hover:not(:disabled) {
+  background-color: rgba(34, 197, 94, 0.18);
+  border-color: rgba(134, 239, 172, 0.4);
+  color: #86efac;
+}
+
+html.dark .attendance-toggle-btn.is-mark-absent:hover:not(:disabled) {
+  background-color: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fcd34d;
+}
+
+html.dark .attendance-state-box {
+  color: #b4b4be;
+}
+
+html.dark .attendance-feedback.is-success {
+  background-color: rgba(34, 197, 94, 0.14);
+  border-color: rgba(134, 239, 172, 0.32);
+  color: #86efac;
+}
+
+html.dark .attendance-feedback.is-error {
+  background-color: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #fecaca;
+}

@@ -10,7 +10,7 @@ import {
   Square,
 } from 'lucide-react'
 
-import { bookingApi, getTeamRequestsErrorMessage } from '../../api/bookings'
+import { bookingApi, checkInBooking, getTeamRequestsErrorMessage } from '../../api/bookings'
 import { useAuth } from '../../hooks/useAuth'
 import { MeetingNotesEditor } from './MeetingNotesEditor'
 import type {
@@ -24,6 +24,7 @@ import {
   getLifecycleStatusLabel,
 } from '../../utils/bookingLifecycle'
 import '../../styles/current-meeting.css'
+import '../../styles/attendance.css'
 
 const DHAKA_TIME_FORMATTER = new Intl.DateTimeFormat('en-US', {
   timeZone: 'Asia/Dhaka',
@@ -266,6 +267,7 @@ export function CurrentMeetingCard() {
   const [nowMs, setNowMs] = useState(() => Date.now())
   const [isLoading, setIsLoading] = useState(true)
   const [isBusy, setIsBusy] = useState(false)
+  const [isCheckingIn, setIsCheckingIn] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
   const [selectedUpcomingId, setSelectedUpcomingId] = useState<number | null>(null)
   const [feedback, setFeedback] = useState<{
@@ -424,6 +426,33 @@ export function CurrentMeetingCard() {
       }
     }
   }, [active, urgency, isMuted])
+
+  const handleCheckIn = async (bookingId: number) => {
+    setIsCheckingIn(true)
+    setFeedback(null)
+    try {
+      const attendance = await checkInBooking(bookingId)
+      setData((prev) =>
+        prev && prev.active_meeting && prev.active_meeting.id === bookingId
+          ? {
+              ...prev,
+              active_meeting: {
+                ...prev.active_meeting,
+                my_attendance_status: attendance.status,
+              },
+            }
+          : prev,
+      )
+      setFeedback({ type: 'success', text: 'Checked in successfully.' })
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: getTeamRequestsErrorMessage(err, 'Unable to check in right now.'),
+      })
+    } finally {
+      setIsCheckingIn(false)
+    }
+  }
 
   const handleStart = async (bookingId: number) => {
     setIsBusy(true)
@@ -822,6 +851,26 @@ export function CurrentMeetingCard() {
         </div>
 
         <div className="cm-actions">
+          {active &&
+            activeDisplayStatus === 'IN_PROGRESS' &&
+            (user?.role === 'ADMIN' || user?.team_id === active.team_id) &&
+            (active.my_attendance_status === 'PRESENT' ? (
+              <span className="cm-attendance-badge is-present">
+                <CheckCircle2 size={14} aria-hidden="true" />
+                Checked In
+              </span>
+            ) : (
+              <button
+                type="button"
+                className="cm-btn cm-btn--checkin"
+                disabled={isBusy || isCheckingIn}
+                onClick={() => void handleCheckIn(active.id)}
+              >
+                <CheckCircle2 size={15} aria-hidden="true" />
+                {isCheckingIn ? 'Checking in...' : 'Check In'}
+              </button>
+            ))}
+
           {canControlBooking(active) && !started && active && (
             <button
               type="button"
