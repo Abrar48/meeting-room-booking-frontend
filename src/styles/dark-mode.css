@@ -1211,3 +1211,258 @@ html.dark .attendance-feedback.is-error {
   border-color: rgba(248, 113, 113, 0.38);
   color: #fecaca;
 }
+
+/* ============================================================================
+ * Complete Audit: All Modals, Dialogs, Overlays & Form Controls (html.dark)
+ * Covers:
+ *  - Pending Queue Approve / Reject (.pending-decision-dialog)
+ *  - Admin Bookings Details / Cancel / Reassign (.bookings-detail-dialog, .bookings-reassign-dialog)
+ *  - Admin Audit Log Details (.audit-detail-dialog)
+ *  - Admin Master Schedule Details (.master-booking-dialog)
+ *  - Admin Users Create / Delete (.users-modal-dialog, .users-create-dialog)
+ *  - Shared Modal Card (.modal-card)
+ *  - Inline-styled [role="dialog"][aria-modal="true"] modals:
+ *      ReschedulePendingModal ("Reschedule & Approve Booking"),
+ *      ConflictResolutionModal, RequestRescheduleModal,
+ *      ExtensionRequestsSection, RescheduleAndAwaitingSection
+ * ============================================================================ */
+
+/* Native date/time picker icons visible on dark backgrounds */
+html.dark input[type='date'],
+html.dark input[type='time'],
+html.dark input[type='datetime-local'] {
+  color-scheme: dark;
+}
+
+/* 1. Pending Queue Approve / Reject Dialog */
+html.dark .pending-decision-dialog {
+  background-color: #202024;
+  border: 1px solid #32323a;
+  color: #f4f4f6;
+}
+
+html.dark .pending-decision-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+html.dark .pending-decision-dialog h2 {
+  color: #f4f4f6;
+}
+
+html.dark .pending-dialog-description,
+html.dark .pending-dialog-summary span,
+html.dark .pending-decision-dialog label small,
+html.dark .pending-dialog-notice {
+  color: #b4b4be;
+}
+
+html.dark .pending-dialog-summary {
+  background-color: #17171a;
+  border: 1px solid #32323a;
+}
+
+html.dark .pending-dialog-summary strong,
+html.dark .pending-decision-dialog label {
+  color: #f4f4f6;
+}
+
+html.dark .pending-dialog-icon.is-approve {
+  background-color: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
+
+html.dark .pending-dialog-icon.is-reject {
+  background-color: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+
+html.dark .pending-decision-dialog textarea,
+html.dark .pending-decision-dialog input:not([type='checkbox']):not([type='radio']),
+html.dark .pending-decision-dialog select {
+  background-color: #17171a;
+  border: 1px solid #32323a;
+  color: #f4f4f6;
+}
+
+/* 2. Admin Bookings Details / Cancel / Reassign Dialogs */
+html.dark .bookings-detail-dialog,
+html.dark .bookings-reassign-dialog {
+  background-color: #202024;
+  border: 1px solid #32323a;
+  color: #f4f4f6;
+}
+
+html.dark .bookings-detail-dialog::backdrop,
+html.dark .bookings-reassign-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+html.dark .bookings-dialog-header h2,
+html.dark .bookings-modal-label {
+  color: #f4f4f6;
+}
+
+html.dark .bookings-dialog-eyebrow {
+  color: #f48fb1;
+}
+
+html.dark .bookings-icon-button {
+  background-color: #2a2a32;
+  border-color: #3c3c46;
+  color: #f4f4f6;
+}
+
+html.dark .bookings-summary-card,
+html.dark .bookings-consequence-note {
+  background-color: #17171a;
+  border: 1px solid #32323a;
+  color: #e4e4ec;
+}
+
+html.dark .bookings-consequence-note.is-destructive {
+  background-color: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+}
+
+html.dark .bookings-secondary-button {
+  background-color: #2a2a32;
+  border-color: #3c3c46;
+  color: #f4f4f6;
+}
+
+html.dark .bookings-secondary-button:hover:not(:disabled) {
+  border-color: #f48fb1;
+  color: #f48fb1;
+}
+
+html.dark .bookings-modal-textarea,
+html.dark .bookings-detail-dialog input:not([type='checkbox']):not([type='radio']),
+html.dark .bookings-detail-dialog select,
+html.dark .bookings-reassign-dialog input:not([type='checkbox']):not([type='radio']),
+html.dark .bookings-reassign-dialog select {
+  background-color: #17171a;
+  border-color: #32323a;
+  color: #f4f4f6;
+}
+
+/* 3. Admin Audit Log Details Dialog */
+html.dark .audit-detail-dialog {
+  background-color: #202024;
+  border: 1px solid #32323a;
+  color: #f4f4f6;
+}
+
+html.dark .audit-detail-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+html.dark .audit-dialog-header h2 {
+  color: #f4f4f6;
+}
+
+html.dark .audit-dialog-eyebrow {
+  color: #f48fb1;
+}
+
+html.dark .audit-detail-dialog .audit-secondary-button,
+html.dark .audit-detail-dialog .audit-icon-button {
+  background-color: #2a2a32;
+  border-color: #3c3c46;
+  color: #f4f4f6;
+}
+
+/* 4. Admin Master Schedule Booking Details Dialog */
+html.dark .master-booking-dialog {
+  background-color: #202024;
+  border: 1px solid #32323a;
+  color: #f4f4f6;
+}
+
+html.dark .master-booking-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+html.dark .master-dialog-header,
+html.dark .master-dialog-footer {
+  border-color: #32323a;
+}
+
+html.dark .master-dialog-header h2 {
+  color: #f4f4f6;
+}
+
+html.dark .master-dialog-footer small {
+  color: #b4b4be;
+}
+
+/* 5. Shared Modal Card */
+html.dark .modal-card {
+  background-color: #202024;
+  border: 1px solid #32323a;
+  color: #f4f4f6;
+}
+
+/* 6. Inline-styled [role="dialog"][aria-modal="true"] Modals
+ *    (ReschedulePendingModal, ConflictResolutionModal, RequestRescheduleModal,
+ *     ExtensionRequestsSection, RescheduleAndAwaitingSection)
+ *    Excludes .hw-lightbox-overlay (image lightbox) and .cm-modal-backdrop (already styled).
+ */
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay):not(.cm-modal-backdrop) > div {
+  background: #202024 !important;
+  border: 1px solid #32323a !important;
+  color: #f4f4f6 !important;
+}
+
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) h2,
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) h3,
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) strong {
+  color: #f4f4f6 !important;
+}
+
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) p,
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) label,
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) small {
+  color: #b4b4be !important;
+}
+
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) input:not([type='checkbox']):not([type='radio']):not([type='file']),
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) select,
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) textarea {
+  background-color: #17171a !important;
+  border-color: #32323a !important;
+  color: #f4f4f6 !important;
+}
+
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) input::placeholder,
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) textarea::placeholder {
+  color: #9898a6 !important;
+}
+
+/* Inline light summary boxes inside [role="dialog"] modals (e.g., RequestRescheduleModal, ConflictResolutionModal) */
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) div[style*='#f8fafc'],
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) div[style*='#f1f5f9'],
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) div[style*='rgb(248, 250, 252)'],
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) div[style*='rgb(241, 245, 249)'] {
+  background: #17171a !important;
+  border-color: #32323a !important;
+  color: #e4e4ec !important;
+}
+
+/* Inline Cancel / Secondary buttons inside [role="dialog"] modals */
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) button[style*='#ffffff'],
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) button[style*='#fff'],
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) button[style*='#f1f5f9'],
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) button[style*='rgb(255, 255, 255)'],
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) button[style*='rgb(241, 245, 249)'] {
+  background: #2a2a32 !important;
+  border-color: #3c3c46 !important;
+  color: #f4f4f6 !important;
+}
+
+/* Inline error alert banners inside [role="dialog"] modals */
+html.dark [role='dialog'][aria-modal='true']:not(.hw-lightbox-overlay) div[role='alert'] {
+  background: rgba(239, 68, 68, 0.16) !important;
+  border-color: rgba(248, 113, 113, 0.38) !important;
+  color: #fecaca !important;
+}
