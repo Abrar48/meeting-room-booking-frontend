@@ -443,3 +443,343 @@ html.dark .hw-banner.is-warning {
   border-color: rgba(251, 191, 36, 0.4);
   color: #fde68a;
 }
+
+/* ============================================================================
+ * Live Room Status / Current Meeting Card (.cm-*)
+ * ============================================================================ */
+
+html.dark .cm-card {
+  background-color: #202024;
+  border-color: #32323a;
+  color: #f4f4f6;
+}
+
+html.dark .cm-card--green {
+  border-left-color: #22c55e;
+}
+
+html.dark .cm-card--amber {
+  border-left-color: #f59e0b;
+}
+
+html.dark .cm-card--orange {
+  border-left-color: #f97316;
+}
+
+html.dark .cm-card--red,
+html.dark .cm-card--expired {
+  border-left-color: #ef4444;
+}
+
+html.dark .cm-card--occupied {
+  border-left-color: #e11d74;
+}
+
+html.dark .cm-title {
+  color: #f4f4f6;
+}
+
+html.dark .cm-meta,
+html.dark .cm-room-note,
+html.dark .cm-timer-label,
+html.dark .cm-eyebrow {
+  color: #b4b4be;
+}
+
+html.dark .cm-timer-value--green {
+  color: #86efac;
+}
+
+html.dark .cm-timer-value--amber {
+  color: #fcd34d;
+}
+
+html.dark .cm-timer-value--orange {
+  color: #fdba74;
+}
+
+html.dark .cm-timer-value--red,
+html.dark .cm-timer-value--expired {
+  color: #fca5a5;
+}
+
+html.dark .cm-badge--available {
+  background-color: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.38);
+}
+
+html.dark .cm-badge--in-progress {
+  background-color: rgba(37, 99, 235, 0.22);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.4);
+}
+
+html.dark .cm-badge--reserved,
+html.dark .cm-badge--pending {
+  background-color: rgba(217, 119, 6, 0.22);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.38);
+}
+
+html.dark .cm-badge--extended,
+html.dark .cm-badge--rescheduled {
+  background-color: rgba(216, 27, 96, 0.22);
+  color: #f9a8d4;
+  border-color: rgba(244, 143, 177, 0.38);
+}
+
+/* Reschedule / Extension Decision Banners */
+html.dark .cm-decision-banner,
+html.dark .cm-pending-box,
+html.dark .cm-stale-banner {
+  background-color: #26262c;
+  border-color: #3a3a44;
+  color: #f4f4f6;
+}
+
+html.dark .cm-decision-banner--approved,
+html.dark .cm-feedback--success {
+  background-color: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.35);
+  color: #f4f4f6;
+}
+
+html.dark .cm-decision-banner--approved .cm-decision-title,
+html.dark .cm-decision-banner--approved strong {
+  color: #86efac;
+}
+
+html.dark .cm-decision-banner--rejected,
+html.dark .cm-decision-banner--expired,
+html.dark .cm-warning-banner--critical,
+html.dark .cm-feedback--error {
+  background-color: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #f4f4f6;
+}
+
+html.dark .cm-decision-banner--rejected .cm-decision-title,
+html.dark .cm-decision-banner--rejected strong,
+html.dark .cm-decision-banner--expired .cm-decision-title {
+  color: #fca5a5;
+}
+
+html.dark .cm-decision-banner--pending,
+html.dark .cm-warning-banner {
+  background-color: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.38);
+  color: #f4f4f6;
+}
+
+html.dark .cm-decision-banner--pending .cm-decision-title,
+html.dark .cm-decision-banner--pending strong {
+  color: #fde68a;
+}
+
+html.dark .cm-decision-banner--withdrawn {
+  background-color: #2a2a32;
+  border-color: #3f3f4a;
+  color: #e4e4ec;
+}
+
+html.dark .cm-decision-detail {
+  color: #e4e4ec;
+}
+
+html.dark .cm-btn--secondary,
+html.dark .cm-retry-btn,
+html.dark .cm-preset-btn {
+  background-color: #28282f;
+  border-color: #3f3f4a;
+  color: #f4f4f6;
+}
+
+html.dark .cm-preset-btn--active {
+  background-color: rgba(216, 27, 96, 0.24);
+  border-color: #e11d74;
+  color: #f9a8d4;
+}
+
+html.dark .cm-modal {
+  background-color: #202024;
+  border: 1px solid #3a3a44;
+  color: #f4f4f6;
+}
+
+html.dark .cm-modal h3,
+html.dark .cm-field label {
+  color: #f4f4f6;
+}
+
+/* ============================================================================
+ * Admin Registration Requests (.reg-*)
+ * ============================================================================ */
+
+html.dark .reg-admin-title {
+  color: #f4f4f6;
+}
+
+html.dark .reg-admin-subtitle {
+  color: #b4b4be;
+}
+
+html.dark .reg-stat-card {
+  background-color: #202024;
+  border-color: #32323a;
+  color: #f4f4f6;
+}
+
+html.dark .reg-stat-label {
+  color: #b4b4be;
+}
+
+html.dark .reg-stat-value {
+  color: #f4f4f6;
+}
+
+html.dark .reg-stat-icon.is-pending {
+  background-color: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}
+
+html.dark .reg-stat-icon.is-approved {
+  background-color: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
+
+html.dark .reg-stat-icon.is-rejected {
+  background-color: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+
+html.dark .reg-stat-icon.is-total {
+  background-color: rgba(216, 27, 96, 0.2);
+  color: #f9a8d4;
+}
+
+html.dark .reg-filters-bar,
+html.dark .reg-table-card,
+html.dark .reg-table-wrap,
+html.dark .reg-empty-state {
+  background-color: #202024;
+  border-color: #32323a;
+  color: #f4f4f6;
+}
+
+html.dark .reg-tab-btn {
+  background-color: #202024;
+  border-color: #32323a;
+  color: #e4e4e7;
+}
+
+html.dark .reg-tab-btn:hover:not(.is-active) {
+  background-color: #2a2a30;
+  border-color: #f48fb1;
+  color: #f4f4f6;
+}
+
+html.dark .reg-tab-btn.is-active {
+  background-color: #d81b60;
+  border-color: #d81b60;
+  color: #ffffff;
+}
+
+html.dark .reg-table {
+  background-color: #202024;
+  color: #e4e4e7;
+}
+
+html.dark .reg-table th {
+  background-color: #26262c;
+  color: #d4d4dc;
+  border-bottom-color: #32323a;
+}
+
+html.dark .reg-table tbody tr,
+html.dark .reg-table td {
+  background-color: #202024;
+  color: #b4b4be;
+  border-bottom-color: #32323a;
+}
+
+html.dark .reg-table tbody tr:hover,
+html.dark .reg-table tbody tr:hover td {
+  background-color: #2a2a30;
+}
+
+html.dark .reg-applicant-name {
+  color: #f4f4f6;
+}
+
+html.dark .reg-applicant-sub {
+  color: #b4b4be;
+}
+
+html.dark .reg-badge.is-approved {
+  background-color: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+html.dark .reg-badge.is-pending {
+  background-color: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+html.dark .reg-badge.is-rejected {
+  background-color: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.38);
+}
+
+html.dark .reg-btn-secondary {
+  background-color: #28282f;
+  border-color: #3f3f4a;
+  color: #f4f4f6;
+}
+
+html.dark .reg-modal,
+html.dark .reg-audit-item {
+  background-color: #202024;
+  border-color: #32323a;
+  color: #f4f4f6;
+}
+
+html.dark .reg-modal-header,
+html.dark .reg-modal-actions {
+  border-color: #32323a;
+}
+
+html.dark .reg-modal-title,
+html.dark .reg-detail-item strong {
+  color: #f4f4f6;
+}
+
+html.dark .reg-detail-item span,
+html.dark .reg-modal-field label {
+  color: #b4b4be;
+}
+
+html.dark .reg-input,
+html.dark .reg-select,
+html.dark .reg-textarea {
+  background-color: #17171a;
+  border-color: #3f3f4a;
+  color: #f4f4f6;
+}
+
+/* Misc dashboard stat values & hardcoded white surfaces */
+html.dark .users-stat-value,
+html.dark .analytics-kpi-value,
+html.dark .kpi-value,
+html.dark .stat-value {
+  color: #f4f4f6;
+}
+
+html.dark .admin-header-badge {
+  background-color: rgba(216, 27, 96, 0.2);
+  border-color: rgba(244, 143, 177, 0.35);
+  color: #f9a8d4;
+}
