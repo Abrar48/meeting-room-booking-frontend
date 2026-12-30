@@ -1313,10 +1313,34 @@ html.dark .bookings-icon-button {
 }
 
 html.dark .bookings-summary-card,
-html.dark .bookings-consequence-note {
+html.dark .bookings-consequence-note,
+html.dark .bookings-detail-item,
+html.dark .bookings-notes-card,
+html.dark .audit-detail-item,
+html.dark .audit-notes-card {
   background-color: #17171a;
   border: 1px solid #32323a;
   color: #e4e4ec;
+}
+
+html.dark .bookings-detail-item span,
+html.dark .audit-detail-item span {
+  color: #b4b4be;
+}
+
+html.dark .bookings-detail-item strong,
+html.dark .audit-detail-item strong {
+  color: #f4f4f6;
+}
+
+html.dark .bookings-detail-item small,
+html.dark .audit-detail-item small {
+  color: #9898a6;
+}
+
+html.dark .bookings-detail-item svg,
+html.dark .audit-detail-item svg {
+  color: #f48fb1;
 }
 
 html.dark .bookings-consequence-note.is-destructive {
