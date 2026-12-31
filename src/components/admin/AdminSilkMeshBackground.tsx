@@ -52,6 +52,20 @@ const DOT_PALETTE = [
   '233, 30, 99', // #E91E63
 ]
 
+const LIGHT_STRAND_PALETTE = [
+  '216, 27, 96', // #D81B60
+  '194, 24, 91', // #C2185B
+  '233, 30, 99', // #E91E63
+]
+
+const LIGHT_DOT_PALETTE = [
+  '216, 27, 96', // #D81B60
+  '233, 30, 99', // #E91E63
+  '244, 114, 182', // #F472B6
+  '194, 24, 91', // #C2185B
+  '240, 98, 146', // #F06292
+]
+
 function createDots(width: number, height: number): FloatingDot[] {
   const count = width < 700 ? 28 : 52
   return Array.from({ length: count }, (_, idx) => {
@@ -114,22 +128,30 @@ export function AdminSilkMeshBackground() {
 
     const drawFrame = (nowMs: number) => {
       const t = (nowMs - startTime) * 0.001
-      const intensity = isDark ? 0.92 : 0.24
+      const intensity = isDark ? 0.92 : 0.72
       const centerBaseY = height * 0.42
 
       // 1. Wide velvety magenta glow ribbon underneath the mesh
       glowCtx.clearRect(0, 0, width, height)
       const g = glowCtx.createLinearGradient(0, centerBaseY, width, centerBaseY)
-      g.addColorStop(0, 'rgba(136, 19, 55, 0)')
-      g.addColorStop(0.28, 'rgba(136, 19, 55, 0.36)')
-      g.addColorStop(0.55, 'rgba(216, 27, 96, 0.42)')
-      g.addColorStop(0.82, 'rgba(255, 77, 141, 0.28)')
-      g.addColorStop(1, 'rgba(136, 19, 55, 0)')
+      if (isDark) {
+        g.addColorStop(0, 'rgba(136, 19, 55, 0)')
+        g.addColorStop(0.28, 'rgba(136, 19, 55, 0.36)')
+        g.addColorStop(0.55, 'rgba(216, 27, 96, 0.42)')
+        g.addColorStop(0.82, 'rgba(255, 77, 141, 0.28)')
+        g.addColorStop(1, 'rgba(136, 19, 55, 0)')
+      } else {
+        g.addColorStop(0, 'rgba(216, 27, 96, 0)')
+        g.addColorStop(0.28, 'rgba(233, 30, 99, 0.16)')
+        g.addColorStop(0.55, 'rgba(216, 27, 96, 0.22)')
+        g.addColorStop(0.82, 'rgba(244, 114, 182, 0.16)')
+        g.addColorStop(1, 'rgba(216, 27, 96, 0)')
+      }
 
       glowCtx.save()
       glowCtx.globalAlpha = intensity
       glowCtx.strokeStyle = g
-      glowCtx.lineWidth = 140
+      glowCtx.lineWidth = isDark ? 140 : 165
       glowCtx.lineCap = 'round'
       glowCtx.beginPath()
       const step = 28
@@ -146,13 +168,16 @@ export function AdminSilkMeshBackground() {
 
       // 2. Crisp flowing criss-crossing silk weave mesh + bokeh particles
       meshCtx.clearRect(0, 0, width, height)
-      for (const s of MESH_STRANDS) {
+      for (let i = 0; i < MESH_STRANDS.length; i += 1) {
+        const s = MESH_STRANDS[i]
+        const rgb = isDark ? s.rgb : LIGHT_STRAND_PALETTE[i % LIGHT_STRAND_PALETTE.length]
+        const strandAlpha = isDark ? s.alpha : s.alpha * 0.72
         const lineGrad = meshCtx.createLinearGradient(0, 0, width, 0)
-        lineGrad.addColorStop(0, `rgba(${s.rgb}, 0)`)
-        lineGrad.addColorStop(0.22, `rgba(${s.rgb}, ${s.alpha * intensity})`)
-        lineGrad.addColorStop(0.55, `rgba(${s.rgb}, ${Math.min(1, s.alpha * 1.15) * intensity})`)
-        lineGrad.addColorStop(0.86, `rgba(${s.rgb}, ${s.alpha * 0.8 * intensity})`)
-        lineGrad.addColorStop(1, `rgba(${s.rgb}, 0)`)
+        lineGrad.addColorStop(0, `rgba(${rgb}, 0)`)
+        lineGrad.addColorStop(0.22, `rgba(${rgb}, ${strandAlpha * intensity})`)
+        lineGrad.addColorStop(0.55, `rgba(${rgb}, ${Math.min(1, strandAlpha * 1.15) * intensity})`)
+        lineGrad.addColorStop(0.86, `rgba(${rgb}, ${strandAlpha * 0.8 * intensity})`)
+        lineGrad.addColorStop(1, `rgba(${rgb}, 0)`)
 
         meshCtx.beginPath()
         meshCtx.strokeStyle = lineGrad
@@ -167,7 +192,8 @@ export function AdminSilkMeshBackground() {
         meshCtx.stroke()
       }
 
-      for (const d of dots) {
+      for (let i = 0; i < dots.length; i += 1) {
+        const d = dots[i]
         if (!reduceMotionQuery.matches) {
           d.x += d.vx
           d.y += d.vy
@@ -178,20 +204,21 @@ export function AdminSilkMeshBackground() {
           if (d.y > height + pad) d.y = -pad
         }
 
+        const dotRgb = isDark ? d.rgb : LIGHT_DOT_PALETTE[i % LIGHT_DOT_PALETTE.length]
         const alpha =
           Math.max(
             0.04,
             Math.min(
-              0.92,
+              isDark ? 0.92 : 0.62,
               d.alphaBase + Math.sin(t * d.pulseSpeed + d.pulseOffset) * d.alphaAmp,
             ),
-          ) * intensity
+          ) * (isDark ? intensity : 0.55)
 
-        const glowR = d.radius * 3.0
+        const glowR = d.radius * (isDark ? 3.0 : 3.2)
         const radial = meshCtx.createRadialGradient(d.x, d.y, 0, d.x, d.y, glowR)
-        radial.addColorStop(0, `rgba(${d.rgb}, ${alpha})`)
-        radial.addColorStop(0.45, `rgba(${d.rgb}, ${alpha * 0.35})`)
-        radial.addColorStop(1, `rgba(${d.rgb}, 0)`)
+        radial.addColorStop(0, `rgba(${dotRgb}, ${alpha})`)
+        radial.addColorStop(0.45, `rgba(${dotRgb}, ${alpha * 0.35})`)
+        radial.addColorStop(1, `rgba(${dotRgb}, 0)`)
 
         meshCtx.beginPath()
         meshCtx.fillStyle = radial
@@ -199,7 +226,9 @@ export function AdminSilkMeshBackground() {
         meshCtx.fill()
 
         meshCtx.beginPath()
-        meshCtx.fillStyle = `rgba(255, 244, 248, ${Math.min(1, alpha * 1.05)})`
+        meshCtx.fillStyle = isDark
+          ? `rgba(255, 244, 248, ${Math.min(1, alpha * 1.05)})`
+          : `rgba(${dotRgb}, ${Math.min(0.85, alpha * 1.25)})`
         meshCtx.arc(d.x, d.y, d.radius * 0.65, 0, Math.PI * 2)
         meshCtx.fill()
       }

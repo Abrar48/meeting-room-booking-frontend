@@ -145,6 +145,44 @@
   transform: translateX(4px);
 }
 
+/* Light Mode frosted pearl glassmorphism so rose silk wave shines cleanly behind cards */
+html:not(.dark) .user-layout {
+  background: linear-gradient(155deg, #fdf8fa 0%, #f6f4f7 55%, #fbf3f6 100%);
+}
+
+html:not(.dark) .user-welcome-banner,
+html:not(.dark) .admin-dashboard-page .admin-welcome-banner {
+  background: linear-gradient(
+    135deg,
+    rgba(32, 24, 30, 0.84) 0%,
+    rgba(56, 22, 38, 0.78) 100%
+  );
+  border: 1px solid rgba(216, 27, 96, 0.3);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 18px 36px rgba(36, 24, 32, 0.16), 0 0 24px rgba(216, 27, 96, 0.08);
+}
+
+html:not(.dark) .user-team-card,
+html:not(.dark) .user-action-card,
+html:not(.dark) .user-module-card,
+html:not(.dark) .user-role-summary,
+html:not(.dark) .dashboard-stat-card,
+html:not(.dark) .dashboard-priority-card,
+html:not(.dark) .pending-state-card,
+html:not(.dark) .cm-card,
+html:not(.dark) .team-request-card,
+html:not(.dark) .profile-card,
+html:not(.dark) .users-stat-card,
+html:not(.dark) .analytics-kpi-card,
+html:not(.dark) .reg-stat-card {
+  background-color: rgba(255, 255, 255, 0.76);
+  border-color: rgba(216, 27, 96, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(36, 24, 32, 0.05);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .user-page,
   .user-page > .user-page-heading,
