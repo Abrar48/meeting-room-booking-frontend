@@ -128,7 +128,7 @@ export function AdminSilkMeshBackground() {
 
     const drawFrame = (nowMs: number) => {
       const t = (nowMs - startTime) * 0.001
-      const intensity = isDark ? 0.92 : 0.72
+      const intensity = isDark ? 0.92 : 0.54
       const centerBaseY = height * 0.42
 
       // 1. Wide velvety magenta glow ribbon underneath the mesh
@@ -141,11 +141,11 @@ export function AdminSilkMeshBackground() {
         g.addColorStop(0.82, 'rgba(255, 77, 141, 0.28)')
         g.addColorStop(1, 'rgba(136, 19, 55, 0)')
       } else {
-        g.addColorStop(0, 'rgba(216, 27, 96, 0)')
-        g.addColorStop(0.28, 'rgba(233, 30, 99, 0.16)')
-        g.addColorStop(0.55, 'rgba(216, 27, 96, 0.22)')
-        g.addColorStop(0.82, 'rgba(244, 114, 182, 0.16)')
-        g.addColorStop(1, 'rgba(216, 27, 96, 0)')
+        g.addColorStop(0, 'rgba(244, 114, 182, 0)')
+        g.addColorStop(0.28, 'rgba(244, 114, 182, 0.14)')
+        g.addColorStop(0.55, 'rgba(233, 30, 99, 0.16)')
+        g.addColorStop(0.82, 'rgba(244, 143, 177, 0.12)')
+        g.addColorStop(1, 'rgba(244, 114, 182, 0)')
       }
 
       glowCtx.save()
