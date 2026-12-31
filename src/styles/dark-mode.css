@@ -867,8 +867,10 @@ html.dark .login-input-wrapper {
 }
 
 html.dark .login-input-wrapper:focus-within {
-  border-color: #f48fb1;
-  box-shadow: 0 0 0 3px rgba(244, 143, 177, 0.16);
+  border-color: #f472b6;
+  box-shadow:
+    0 0 0 3px rgba(244, 114, 182, 0.18),
+    0 0 18px rgba(216, 27, 96, 0.22);
 }
 
 html.dark .login-input-wrapper.has-error {

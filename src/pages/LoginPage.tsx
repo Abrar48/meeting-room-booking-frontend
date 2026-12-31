@@ -34,6 +34,7 @@ import {
 import { loginSchema } from '../schemas/loginSchema'
 import type { LoginFormValues } from '../schemas/loginSchema'
 import { ROUTES, getDashboardPath } from '../routes/routePaths'
+import { LoginAuroraBackground } from '../components/login/LoginAuroraBackground'
 
 import './LoginPage.css'
 
@@ -221,6 +222,7 @@ export default function LoginPage() {
   return (
     <main className="login-layout">
       <aside className="login-brand-panel">
+        <LoginAuroraBackground />
         <div className="login-brand">
           <div className="login-brand-icon">
             <CalendarDays
