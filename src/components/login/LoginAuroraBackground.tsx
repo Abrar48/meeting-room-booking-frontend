@@ -1,16 +1,19 @@
 import { useEffect, useRef } from 'react'
 
-interface AuroraRibbon {
+interface ArchRibbon {
   startY: number
   endY: number
-  amp: number
+  cp1X: number
+  cp1Y: number
+  cp2X: number
+  cp2Y: number
   width: number
   speed: number
   phase: number
   colors: [string, string, string, string]
 }
 
-interface BokehDot {
+interface CrispDot {
   x: number
   y: number
   radius: number
@@ -21,102 +24,138 @@ interface BokehDot {
   pulseSpeed: number
   pulseOffset: number
   rgb: string
-  isOrb: boolean
+  isDepth: boolean
 }
 
-const RIBBONS: AuroraRibbon[] = [
+// Two bold sweeping high-arch ribbons + defined bright inner crest strokes
+const ARCH_RIBBONS: ArchRibbon[] = [
   {
-    startY: 0.72,
-    endY: 0.34,
-    amp: 0.32,
-    width: 96,
+    startY: 0.86,
+    endY: 0.94,
+    cp1X: 0.24,
+    cp1Y: 0.24,
+    cp2X: 0.7,
+    cp2Y: 0.2,
+    width: 68,
     speed: 0.56,
     phase: 0,
     colors: [
-      'rgba(216, 27, 96, 0)',
-      'rgba(216, 27, 96, 0.44)',
-      'rgba(244, 114, 182, 0.28)',
-      'rgba(244, 143, 177, 0)',
+      'rgba(159, 18, 57, 0)',
+      'rgba(159, 18, 57, 0.58)',
+      'rgba(190, 24, 93, 0.48)',
+      'rgba(159, 18, 57, 0)',
     ],
   },
   {
-    startY: 0.84,
-    endY: 0.46,
-    amp: 0.26,
-    width: 72,
+    startY: 0.82,
+    endY: 0.9,
+    cp1X: 0.24,
+    cp1Y: 0.19,
+    cp2X: 0.7,
+    cp2Y: 0.15,
+    width: 12,
+    speed: 0.56,
+    phase: 0,
+    colors: [
+      'rgba(251, 207, 232, 0)',
+      'rgba(251, 207, 232, 0.58)',
+      'rgba(249, 168, 212, 0.5)',
+      'rgba(251, 207, 232, 0)',
+    ],
+  },
+  {
+    startY: 0.98,
+    endY: 0.76,
+    cp1X: 0.3,
+    cp1Y: 0.4,
+    cp2X: 0.74,
+    cp2Y: 0.32,
+    width: 54,
     speed: 0.46,
-    phase: 1.9,
+    phase: 1.85,
     colors: [
-      'rgba(194, 24, 91, 0)',
-      'rgba(194, 24, 91, 0.38)',
-      'rgba(244, 143, 177, 0.24)',
-      'rgba(216, 27, 96, 0)',
+      'rgba(190, 24, 93, 0)',
+      'rgba(225, 29, 72, 0.36)',
+      'rgba(190, 24, 93, 0.44)',
+      'rgba(225, 29, 72, 0)',
     ],
   },
   {
-    startY: 0.69,
-    endY: 0.31,
-    amp: 0.31,
-    width: 30,
-    speed: 0.58,
-    phase: 0.12,
+    startY: 0.95,
+    endY: 0.73,
+    cp1X: 0.3,
+    cp1Y: 0.37,
+    cp2X: 0.74,
+    cp2Y: 0.29,
+    width: 8,
+    speed: 0.46,
+    phase: 1.85,
     colors: [
-      'rgba(244, 114, 182, 0)',
-      'rgba(249, 168, 212, 0.46)',
-      'rgba(244, 114, 182, 0.38)',
-      'rgba(255, 228, 239, 0)',
+      'rgba(249, 168, 212, 0)',
+      'rgba(251, 207, 232, 0.44)',
+      'rgba(244, 63, 94, 0.38)',
+      'rgba(251, 207, 232, 0)',
     ],
   },
 ]
 
+// Warm blush-pink / rose / soft white palette (#fbcfe8, #f9a8d4, #f43f5e, #fff1f2)
 const DOT_PALETTE = [
-  '244, 114, 182', // #f472b6
-  '244, 143, 177', // #f48fb1
-  '216, 27, 96', // #d81b60
-  '244, 114, 182',
-  '244, 143, 177',
-  '216, 27, 96',
-  '255, 228, 239', // #ffe4ef
-  '255, 255, 255', // #ffffff
-  '255, 228, 239',
-  '255, 255, 255',
+  '251, 207, 232', // #fbcfe8
+  '249, 168, 212', // #f9a8d4
+  '244, 63, 94', // #f43f5e
+  '255, 241, 242', // #fff1f2
+  '251, 207, 232',
+  '249, 168, 212',
 ]
 
-function createBokehDots(width: number, height: number): BokehDot[] {
-  const count = width < 480 ? 42 : 74
+function archCenterY(u: number, height: number): number {
+  const p0 = 0.84
+  const p1 = 0.22
+  const p2 = 0.18
+  const p3 = 0.92
+  const oneMinus = 1 - u
+  const yNorm =
+    oneMinus ** 3 * p0 +
+    3 * oneMinus ** 2 * u * p1 +
+    3 * oneMinus * u ** 2 * p2 +
+    u ** 3 * p3
+  return yNorm * height
+}
+
+function createDots(width: number, height: number): CrispDot[] {
+  const count = width < 480 ? 42 : 70
   return Array.from({ length: count }, (_, idx) => {
-    const seed = (idx + 5) * 7919
+    const seed = (idx + 7) * 7919
     const rand = (offset: number) => {
       const x = Math.sin(seed + offset * 3571) * 10000
       return x - Math.floor(x)
     }
 
-    const isOrb = idx % 5 === 0
-    const clusterAlongWave = idx % 2 === 0
+    const isDepth = idx % 10 === 0 // ~10% slightly larger for depth
+    const clusterNearArch = idx % 2 === 0
     const x = rand(1) * width
     let y = rand(2) * height
 
-    if (clusterAlongWave) {
+    if (clusterNearArch) {
       const u = x / Math.max(1, width)
-      const waveCenterY =
-        height * (0.72 + (0.34 - 0.72) * u) -
-        Math.sin(u * Math.PI * 1.65) * (height * 0.16)
-      y = waveCenterY + (rand(2) - 0.5) * (height * 0.28)
-      y = Math.max(0, Math.min(height, y))
+      const base = archCenterY(u, height)
+      y = base + (rand(2) - 0.5) * (height * 0.22)
+      y = Math.max(4, Math.min(height - 4, y))
     }
 
     return {
       x,
       y,
-      radius: isOrb ? 4 + rand(3) * 5 : 1 + rand(3) * 1.5,
-      vx: (rand(4) - 0.5) * (isOrb ? 0.34 : 0.46),
-      vy: (rand(5) - 0.5) * (isOrb ? 0.28 : 0.38),
-      alphaBase: isOrb ? 0.18 + rand(6) * 0.16 : 0.42 + rand(6) * 0.3,
-      alphaAmp: isOrb ? 0.12 : 0.24,
-      pulseSpeed: 1.0 + rand(7) * 1.1,
+      radius: isDepth ? 3.5 + rand(3) * 2.0 : 1.2 + rand(3) * 1.8,
+      vx: (rand(4) - 0.5) * (isDepth ? 0.34 : 0.46),
+      vy: (rand(5) - 0.5) * (isDepth ? 0.28 : 0.38),
+      alphaBase: isDepth ? 0.32 + rand(6) * 0.2 : 0.58 + rand(6) * 0.28,
+      alphaAmp: isDepth ? 0.16 : 0.26,
+      pulseSpeed: 1.05 + rand(7) * 1.05,
       pulseOffset: rand(8) * Math.PI * 2,
       rgb: DOT_PALETTE[idx % DOT_PALETTE.length],
-      isOrb,
+      isDepth,
     }
   })
 }
@@ -138,7 +177,7 @@ export function LoginAuroraBackground() {
     const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     let width = 0
     let height = 0
-    let dots: BokehDot[] = []
+    let dots: CrispDot[] = []
     let rafId: number | null = null
     let isDark = document.documentElement.classList.contains('dark')
     let startTime = performance.now()
@@ -155,29 +194,32 @@ export function LoginAuroraBackground() {
       }
       auroraCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
       bokehCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      dots = createBokehDots(width, height)
+      dots = createDots(width, height)
     }
 
     const drawFrame = (nowMs: number) => {
       const t = (nowMs - startTime) * 0.001
-      const intensity = isDark ? 1.0 : 0.72
+      const intensity = isDark ? 1.0 : 0.78
 
-      // 1. Sharper, sculpted magenta/pink S-curve silk ribbons
+      // 1. Sculpted, high-arch rose-crimson silk ribbons (sharp blur)
       auroraCtx.clearRect(0, 0, width, height)
-      for (const r of RIBBONS) {
-        const y0 = height * r.startY + Math.sin(t * r.speed + r.phase) * 34
-        const y3 = height * r.endY + Math.cos(t * r.speed * 0.85 + r.phase) * 32
-        const ampPx = height * r.amp
+      for (const r of ARCH_RIBBONS) {
+        const dyStart = Math.sin(t * r.speed + r.phase) * 26
+        const dyEnd = Math.cos(t * r.speed * 0.85 + r.phase) * 24
+        const dyC1 = Math.sin(t * r.speed * 1.1 + r.phase + 0.8) * 34
+        const dyC2 = Math.cos(t * r.speed * 0.95 + r.phase + 1.6) * 30
 
-        const cp1x = width * 0.28
-        const cp1y = y0 - ampPx + Math.sin(t * r.speed * 1.15 + r.phase + 1) * 28
-        const cp2x = width * 0.66
-        const cp2y = y3 + ampPx + Math.cos(t * r.speed * 0.95 + r.phase + 2) * 28
+        const y0 = height * r.startY + dyStart
+        const y3 = height * r.endY + dyEnd
+        const cp1x = width * r.cp1X
+        const cp1y = height * r.cp1Y + dyC1
+        const cp2x = width * r.cp2X
+        const cp2y = height * r.cp2Y + dyC2
 
         const grad = auroraCtx.createLinearGradient(-40, y0, width + 40, y3)
         grad.addColorStop(0, r.colors[0])
-        grad.addColorStop(0.3, r.colors[1])
-        grad.addColorStop(0.68, r.colors[2])
+        grad.addColorStop(0.28, r.colors[1])
+        grad.addColorStop(0.72, r.colors[2])
         grad.addColorStop(1, r.colors[3])
 
         auroraCtx.save()
@@ -192,13 +234,13 @@ export function LoginAuroraBackground() {
         auroraCtx.restore()
       }
 
-      // 2. Dense pink/magenta & white-pink glowing bokeh dots
+      // 2. Crisp pinpoint dots with tight, delicate radial glow
       bokehCtx.clearRect(0, 0, width, height)
       for (const dot of dots) {
         if (!reduceMotionQuery.matches) {
           dot.x += dot.vx
           dot.y += dot.vy
-          const pad = dot.radius + 18
+          const pad = dot.radius + 14
           if (dot.x < -pad) dot.x = width + pad
           if (dot.x > width + pad) dot.x = -pad
           if (dot.y < -pad) dot.y = height + pad
@@ -207,17 +249,17 @@ export function LoginAuroraBackground() {
 
         const alpha =
           Math.max(
-            0.05,
+            0.08,
             Math.min(
-              0.96,
+              1.0,
               dot.alphaBase + Math.sin(t * dot.pulseSpeed + dot.pulseOffset) * dot.alphaAmp,
             ),
           ) * intensity
 
-        const glowR = dot.isOrb ? dot.radius * 2.5 : dot.radius * 4.5
+        const glowR = dot.radius * (dot.isDepth ? 2.8 : 2.3)
         const radial = bokehCtx.createRadialGradient(dot.x, dot.y, 0, dot.x, dot.y, glowR)
-        radial.addColorStop(0, `rgba(${dot.rgb}, ${alpha})`)
-        radial.addColorStop(0.4, `rgba(${dot.rgb}, ${alpha * 0.45})`)
+        radial.addColorStop(0, `rgba(${dot.rgb}, ${alpha * 0.85})`)
+        radial.addColorStop(0.5, `rgba(${dot.rgb}, ${alpha * 0.35})`)
         radial.addColorStop(1, `rgba(${dot.rgb}, 0)`)
 
         bokehCtx.beginPath()
@@ -225,9 +267,10 @@ export function LoginAuroraBackground() {
         bokehCtx.arc(dot.x, dot.y, glowR, 0, Math.PI * 2)
         bokehCtx.fill()
 
+        // Crisp bright pinpoint core
         bokehCtx.beginPath()
-        bokehCtx.fillStyle = `rgba(${dot.rgb}, ${Math.min(1, alpha * (dot.isOrb ? 0.65 : 1.35))})`
-        bokehCtx.arc(dot.x, dot.y, dot.isOrb ? dot.radius * 0.6 : dot.radius * 0.85, 0, Math.PI * 2)
+        bokehCtx.fillStyle = `rgba(${dot.rgb}, ${Math.min(1, alpha * (dot.isDepth ? 0.72 : 1.0))})`
+        bokehCtx.arc(dot.x, dot.y, dot.radius * (dot.isDepth ? 0.65 : 0.9), 0, Math.PI * 2)
         bokehCtx.fill()
       }
     }
@@ -286,7 +329,7 @@ export function LoginAuroraBackground() {
       <canvas
         ref={auroraRef}
         className="login-aurora-canvas"
-        style={{ filter: 'blur(16px)' }}
+        style={{ filter: 'blur(7px)' }}
       />
       <canvas ref={bokehRef} className="login-bokeh-canvas" />
     </div>
