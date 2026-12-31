@@ -34,6 +34,13 @@
   z-index: 1;
 }
 
+.user-layout-main > .user-topbar,
+.user-layout-main > .admin-topbar,
+.user-layout-main > header {
+  position: relative;
+  z-index: 50;
+}
+
 .admin-silk-layer,
 .admin-silk-canvas,
 .admin-silk-mesh-canvas {
