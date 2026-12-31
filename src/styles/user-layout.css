@@ -212,6 +212,9 @@ html:not(.dark) .pending-state-card,
 html:not(.dark) .cm-card,
 html:not(.dark) .team-request-card,
 html:not(.dark) .profile-card,
+html:not(.dark) .mn-card,
+html:not(.dark) .hw-section,
+html:not(.dark) .user-diagnostics-link,
 html:not(.dark) .users-stat-card,
 html:not(.dark) .analytics-kpi-card,
 html:not(.dark) .reg-stat-card {
@@ -224,6 +227,9 @@ html:not(.dark) .reg-stat-card {
 
 html:not(.dark) .user-team-card:hover,
 html:not(.dark) .user-action-card:hover,
+html:not(.dark) .cm-card:hover,
+html:not(.dark) .team-request-card:hover,
+html:not(.dark) .user-diagnostics-link:hover,
 html:not(.dark) .dashboard-stat-card:hover,
 html:not(.dark) .dashboard-priority-card:hover,
 html:not(.dark) .admin-dashboard-page .user-module-card:hover {
