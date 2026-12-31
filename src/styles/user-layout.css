@@ -53,7 +53,7 @@
   background-color: transparent;
 }
 
-/* Smooth workspace entry motion across all Admin & Member pages */
+/* Smooth workspace entry motion & shared glow across all Admin & Member pages */
 @keyframes workspacePageIn {
   from {
     opacity: 0;
@@ -65,15 +65,97 @@
   }
 }
 
+@keyframes workspaceRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes workspaceArtGlow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 12px rgba(233, 30, 99, 0.35));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 28px rgba(255, 77, 141, 0.65));
+    transform: scale(1.03);
+  }
+}
+
 .user-page {
   animation: workspacePageIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.user-page > .user-page-heading {
+  animation: workspaceRiseIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+}
+
+.user-page > .user-welcome-banner {
+  animation: workspaceRiseIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+.user-page > .user-team-card,
+.user-page > .cm-card,
+.user-page > .cm-stack {
+  animation: workspaceRiseIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+}
+
+.user-page > .user-quick-actions {
+  animation: workspaceRiseIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+
+.user-welcome-art svg {
+  color: #f48fb1;
+  animation: workspaceArtGlow 3.6s ease-in-out infinite;
+}
+
+.user-team-card,
+.user-action-card {
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease,
+    box-shadow 0.24s ease;
+}
+
+.user-team-card:hover,
+.user-action-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(244, 114, 182, 0.45);
+  box-shadow: 0 14px 32px rgba(216, 27, 96, 0.16);
+}
+
+.user-action-link svg {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.user-action-card:hover .user-action-link svg {
+  transform: translateX(4px);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .user-page {
+  .user-page,
+  .user-page > .user-page-heading,
+  .user-page > .user-welcome-banner,
+  .user-page > .user-team-card,
+  .user-page > .cm-card,
+  .user-page > .cm-stack,
+  .user-page > .user-quick-actions,
+  .user-welcome-art svg {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  .user-team-card,
+  .user-action-card,
+  .user-action-link svg {
+    transition: none;
   }
 }
 

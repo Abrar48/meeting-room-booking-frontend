@@ -1840,6 +1840,7 @@ html.dark .ams-lang-btn.is-active {
  * Admin Dashboard Glassmorphism over Silk Mesh Wave (html.dark)
  * ============================================================================ */
 
+html.dark .user-welcome-banner,
 html.dark .admin-dashboard-page .admin-welcome-banner {
   background: linear-gradient(
     135deg,
@@ -1850,6 +1851,50 @@ html.dark .admin-dashboard-page .admin-welcome-banner {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+}
+
+html.dark .user-team-card .user-card-icon,
+html.dark .user-action-card .user-card-icon {
+  background-color: rgba(216, 27, 96, 0.18);
+  color: #ff80ab;
+}
+
+html.dark .user-team-card h2,
+html.dark .user-action-card h3 {
+  color: #f4f4f6;
+}
+
+html.dark .user-team-card span,
+html.dark .user-team-card p,
+html.dark .user-action-card p {
+  color: #b4b4be;
+}
+
+html.dark .user-action-link {
+  color: #f48fb1;
+}
+
+html.dark .user-role-label {
+  background-color: rgba(216, 27, 96, 0.18);
+  border: 1px solid rgba(244, 143, 177, 0.35);
+  color: #f48fb1;
+}
+
+html.dark .user-diagnostics-link {
+  background-color: rgba(28, 24, 29, 0.78);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #f4f4f6;
+}
+
+html.dark .user-diagnostics-link:hover {
+  border-color: rgba(244, 114, 182, 0.45);
+  color: #f48fb1;
+}
+
+html.dark .user-team-card:hover,
+html.dark .user-action-card:hover {
+  border-color: rgba(244, 114, 182, 0.45);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.46), 0 0 22px rgba(216, 27, 96, 0.18);
 }
 
 html.dark .admin-dashboard-page .dashboard-stat-card,
@@ -1910,6 +1955,8 @@ html.dark .admin-dashboard-page .pending-state-card .pending-state-icon {
  * ============================================================================ */
 
 html.dark .user-welcome-banner,
+html.dark .user-team-card,
+html.dark .user-action-card,
 html.dark .user-module-card,
 html.dark .user-role-summary,
 html.dark .dashboard-card,
