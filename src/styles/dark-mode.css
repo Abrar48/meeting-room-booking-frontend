@@ -1844,13 +1844,13 @@ html.dark .user-welcome-banner,
 html.dark .admin-dashboard-page .admin-welcome-banner {
   background: linear-gradient(
     135deg,
-    rgba(28, 22, 26, 0.86) 0%,
-    rgba(36, 24, 31, 0.82) 100%
+    rgba(28, 22, 26, 0.62) 0%,
+    rgba(36, 24, 31, 0.56) 100%
   );
-  border: 1px solid rgba(244, 114, 182, 0.22);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(244, 114, 182, 0.24);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
 }
 
 html.dark .user-team-card .user-card-icon,
@@ -1954,7 +1954,6 @@ html.dark .admin-dashboard-page .pending-state-card .pending-state-icon {
  * Allows the global silk-mesh canvas behind .user-layout-main to glow through
  * ============================================================================ */
 
-html.dark .user-welcome-banner,
 html.dark .user-team-card,
 html.dark .user-action-card,
 html.dark .user-module-card,
