@@ -21,10 +21,28 @@
 }
 
 .user-layout-main {
+  position: relative;
   display: flex;
   min-width: 0;
   min-height: 100vh;
   flex-direction: column;
+  background-color: transparent;
+}
+
+.user-layout-main > :not(.admin-silk-layer) {
+  position: relative;
+  z-index: 1;
+}
+
+.admin-silk-layer,
+.admin-silk-canvas,
+.admin-silk-mesh-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .user-layout-content {
@@ -32,6 +50,31 @@
   min-width: 0;
   flex: 1;
   padding: 32px;
+  background-color: transparent;
+}
+
+/* Smooth workspace entry motion across all Admin & Member pages */
+@keyframes workspacePageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.user-page {
+  animation: workspacePageIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-page {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* ========================================

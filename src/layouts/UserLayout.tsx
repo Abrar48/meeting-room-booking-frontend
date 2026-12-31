@@ -7,6 +7,7 @@ import { Outlet } from 'react-router'
 
 import UserSidebar from '../components/layout/UserSidebar'
 import UserTopbar from '../components/layout/UserTopbar'
+import { AdminSilkMeshBackground } from '../components/admin/AdminSilkMeshBackground'
 
 import '../styles/user-layout.css'
 
@@ -105,6 +106,7 @@ export default function UserLayout() {
       />
 
       <div className="user-layout-main">
+        <AdminSilkMeshBackground />
         <UserTopbar
           collapsed={collapsed}
           mobileOpen={mobileOpen}

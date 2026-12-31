@@ -33,7 +33,6 @@ import type {
   AdminBookingDecision,
 } from '../../types/adminBooking'
 
-import { AdminSilkMeshBackground } from '../../components/admin/AdminSilkMeshBackground'
 import { RescheduleAndAwaitingSection } from '../../components/admin/RescheduleAndAwaitingSection'
 import { ReschedulePendingModal } from '../../components/admin/ReschedulePendingModal'
 import '../../styles/pending-queue.css'
@@ -737,7 +736,6 @@ export default function AdminDashboard() {
 
   return (
     <div className="user-page admin-page admin-dashboard-page">
-      <AdminSilkMeshBackground />
       <header className="user-page-heading">
         <span className="user-page-eyebrow">
           ADMIN WORKSPACE

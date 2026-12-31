@@ -64,10 +64,14 @@ html.dark {
 }
 
 html.dark body,
-html.dark .user-layout,
+html.dark .user-layout {
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+
 html.dark .user-layout-main,
 html.dark .user-layout-content {
-  background-color: var(--color-background);
+  background-color: transparent;
   color: var(--color-text);
 }
 
@@ -1898,4 +1902,70 @@ html.dark .admin-dashboard-page .pending-state-card .pending-state-icon {
   background-color: rgba(216, 27, 96, 0.18);
   color: #ff80ab;
   box-shadow: 0 0 26px rgba(216, 27, 96, 0.35);
+}
+
+/* ============================================================================
+ * Shared Glassmorphic Surfaces Across ALL Admin & Member Pages (html.dark)
+ * Allows the global silk-mesh canvas behind .user-layout-main to glow through
+ * ============================================================================ */
+
+html.dark .user-welcome-banner,
+html.dark .user-module-card,
+html.dark .user-role-summary,
+html.dark .dashboard-card,
+html.dark .metric-card,
+html.dark .profile-card,
+html.dark .booking-card,
+html.dark .team-request-card,
+html.dark .schedule-card,
+html.dark .calendar-card,
+html.dark .queue-card,
+html.dark .pending-state-card,
+html.dark .cm-card,
+html.dark .amn-card,
+html.dark .ams-card,
+html.dark .mn-card,
+html.dark .hw-section,
+html.dark .users-section-card,
+html.dark .users-stat-card,
+html.dark .users-toolbar,
+html.dark .users-table-wrapper,
+html.dark .bookings-panel,
+html.dark .bookings-toolbar,
+html.dark .bookings-table-wrapper,
+html.dark .audit-panel,
+html.dark .audit-toolbar,
+html.dark .audit-table-wrapper,
+html.dark .analytics-panel,
+html.dark .analytics-filter-card,
+html.dark .analytics-kpi-card,
+html.dark .reg-stat-card,
+html.dark .reg-filters-bar,
+html.dark .reg-table-card {
+  background-color: rgba(28, 24, 29, 0.8);
+  border-color: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+html.dark .user-module-card,
+html.dark .profile-card,
+html.dark .team-request-card,
+html.dark .users-stat-card,
+html.dark .analytics-kpi-card,
+html.dark .reg-stat-card {
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease,
+    box-shadow 0.24s ease;
+}
+
+html.dark .user-module-card:hover,
+html.dark .team-request-card:hover,
+html.dark .users-stat-card:hover,
+html.dark .analytics-kpi-card:hover,
+html.dark .reg-stat-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(244, 114, 182, 0.4);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), 0 0 18px rgba(216, 27, 96, 0.16);
 }
