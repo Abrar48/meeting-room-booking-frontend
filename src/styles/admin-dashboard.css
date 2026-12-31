@@ -4,7 +4,114 @@
 ======================================== */
 
 .admin-dashboard-page {
+  position: relative;
   min-width: 0;
+}
+
+.admin-silk-layer,
+.admin-silk-canvas,
+.admin-silk-mesh-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.admin-dashboard-page > :not(.admin-silk-layer) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Staggered Dashboard Entrance Animations */
+@keyframes adminRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes adminShieldGlow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 12px rgba(233, 30, 99, 0.35));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 28px rgba(255, 77, 141, 0.65));
+    transform: scale(1.03);
+  }
+}
+
+.admin-dashboard-page > .user-page-heading {
+  animation: adminRiseIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+}
+
+.admin-dashboard-page > .admin-welcome-banner {
+  animation: adminRiseIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+.admin-dashboard-page > .dashboard-quick-stats {
+  animation: adminRiseIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+}
+
+.admin-dashboard-page > .dashboard-priority-section {
+  animation: adminRiseIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+
+.admin-welcome-banner .user-welcome-art svg {
+  color: #f48fb1;
+  animation: adminShieldGlow 3.6s ease-in-out infinite;
+}
+
+.dashboard-stat-card,
+.dashboard-priority-card,
+.admin-dashboard-page .user-module-card {
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease,
+    box-shadow 0.24s ease;
+}
+
+.dashboard-stat-card:hover,
+.dashboard-priority-card:hover,
+.admin-dashboard-page .user-module-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(244, 114, 182, 0.45);
+  box-shadow: 0 14px 32px rgba(216, 27, 96, 0.16);
+}
+
+.dashboard-stat-link svg,
+.admin-dashboard-page .user-module-card svg {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dashboard-stat-link:hover svg {
+  transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-dashboard-page > .user-page-heading,
+  .admin-dashboard-page > .admin-welcome-banner,
+  .admin-dashboard-page > .dashboard-quick-stats,
+  .admin-dashboard-page > .dashboard-priority-section,
+  .admin-welcome-banner .user-welcome-art svg {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .dashboard-stat-card,
+  .dashboard-priority-card,
+  .admin-dashboard-page .user-module-card,
+  .dashboard-stat-link svg {
+    transition: none;
+  }
 }
 
 /* ========================================
