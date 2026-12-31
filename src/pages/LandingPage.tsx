@@ -24,6 +24,7 @@ import {
 import { useAuth } from '../hooks/useAuth'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import { getDashboardPath, ROUTES } from '../routes/routePaths'
+import { AmbientBackground } from '../components/landing/AmbientBackground'
 import { LiveRoomScheduleCard } from '../components/landing/LiveRoomScheduleCard'
 import '../styles/landing.css'
 
@@ -249,6 +250,7 @@ export default function LandingPage() {
 
   return (
     <div id="top" className="landing-page">
+      <AmbientBackground />
       <header className="landing-header">
         <div className="landing-container landing-header-inner">
           <Link to={ROUTES.ROOT} className="landing-brand">
